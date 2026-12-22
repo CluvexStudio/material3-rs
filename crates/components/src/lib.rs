@@ -19,6 +19,7 @@ mod icon_button;
 mod loading_indicator;
 mod menu;
 mod navigation_bar;
+mod navigation_drawer;
 mod navigation_item;
 mod progress;
 mod pull_to_refresh;
@@ -59,6 +60,7 @@ pub use menu::{
     Menu, MenuGroup, MenuGroupShapes, MenuItem, MenuItemColors, MenuItemShapes, MenuPosition,
 };
 pub use navigation_bar::NavigationBar;
+pub use navigation_drawer::{NavigationDrawer, NavigationDrawerItem};
 pub use navigation_item::{IconPosition, NavigationItem, NavigationItemColors, NavigationLabels};
 pub use progress::{CircularProgress, LinearProgress};
 pub use pull_to_refresh::PullToRefresh;
