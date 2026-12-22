@@ -46,6 +46,7 @@ mod text;
 mod text_field;
 mod text_menu;
 mod theme;
+mod time_input;
 mod time_picker;
 mod tooltip;
 mod typography;
