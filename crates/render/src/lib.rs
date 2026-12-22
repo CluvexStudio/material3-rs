@@ -1,6 +1,8 @@
 mod color;
 pub mod cpu;
 mod geom;
+#[cfg(any(not(unix), target_vendor = "apple", feature = "wgpu"))]
+pub mod gpu;
 mod mask;
 mod path;
 mod raster;
