@@ -1,4 +1,5 @@
 mod color;
+pub mod cpu;
 mod geom;
 mod mask;
 mod path;
