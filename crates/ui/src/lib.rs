@@ -1,4 +1,5 @@
 mod anchored;
+mod back;
 mod canvas;
 mod containers;
 mod input;
@@ -20,6 +21,7 @@ mod tree;
 mod ui;
 
 pub use anchored::Anchored;
+pub use back::{BackEvent, BackGesture};
 pub use canvas::{Canvas, Drawing};
 pub use containers::{Column, Flow, Row, Stack};
 pub use input::{
