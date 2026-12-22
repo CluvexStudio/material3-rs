@@ -1,6 +1,8 @@
 mod color;
+mod typography;
 
 pub use color::ColorScheme;
+pub use typography::Typography;
 
 pub use material3_color as dynamic_color;
 pub use material3_icons as icons;
