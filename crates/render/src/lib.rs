@@ -1,6 +1,7 @@
 mod color;
 mod geom;
 mod path;
+mod raster;
 mod svg;
 
 pub use color::Color;
