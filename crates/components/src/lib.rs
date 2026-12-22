@@ -1,4 +1,5 @@
 mod button;
+mod calendar;
 mod checkbox;
 mod color;
 mod divider;
@@ -16,6 +17,7 @@ mod theme;
 mod typography;
 
 pub use button::{Button, ButtonColors, ButtonShapes, ButtonSize, ButtonStyle};
+pub use calendar::{Calendar, Date};
 pub use checkbox::{Checkbox, CheckboxColors};
 pub use color::ColorScheme;
 pub use divider::Divider;
