@@ -18,6 +18,7 @@ mod date_range_picker;
 mod dialog;
 mod divider;
 mod drag_handle;
+mod dragged;
 mod dropdown;
 mod fab;
 mod fab_menu;
