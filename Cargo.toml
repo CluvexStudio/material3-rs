@@ -15,6 +15,7 @@ missing_safety_doc = "allow"
 
 [workspace.dependencies]
 material3-tokens = { path = "crates/tokens" }
+material3-render = { path = "crates/render" }
 
 bytemuck = { version = "1.25", features = ["derive"] }
 smallvec = { version = "1.16", features = ["union", "const_generics"] }
@@ -57,6 +58,7 @@ strip = "symbols"
 [profile.release.package]
 harfrust = { opt-level = 3 }
 icu_segmenter = { opt-level = 3 }
+material3-render = { opt-level = 3 }
 parley = { opt-level = 3 }
 parley_engine = { opt-level = 3 }
 skrifa = { opt-level = 3 }
