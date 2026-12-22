@@ -1,5 +1,6 @@
 mod app;
 mod gpu;
+mod input;
 mod window;
 
 pub use app::{App, Error, ThemeMode};
