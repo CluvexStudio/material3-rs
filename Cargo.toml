@@ -1,6 +1,7 @@
 [workspace]
 resolver = "3"
 members = ["crates/*", "xtask"]
+default-members = ["crates/material3"]
 
 [workspace.package]
 version = "0.1.0"
@@ -21,6 +22,7 @@ material3-render = { path = "crates/render" }
 material3-ui = { path = "crates/ui" }
 material3-icons = { path = "crates/icons" }
 material3-components = { path = "crates/components" }
+material3 = { path = "crates/material3" }
 
 bytemuck = { version = "1.25", features = ["derive"] }
 smallvec = { version = "1.16", features = ["union", "const_generics"] }

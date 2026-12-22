@@ -1,0 +1,46 @@
+[package]
+name = "material3"
+description = "Material 3 Expressive UI framework for Rust"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[features]
+default = ["accessibility", "complex-scripts", "desktop-settings", "images", "system-locale"]
+accessibility = ["dep:accesskit", "dep:accesskit_winit", "dep:accesskit_android"]
+complex-scripts = ["material3-ui/complex-scripts"]
+desktop-settings = ["dep:zbus"]
+images = ["material3-render/formats"]
+wgpu = ["material3-render/wgpu", "dep:pollster", "dep:wgpu"]
+system-locale = []
+
+[dependencies]
+material3-render.workspace = true
+material3-ui.workspace = true
+material3-components.workspace = true
+winit.workspace = true
+accesskit = { workspace = true, optional = true }
+
+[target.'cfg(any(not(unix), target_vendor = "apple"))'.dependencies]
+pollster.workspace = true
+wgpu.workspace = true
+
+[target.'cfg(all(unix, not(target_vendor = "apple")))'.dependencies]
+pollster = { workspace = true, optional = true }
+wgpu = { workspace = true, optional = true }
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
+accesskit_winit = { workspace = true, optional = true }
+arboard.workspace = true
+
+[target.'cfg(all(unix, not(target_vendor = "apple"), not(target_os = "android")))'.dependencies]
+zbus = { workspace = true, optional = true }
+
+[target.'cfg(target_os = "android")'.dependencies]
+accesskit_android = { workspace = true, optional = true }
+jni.workspace = true
+winit = { workspace = true, features = ["android-native-activity"] }
+
+[lints]
+workspace = true
