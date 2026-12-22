@@ -3,6 +3,8 @@ mod access;
 #[cfg(target_os = "android")]
 pub mod android;
 mod app;
+#[cfg(not(target_os = "android"))]
+mod desktop;
 mod gpu;
 mod input;
 mod open_url;
