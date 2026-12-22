@@ -19,6 +19,7 @@ material3-shapes = { path = "crates/shapes" }
 material3-tokens = { path = "crates/tokens" }
 material3-render = { path = "crates/render" }
 material3-ui = { path = "crates/ui" }
+material3-icons = { path = "crates/icons" }
 
 bytemuck = { version = "1.25", features = ["derive"] }
 smallvec = { version = "1.16", features = ["union", "const_generics"] }
