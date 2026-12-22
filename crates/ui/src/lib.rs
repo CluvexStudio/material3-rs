@@ -1,4 +1,5 @@
 mod canvas;
+mod input;
 mod layout;
 mod modifier;
 mod motion;
@@ -10,6 +11,11 @@ mod tree;
 mod ui;
 
 pub use canvas::{Canvas, Drawing};
+pub use input::{
+    Click, CursorIcon, Drag, DragEvent, Event, FocusMove, ImeEvent, Interaction, Key, KeyEvent,
+    Modifiers, PointerButton, PointerEvent, PointerKind, PointerType, Press, clear_focus,
+    move_focus,
+};
 pub use layout::{Align, Arrange, Axis, Constraints, Cross, Intrinsic, Measure, MeasureCx};
 pub use modifier::{Insets, Layer, Modifier, Shape};
 pub use motion::{Anim, Animate, Corners, Easing, LANES, Motion, Sample, momentum};
