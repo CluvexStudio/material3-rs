@@ -3,6 +3,7 @@ mod modifier;
 mod motion;
 mod state;
 mod text;
+mod tree;
 
 pub use layout::{Align, Arrange, Axis, Constraints, Cross, Intrinsic, Measure, MeasureCx};
 pub use modifier::{Insets, Layer, Modifier, Shape};
