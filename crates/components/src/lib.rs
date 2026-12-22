@@ -9,6 +9,7 @@ mod card;
 mod checkbox;
 mod chip;
 mod color;
+mod date_input;
 mod date_picker;
 mod date_range_picker;
 mod dialog;
