@@ -2,6 +2,7 @@
 
 mod corner;
 mod cubic;
+mod detect;
 mod feature;
 mod generators;
 mod mapping;
