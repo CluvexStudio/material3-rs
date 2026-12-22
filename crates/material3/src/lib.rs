@@ -5,9 +5,11 @@ pub mod android;
 mod app;
 mod gpu;
 mod input;
+mod system_colors;
 mod window;
 
 pub use app::{App, Error, ThemeMode};
+pub use system_colors::system_colors;
 
 pub use material3_components::*;
 #[cfg(feature = "images")]
