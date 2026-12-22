@@ -9,6 +9,7 @@ mod scroll;
 mod semantics;
 mod state;
 mod text;
+mod text_input;
 mod tree;
 mod ui;
 
@@ -28,6 +29,10 @@ pub use state::{State, Val, untracked};
 pub use text::{
     AutoSize, Family, Fonts, Overflow, SpanStyle, TextAlign, TextLayout, TextPart, TextSpec,
     TextStyle,
+};
+pub use text_input::{
+    Clipboard, Edit, Editing, EnterKey, Keyboard, TextContent, TextInput, TextState, copy_text,
+    paste_text, set_clipboard,
 };
 pub use ui::Ui;
 
