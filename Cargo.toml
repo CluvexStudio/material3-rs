@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["xtask"]
+members = ["crates/*", "xtask"]
 
 [workspace.package]
 version = "0.1.0"
@@ -14,6 +14,7 @@ manual_clamp = "allow"
 missing_safety_doc = "allow"
 
 [workspace.dependencies]
+material3-tokens = { path = "crates/tokens" }
 
 bytemuck = { version = "1.25", features = ["derive"] }
 smallvec = { version = "1.16", features = ["union", "const_generics"] }
