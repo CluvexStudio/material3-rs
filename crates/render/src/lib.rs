@@ -1,6 +1,8 @@
 mod color;
 mod geom;
+mod path;
 
 pub use color::Color;
 pub use geom::{Affine, Point, Radii, Rect, Size};
 pub use linebender_resource_handle::{Blob, FontData};
+pub use path::{Cap, Join, Path, PathBuilder, PathMeasure, Stroke, SvgError, Verb};
