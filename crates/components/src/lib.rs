@@ -1,4 +1,5 @@
 mod button;
+mod checkbox;
 mod color;
 mod divider;
 mod fab;
@@ -13,6 +14,7 @@ mod theme;
 mod typography;
 
 pub use button::{Button, ButtonColors, ButtonShapes, ButtonSize, ButtonStyle};
+pub use checkbox::{Checkbox, CheckboxColors};
 pub use color::ColorScheme;
 pub use divider::Divider;
 pub use fab::{ExtendedFab, Fab, FabSize};
