@@ -1,4 +1,5 @@
 mod icons;
+mod locales;
 mod tokens;
 
 use std::path::{Path, PathBuf};
@@ -14,10 +15,15 @@ fn main() {
             }
             None => Err("the path of MaterialSymbolsRounded[...].ttf is missing".into()),
         },
+        Some("locales") => match std::env::args_os().nth(2) {
+            Some(cldr) => locales::generate(root, Path::new(&cldr)),
+            None => Err("the path of the directory with the CLDR packages is missing".into()),
+        },
         other => Err(format!(
             "unknown command {other:?}\n\n\
              usage: cargo xtask tokens           regenerate crates/tokens from upstream/androidx\n       \
              cargo xtask icons <font>     regenerate crates/icons from Material Symbols\n       \
+             cargo xtask locales <cldr>   regenerate crates/locale from Android and Unicode CLDR\n       \
         )),
     };
     if let Err(message) = result {
