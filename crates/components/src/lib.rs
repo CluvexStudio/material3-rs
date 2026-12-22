@@ -1,6 +1,7 @@
 mod color;
 mod divider;
 mod icon;
+mod ripple;
 mod text;
 mod theme;
 mod typography;
@@ -8,6 +9,7 @@ mod typography;
 pub use color::ColorScheme;
 pub use divider::Divider;
 pub use icon::{Icon, draw_icon};
+pub use ripple::{Feedback, FocusRing, RingLine, Ripple};
 pub use text::{Style, Text};
 pub use theme::{Material, MotionScheme, Shapes, Theme};
 pub use typography::Typography;
