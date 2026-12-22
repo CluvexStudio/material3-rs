@@ -1,10 +1,15 @@
 mod layout;
 mod motion;
 mod state;
+mod text;
 
 pub use layout::{Align, Arrange, Axis, Constraints, Cross, Intrinsic, Measure, MeasureCx};
 pub use motion::{Anim, Animate, Corners, Easing, LANES, Motion, Sample, momentum};
 pub use state::{State, Val, untracked};
+pub use text::{
+    AutoSize, Family, Fonts, Overflow, SpanStyle, TextAlign, TextLayout, TextPart, TextSpec,
+    TextStyle,
+};
 
 pub use material3_render::{
     Affine, Brush, Cap, Color, Image, Join, Path, PathBuilder, PathMeasure, Point, Radii, Rect,
