@@ -5,10 +5,12 @@ pub mod android;
 mod app;
 mod gpu;
 mod input;
+mod open_url;
 mod system_colors;
 mod window;
 
 pub use app::{App, Error, ThemeMode};
+pub use open_url::open_url;
 pub use system_colors::system_colors;
 
 pub use material3_components::*;
