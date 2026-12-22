@@ -8,6 +8,7 @@ mod lazy;
 mod modifier;
 mod motion;
 mod paint;
+mod picture;
 mod popup;
 mod root;
 mod scroll;
@@ -34,6 +35,7 @@ pub use layout::{Align, Arrange, Axis, Constraints, Cross, Intrinsic, Measure, M
 pub use lazy::{Cells, LazyList, LazyState, VisibleItem};
 pub use modifier::{Insets, Layer, Modifier, Shape};
 pub use motion::{Anim, Animate, Corners, Easing, LANES, Motion, Sample, momentum};
+pub use picture::{Fit, Picture};
 pub use popup::{Placement, Popup};
 pub use root::Root;
 pub use scroll::{NestedScroll, ScrollSource, ScrollState, Scrollable, Scroller, resting_place};
