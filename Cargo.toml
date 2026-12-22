@@ -1,0 +1,61 @@
+[workspace]
+resolver = "3"
+members = []
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.96"
+license = "Apache-2.0"
+
+[workspace.lints.clippy]
+type_complexity = "allow"
+manual_clamp = "allow"
+missing_safety_doc = "allow"
+
+[workspace.dependencies]
+
+bytemuck = { version = "1.25", features = ["derive"] }
+smallvec = { version = "1.16", features = ["union", "const_generics"] }
+wgpu = { version = "31.0", default-features = false, features = ["std", "wgsl", "vulkan", "gles", "metal", "dx12"] }
+winit = { version = "0.30.13" }
+parley = { version = "0.14", features = ["bytemuck"] }
+parley_data = "0.14"
+parley_engine = { version = "0.14", default-features = false }
+skrifa = "0.50"
+linebender_resource_handle = "0.1"
+pollster = "0.4"
+jni = "0.22"
+accesskit = "0.25"
+accesskit_winit = "0.34"
+accesskit_android = { version = "0.10", features = ["embedded-dex"] }
+arboard = { version = "3.7", default-features = false, features = ["wayland-data-control"] }
+zbus = { version = "5.19", default-features = false, features = ["async-io", "blocking-api"] }
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
+serde_json = "1"
+
+[profile.dev]
+opt-level = 1
+debug = "line-tables-only"
+incremental = true
+
+[profile.dev.package."*"]
+opt-level = 3
+debug = false
+
+[profile.dev.package.material3-render]
+opt-level = 3
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"
+
+[profile.release.package]
+harfrust = { opt-level = 3 }
+icu_segmenter = { opt-level = 3 }
+parley = { opt-level = 3 }
+parley_engine = { opt-level = 3 }
+skrifa = { opt-level = 3 }
