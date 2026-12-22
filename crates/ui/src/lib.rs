@@ -1,6 +1,8 @@
+mod layout;
 mod motion;
 mod state;
 
+pub use layout::{Align, Arrange, Axis, Constraints, Cross, Intrinsic, Measure, MeasureCx};
 pub use motion::{Anim, Animate, Corners, Easing, LANES, Motion, Sample, momentum};
 pub use state::{State, Val, untracked};
 
