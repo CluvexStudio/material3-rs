@@ -15,6 +15,8 @@ mod icon;
 mod icon_button;
 mod loading_indicator;
 mod menu;
+mod navigation_bar;
+mod navigation_item;
 mod progress;
 mod radio_button;
 mod ripple;
@@ -47,6 +49,8 @@ pub use loading_indicator::LoadingIndicator;
 pub use menu::{
     Menu, MenuGroup, MenuGroupShapes, MenuItem, MenuItemColors, MenuItemShapes, MenuPosition,
 };
+pub use navigation_bar::NavigationBar;
+pub use navigation_item::{IconPosition, NavigationItem, NavigationItemColors, NavigationLabels};
 pub use progress::{CircularProgress, LinearProgress};
 pub use radio_button::{RadioButton, RadioButtonColors};
 pub use ripple::{Feedback, FocusRing, RingLine, Ripple};
