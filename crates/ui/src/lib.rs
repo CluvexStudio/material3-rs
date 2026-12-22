@@ -1,4 +1,5 @@
 mod canvas;
+mod containers;
 mod input;
 mod layout;
 mod modifier;
@@ -14,6 +15,7 @@ mod tree;
 mod ui;
 
 pub use canvas::{Canvas, Drawing};
+pub use containers::{Column, Flow, Row, Stack};
 pub use input::{
     Click, CursorIcon, Drag, DragEvent, Event, FocusMove, ImeEvent, Interaction, Key, KeyEvent,
     Modifiers, PointerButton, PointerEvent, PointerKind, PointerType, Press, clear_focus,
