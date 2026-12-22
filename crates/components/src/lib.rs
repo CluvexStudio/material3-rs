@@ -34,6 +34,7 @@ mod navigation_drawer;
 mod navigation_item;
 mod navigation_rail;
 mod navigation_suite;
+mod overflow;
 mod pane_places;
 mod pane_resize;
 mod pane_scaffold;
