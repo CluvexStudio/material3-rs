@@ -39,6 +39,7 @@ mod surface;
 mod switch;
 mod tabs;
 mod text;
+mod text_menu;
 mod theme;
 mod time_picker;
 mod tooltip;
