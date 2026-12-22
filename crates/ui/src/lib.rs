@@ -2,6 +2,7 @@ mod canvas;
 mod containers;
 mod input;
 mod layout;
+mod lazy;
 mod modifier;
 mod motion;
 mod paint;
@@ -22,6 +23,7 @@ pub use input::{
     move_focus,
 };
 pub use layout::{Align, Arrange, Axis, Constraints, Cross, Intrinsic, Measure, MeasureCx};
+pub use lazy::{Cells, LazyList, LazyState, VisibleItem};
 pub use modifier::{Insets, Layer, Modifier, Shape};
 pub use motion::{Anim, Animate, Corners, Easing, LANES, Motion, Sample, momentum};
 pub use popup::{Placement, Popup};
