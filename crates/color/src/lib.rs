@@ -8,6 +8,7 @@ pub mod hct;
 mod linearized;
 mod math;
 mod palette;
+pub mod temperature;
 
 pub use blend::harmonize;
 pub use hct::Hct;
