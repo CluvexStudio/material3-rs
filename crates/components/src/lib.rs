@@ -1,4 +1,5 @@
 mod app_bar;
+mod badge;
 mod bar_scroll;
 mod button;
 mod calendar;
@@ -25,6 +26,7 @@ mod theme;
 mod typography;
 
 pub use app_bar::{BottomAppBar, TopAppBar, TopAppBarColors};
+pub use badge::Badge;
 pub use bar_scroll::{BarScroll, CollapseOnScroll};
 pub use button::{Button, ButtonColors, ButtonShapes, ButtonSize, ButtonStyle};
 pub use calendar::{Calendar, Date};
