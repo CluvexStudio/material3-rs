@@ -1,0 +1,172 @@
+fr
+0
+48
+1
+1
+janvier
+février
+mars
+avril
+mai
+juin
+juillet
+août
+septembre
+octobre
+novembre
+décembre
+janvier
+février
+mars
+avril
+mai
+juin
+juillet
+août
+septembre
+octobre
+novembre
+décembre
+janv.
+févr.
+mars
+avr.
+mai
+juin
+juil.
+août
+sept.
+oct.
+nov.
+déc.
+dimanche
+lundi
+mardi
+mercredi
+jeudi
+vendredi
+samedi
+dim.
+lun.
+mar.
+mer.
+jeu.
+ven.
+sam.
+D
+L
+M
+M
+J
+V
+S
+AM
+PM
+1
+MMMM y
+d MMM y
+d MMM
+EEEE d MMMM y
+dd/MM/yyyy
+Retour
+Réduire la bottom sheet
+Fermer la bottom sheet
+Poignée de déplacement
+Développer la bottom sheet
+Bottom sheet
+Autres options
+Annuler
+Fermer le menu de navigation
+Fermer la feuille
+Copier
+Couper
+Date saisie
+Date saisie : %1$s
+La date ne correspond pas au format attendu : %1$s
+Date non autorisée : %1$s
+Date hors de la plage d'années attendue : %1$s - %2$s
+Date
+Aucun
+Sélectionner une date
+Date sélectionnée
+Sélection actuelle : %1$s
+Accéder à l'année %1$s
+Aucun
+Faites défiler pour afficher les années précédentes
+Faites défiler pour afficher les années suivantes
+Passer au mode de saisie Agenda
+Activer pour modifier le mois et la date
+Passer au mode de saisie Texte
+Passer au mois suivant
+Passer au mois précédent
+Activer pour modifier l'année
+Sélectionner une date
+Aujourd'hui
+Sélecteur d'année visible
+Plage de dates non valide
+Saisir des dates
+Dans la plage
+Date de fin
+Faites défiler pour afficher le mois suivant
+Faites défiler pour afficher le mois précédent
+Date de début
+Sélectionner des dates
+Données incorrectes
+Boîte de dialogue
+Menu déroulant
+Réduit
+Développé
+Activer/désactiver le menu déroulant
+Réduire la barre d'outils
+Développer la barre d'outils
+Autres options
+En cours
+Partiellement coché
+Menu de navigation
+Non sélectionné
+OK
+réduire
+réduit
+Poignée de déplacement pour développer les volets
+développer
+développer partiellement
+développé
+partiellement développé
+Coller
+Fin de plage
+Début de plage
+Rechercher
+Tout sélectionner
+Sélectionné
+Fermer
+Alerte
+Vide
+Désactivé
+Activé
+Suggestions ci-dessous
+%1$d pour cent.
+Saisir l'heure
+AM
+Sélectionner l'heure
+Heure
+%1$d heures
+Heure : entre 1 et 12
+Heure : entre 0 et 23
+Sélectionner une heure
+%1$d heures
+en heures
+Minute
+Minute : entre 0 et 59
+Sélectionner des minutes
+%1$d minutes
+en minutes
+Sélectionner le format AM ou PM
+PM
+Passer au mode de saisie de texte
+Passer en mode défilement
+Passer en mode horloge
+Sélectionner une heure
+Afficher l'info-bulle
+Info-bulle
+Fermer le rail
+Rail de navigation

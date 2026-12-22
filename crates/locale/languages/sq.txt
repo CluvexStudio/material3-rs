@@ -1,0 +1,172 @@
+sq
+0
+48
+1
+0
+janar
+shkurt
+mars
+prill
+maj
+qershor
+korrik
+gusht
+shtator
+tetor
+nëntor
+dhjetor
+janar
+shkurt
+mars
+prill
+maj
+qershor
+korrik
+gusht
+shtator
+tetor
+nëntor
+dhjetor
+jan
+shk
+mar
+pri
+maj
+qer
+korr
+gush
+sht
+tet
+nën
+dhj
+e diel
+e hënë
+e martë
+e mërkurë
+e enjte
+e premte
+e shtunë
+die
+hën
+mar
+mër
+enj
+pre
+sht
+d
+h
+m
+m
+e
+p
+sh
+p.d.
+m.d.
+0
+MMMM y
+d MMM y
+d MMM
+EEEE, d MMMM y
+dd.MM.yyyy
+Prapa
+Palos fletën e poshtme
+Hiq fletën e poshtme
+Doreza e zvarritjes
+Zgjero fletën e poshtme
+Fleta e poshtme
+Opsione të tjera
+Anulo
+Mbyll menynë e navigimit
+Mbyll fletën
+Kopjo
+Pri
+Data e futur
+Data e futur: %1$s
+Data nuk përputhet me motivin e pritur: %1$s
+Data nuk lejohet: %1$s
+Data jashtë diapazonit të pritur të vitit %1$s - %2$s
+Data
+Asnjë
+Zgjidh datën
+Data e zgjedhur
+Zgjedhja aktuale: %1$s
+Navigo në vitin %1$s
+Asnjë
+Lëviz për të shfaqur vitet e mëparshme
+Lëviz për të shfaqur vitet e ardhshme
+Kalo te modaliteti i "Hyrjes së kalendarit"
+Aktivizoje për të ndryshuar muajin dhe datën
+Kalo te modaliteti i "Hyrjes së tekstit"
+Ndrysho te muaji i ardhshëm
+Ndrysho te muaji i kaluar
+Aktivizoje për të ndryshuar vitin
+Zgjidh datën
+Sot
+Zgjedhësi i vitit i dukshëm
+Hyrje e pavlefshme e diapazonit të datave
+Fut datat
+Brenda intervalit
+Data e mbarimit
+Lëviz për të shfaqur muajin e ardhshëm
+Lëviz për të shfaqur muajin e mëparshëm
+Data e fillimit
+Zgjidh datat
+Hyrje e pavlefshme
+Dialogu
+Menyja me lëshim poshtë
+Palosur
+Zgjeruar
+Zgjero/palos menynë me lëshim poshtë
+Palos shiritin e veglave
+Zgjero shiritin e veglave
+Opsione të tjera
+Në vazhdim
+Pjesërisht e shënuar
+Menyja e navigimit
+Nuk është zgjedhur
+Në rregull
+palos
+palosur
+Doreza e zvarritjes për zgjerimin e panelit
+zgjero
+zgjero pjesërisht
+zgjeruar
+zgjeruar pjesërisht
+Ngjit
+Fundi i diapazonit
+Fillimi i diapazonit
+Kërkimi
+Përzgjidhi të gjitha
+Zgjedhur
+Hiq
+Sinjalizim
+Bosh
+Joaktiv
+Aktiv
+Sugjerimet më poshtë
+%1$d për qind.
+Fut orën
+paradite
+Zgjidh orën
+Ora
+%1$d orë
+Ora duhet të jetë 1-12
+Ora duhet të jetë 0-23
+Zgjidh orën
+ora %1$d
+për orë
+Minuta
+Min. duhet të jetë 0-59
+Zgjidh minutat
+%1$d minuta
+për minuta
+Zgjidh paradite ose pasdite
+pasdite
+Kalo te modaliteti i hyrjes së tekstit
+Kalo në modalitetin e lëvizjes
+Kalo te modaliteti i orës
+Zgjidh orën
+Shfaq këshillat për veglën
+Këshilla për veglën
+Mbyll shinën
+Shina e shfletimit

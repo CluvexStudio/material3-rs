@@ -1,0 +1,172 @@
+sv
+0
+48
+1
+1
+januari
+februari
+mars
+april
+maj
+juni
+juli
+augusti
+september
+oktober
+november
+december
+januari
+februari
+mars
+april
+maj
+juni
+juli
+augusti
+september
+oktober
+november
+december
+jan.
+feb.
+mars
+apr.
+maj
+juni
+juli
+aug.
+sep.
+okt.
+nov.
+dec.
+söndag
+måndag
+tisdag
+onsdag
+torsdag
+fredag
+lördag
+sön
+mån
+tis
+ons
+tors
+fre
+lör
+S
+M
+T
+O
+T
+F
+L
+fm
+em
+0
+MMMM y
+d MMM y
+d MMM
+EEEE d MMMM y
+yyyy-MM-dd
+Tillbaka
+Komprimera arket på nedre delen av skärmen
+Stäng arket på nedre delen av skärmen
+Handtag
+Utöka arket på nedre delen av skärmen
+Ark på nedre delen av skärmen
+Fler alternativ
+Avbryt
+Stäng navigeringsmenyn
+Stäng kalkylarket
+Kopiera
+Klipp ut
+Angivet datum
+Angivet datum: %1$s
+Datumet matchar inte det förväntade formatet: %1$s
+Datumet är inte tillåtet: %1$s
+Datumet faller utanför det förväntade årsintervallet %1$s–%2$s
+Datum
+Inga
+Välj datum
+Valt datum
+Aktuellt val: %1$s
+Navigera till %1$s
+Inga
+Scrolla för att visa föregående år
+Scrolla för att visa senare år
+Byt till kalender som inmatningsläge
+Aktivera för att ändra månad och datum
+Byt till text som inmatningsläge
+Ändra till nästa månad
+Ändra till föregående månad
+Aktivera för att ändra år
+Välj datum
+I dag
+Årväljaren är synlig
+Ett ogiltigt datumintervall har angetts
+Ange datum
+Inom intervall
+Slutdatum
+Scrolla för att visa nästa månad
+Scrolla för att visa föregående månad
+Startdatum
+Välj datum
+Ogiltiga indata
+Dialogruta
+Rullgardinsmeny
+Komprimerad
+Utökad
+Utöka/komprimera rullgardinsmeny
+Komprimera verktygsfältet
+Expandera verktygsfältet
+Fler alternativ
+Pågår
+Delvis markerad
+Navigeringsmeny
+Inte vald
+OK
+komprimera
+komprimerades
+Handtag för rutexpansion
+utöka
+utöka delvis
+utökades
+utökades delvis
+Klistra in
+Intervallets slut
+Intervallets början
+Sök
+Markera allt
+Valt
+Stäng
+Varning
+Tom
+Av
+På
+Se förslag nedan
+%1$d procent.
+Ange tid
+FM
+Välj tid
+Timme
+%1$d tim
+Timmen måste vara 1–12
+Timmen måste vara 0–23
+Ange timme
+Kl. %1$d
+för timme
+Minut
+Minuten måste vara 0–59
+Välj minuter
+%1$d minuter
+för minuter
+Välj mellan FM och EM
+EM
+Byt till textinmatningsläge
+Byt till scrollningsläget
+Byt till klockläge
+Välj tid
+Visa beskrivning
+Beskrivning
+Stäng spår
+Navigeringsspår

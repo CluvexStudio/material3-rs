@@ -1,0 +1,172 @@
+af
+0
+48
+0
+1
+Januarie
+Februarie
+Maart
+April
+Mei
+Junie
+Julie
+Augustus
+September
+Oktober
+November
+Desember
+Januarie
+Februarie
+Maart
+April
+Mei
+Junie
+Julie
+Augustus
+September
+Oktober
+November
+Desember
+Jan.
+Feb.
+Mrt.
+Apr.
+Mei
+Jun.
+Jul.
+Aug.
+Sep.
+Okt.
+Nov.
+Des.
+Sondag
+Maandag
+Dinsdag
+Woensdag
+Donderdag
+Vrydag
+Saterdag
+So.
+Ma.
+Di.
+Wo.
+Do.
+Vr.
+Sa.
+S
+M
+D
+W
+D
+V
+S
+vm.
+nm.
+0
+MMMM y
+d MMM y
+d MMM
+EEEE dd MMMM y
+yyyy-MM-dd
+Terug
+Vou onderste blad in
+Maak onderste blad toe
+Sleephandvatsel
+Vou onderste blad uit
+Onderste blad
+Meer opsies
+Kanselleer
+Maak navigasiekieslys toe
+Maak sigblad toe
+Kopieer
+Sny
+Datum wat ingevoer is
+Datum wat ingevoer is: %1$s
+Datum pas nie by die verwagte patroon nie: %1$s
+Datum word nie toegelaat nie: %1$s
+Datum val buite verwagte jaardatumreeks %1$s-%2$s
+Datum
+Geen
+Kies datum
+Gekose datum
+Huidige keuse: %1$s
+Gaan na jaar %1$s
+Geen
+Rollees om vroeër jare te wys
+Rollees om later jare te wys
+Skakel oor na kalenderinvoermodus
+Aktiveer om maand en datum te verander
+Skakel oor na teksinvoermodus
+Verander na volgende maand
+Verander na vorige maand
+Aktiveer om die jaar te verander
+Kies datum
+Vandag
+Jaarkieser sigbaar
+Ongeldige datumreeksinvoer
+Voer datums in
+Binne datumreeks
+Einddatum
+Rollees om die volgende maand te wys
+Rollees om die vorige maand te wys
+Begindatum
+Kies datums
+Ongeldige invoer
+Dialoog
+Aftrekkieslys
+Ingevou
+Uitgevou
+Wissel aftrekkieslys
+Vou nutsbalk in
+Vou nutsbalk uit
+Meer opsies
+Besig
+Gedeeltelik gemerk
+Navigasiekieslys
+Nie gekies nie
+OK
+vou in
+ingevou
+Sleephandvatsel van paneeluitbreiding
+vou uit
+vou gedeeltelik uit
+uitgevou
+gedeeltelik uitgevou
+Plak
+Eindgrens
+Begingrens
+Soek
+Kies alles
+Gekies
+Maak toe
+Opletberig
+Leeg
+Af
+Aan
+Voorstelle hieronder
+%1$d persent.
+Voer tyd in
+vm.
+Kies tyd
+Uur
+%1$d uur
+Uur moet 1-12 wees
+Uur moet 0-23 wees
+Kies uur
+%1$d uur
+vir uur
+Minute
+Minuut moet 0-59 wees
+Kies minute
+%1$d minute
+vir minute
+Kies vm. of nm.
+nm.
+Skakel oor na teksinvoermodus
+Skakel oor na rolleesmodus
+Skakel oor na horlosiemodus
+Kies tyd
+Wys nutswenk
+Nutswenk
+Maak spoor toe
+Navigasiespoor

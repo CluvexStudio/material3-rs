@@ -1,0 +1,172 @@
+et
+0
+48
+1
+1
+jaanuar
+veebruar
+märts
+aprill
+mai
+juuni
+juuli
+august
+september
+oktoober
+november
+detsember
+jaanuar
+veebruar
+märts
+aprill
+mai
+juuni
+juuli
+august
+september
+oktoober
+november
+detsember
+jaan
+veebr
+märts
+apr
+mai
+juuni
+juuli
+aug
+sept
+okt
+nov
+dets
+pühapäev
+esmaspäev
+teisipäev
+kolmapäev
+neljapäev
+reede
+laupäev
+P
+E
+T
+K
+N
+R
+L
+P
+E
+T
+K
+N
+R
+L
+AM
+PM
+0
+MMMM y
+d. MMM y
+d. MMM
+EEEE, d. MMMM y
+dd.MM.yyyy
+Tagasi
+Alumise lehe ahendamine
+Alumisest lehest loobumine
+Lohistamispide
+Alumise lehe laiendamine
+Alumine leht
+Rohkem valikuid
+Tühista
+Sule navigeerimismenüü
+Sule leht
+Kopeeri
+Lõika
+Sisestatud kuupäev
+Sisestatud kuupäev: %1$s
+Kuupäev ei ühti eeldatud mustriga: %1$s
+Kuupäev pole lubatud: %1$s
+Kuupäev on väljaspool eeldatud aastavahemikku %1$s–%2$s
+Kuupäev
+Puudub
+Valige kuupäev
+Valitud kuupäev
+Praegune valik: %1$s
+Liigu aasta %1$s juurde
+Puudub
+Varasemate aastate kuvamiseks kerige
+Hilisemate aastate kuvamiseks kerige
+Lülitu kalendrisisestusrežiimile
+Aktiveerige kuu ja kuupäeva muutmiseks
+Lülitu tekstisisestusrežiimile
+Vaheta järgmisele kuule
+Vaheta eelmisele kuule
+Aktiveerige aasta muutmiseks
+Valige kuupäev
+Täna
+Aasta valija on nähtav
+Sisestati sobimatu kuupäevavahemik
+Sisestage kuupäevad
+Vahemikus
+Lõppkuupäev
+Järgmise kuu kuvamiseks kerige
+Eelmise kuu kuvamiseks kerige
+Alguskuupäev
+Valige kuupäevad
+Sobimatu sisend
+Dialoog
+Rippmenüü
+Ahendatud
+Laiendatud
+Rippmenüü lülitamine
+Tööriistariba ahendamine
+Tööriistariba laiendamine
+Rohkem valikuid
+Pooleli
+Osaliselt märgitud
+Navigeerimismenüü
+Pole valitud
+OK
+ahenda
+ahendatud
+Paani laiendamise lohistamispide
+laienda
+laienda osaliselt
+laiendatud
+osaliselt laiendatud
+Kleebi
+Vahemiku lõpp
+Vahemiku algus
+Otsing
+Vali kõik
+Valitud
+Loobu
+Hoiatus
+Tühi
+Väljas
+Sees
+Soovitused on allpool
+%1$d protsenti.
+Sisestage aeg
+AM
+Valige aeg
+Tunnid
+%1$d tundi
+Tundide vahemik on 1–12
+Tundide vahemik on 0–23
+Tunni valimine
+%1$d.00
+tundide jaoks
+Minut
+Minutite vahemik on 0–59
+Minutite valimine
+%1$d minutit
+minutite jaoks
+Valige AM või PM
+PM
+Lülitu tekstisisestusrežiimile
+Lülitumine kerimisrežiimile
+Lülita kellarežiimile
+Valige aeg
+Kuva kohtspikker
+Kohtspikker
+Modaalraja sulgemine
+Navigeerimisrada

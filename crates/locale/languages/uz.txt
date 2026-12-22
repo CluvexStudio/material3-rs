@@ -1,0 +1,172 @@
+uz
+0
+48
+1
+1
+Yanvar
+Fevral
+Mart
+Aprel
+May
+Iyun
+Iyul
+Avgust
+Sentabr
+Oktabr
+Noyabr
+Dekabr
+yanvar
+fevral
+mart
+aprel
+may
+iyun
+iyul
+avgust
+sentabr
+oktabr
+noyabr
+dekabr
+yan
+fev
+mar
+apr
+may
+iyn
+iyl
+avg
+sen
+okt
+noy
+dek
+yakshanba
+dushanba
+seshanba
+chorshanba
+payshanba
+juma
+shanba
+Yak
+Dush
+Sesh
+Chor
+Pay
+Jum
+Shan
+Y
+D
+S
+C
+P
+J
+S
+TO
+TK
+0
+MMMM, y
+d-MMM, y
+d-MMM
+EEEE, d-MMMM, y
+dd/MM/yyyy
+Orqaga
+Quyi ekranni yigʻish
+Quyi ekranni yopish
+Surish dastagi
+Quyi ekranni yoyish
+Quyi ekran
+Yana
+Bekor qilish
+Navigatsiya menyusini yopish
+Varaqni yopish
+Nusxa olish
+Kesib olish
+Kiritilgan sana
+Kiritilgan sana: %1$s
+Sana mavjud namunaga mos kelmaydi: %1$s
+Sana xato: %1$s
+Sana kutilgan yillar oraligʻida emas: %1$s – %2$s
+Sana
+Hech biri
+Sanani tanlang
+Tanlangan sana
+Joriy tanlov: %1$s
+%1$s-yilga oʻtish
+Hech biri
+Avvalgi yillarga varaqlang
+Keyingi yillarga varaqlang
+Taqvim kiritish rejimiga oʻtish
+Oy va sanani tanlash uchun faollashtiring
+Matn kiritish rejimiga oʻtish
+Keyingi oyga oʻzgartirish
+Avvalgi oyga oʻzgartirish
+Yilni tanlash uchun faollashtiring
+Sanani tanlang
+Bugun
+Yil tanlagich ochiq
+Kiritilgan muddat yaroqsiz
+Sanalarni kiriting
+Xizmat doirasida
+Tugash sanasi
+Keyingi oyga varaqlang
+Avvalgi oyga varaqlang
+Boshlanish sanasi
+Sanalarni tanlang
+Kiritilgan axborot xato
+Muloqot oynasi
+Pastga ochiluvchi menyu
+Yigʻilgan
+Yoyilgan
+Pastga ochiluvchi menyuni koʻrsatish/yashirish
+Asboblar panelini yopish
+Asboblar panelini yoyish
+Yana
+Bajarilmoqda
+Qisman belgilandi
+Navigatsiya menyusi
+Tanlanmagan
+OK
+yopish
+yopildi
+Panelni kengaytirish uchun surish dastagi
+yoyish
+qisman yoyish
+yoyildi
+qisman yoyilgan
+Joylash
+Oraliq oxiri
+Oraliq boshi
+Qidiruv
+Hammasini belgilash
+Tanlangan
+Yopish
+Signal
+Boʻsh
+Oʻchiq
+Yoniq
+Takliflar quyida
+%1$d foiz.
+Vaqtni kiriting
+TO
+Vaqtni tanlang
+Soat
+%1$d soat
+Soat 1–12 boʻlsin
+Soat 0–23 boʻlsin
+Soatni tanlang
+%1$d soat
+bir soat
+Daqiqa
+Daqiqa 0–59 boʻlsin
+Daqiqani tanlang
+%1$d daqiqa
+bir daqiqa
+Tushdan oldin yoki keyinligini tanlang
+TK
+Matn kiritish rejimiga oʻtish
+Varaqlash rejimiga almashish
+Soat rejimiga oʻtish
+Vaqtni tanlang
+Maslahat oynasini koʻrsatish
+Maslahat oynasi
+Panelni yopish
+Navigatsiya paneli

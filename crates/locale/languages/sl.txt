@@ -1,0 +1,172 @@
+sl
+0
+48
+1
+1
+januar
+februar
+marec
+april
+maj
+junij
+julij
+avgust
+september
+oktober
+november
+december
+januar
+februar
+marec
+april
+maj
+junij
+julij
+avgust
+september
+oktober
+november
+december
+jan.
+feb.
+mar.
+apr.
+maj
+jun.
+jul.
+avg.
+sep.
+okt.
+nov.
+dec.
+nedelja
+ponedeljek
+torek
+sreda
+četrtek
+petek
+sobota
+ned.
+pon.
+tor.
+sre.
+čet.
+pet.
+sob.
+n
+p
+t
+s
+č
+p
+s
+dop.
+pop.
+0
+MMMM y
+d. MMM y
+d. MMM
+EEEE, d. MMMM y
+dd.MM.yyyy
+Nazaj
+Strnitev razdelka na dnu zaslona
+Opustitev razdelka na dnu zaslona
+Ročica za vlečenje
+Razširitev razdelka na dnu zaslona
+Razdelek na dnu zaslona
+Več možnosti
+Prekliči
+Zapri meni za krmarjenje
+Zapri list
+Kopiraj
+Izreži
+Vneseni datum
+Vneseni datum: %1$s
+Datum se ne ujema s pričakovanim vzorcem: %1$s
+Oblika datuma ni dovoljena: %1$s
+Datum je zunaj pričakovanega razpona let %1$s–%2$s
+Datum
+Brez
+Izbira datuma
+Izbrani datum
+Trenutna izbira: %1$s
+Pomik na leto %1$s
+Brez
+Pomaknite se za prikaz zgodnejših let.
+Pomaknite se za prikaz poznejših let.
+Preklop na način vnosa v koledar
+Aktivirajte, če želite spremeniti mesec in dan
+Preklop na način vnosa besedila
+Spremeni na naslednji mesec
+Spremeni na prejšnji mesec
+Aktivirajte, če želite spremeniti leto
+Izbira datuma
+Danes
+Izbirnik leta je viden
+Neveljaven vnos obdobja.
+Vnesite datume
+Znotraj obdobja
+Končni datum
+Pomaknite se za prikaz naslednjega meseca.
+Pomaknite se za prikaz prejšnjega meseca.
+Začetni datum
+Izberite datume
+Neveljaven vnos
+Pogovorno okno
+Spustni meni
+Strnjeno
+Razširjeno
+Preklop spustnega menija
+Strnitev orodne vrstice
+Razširitev orodne vrstice
+Več možnosti
+Poteka
+Delno potrjeno
+Meni za krmarjenje
+Ni izbrano
+V redu
+strnitev
+strnjeno
+Ročica za vlečenje za razširitev podokna
+razširitev
+delna razširitev
+razširjeno
+delno razširjeno
+Prilepi
+Konec razpona
+Začetek razpona
+Iskanje
+Izberi vse
+Izbrano
+Opusti
+Opozorilo
+Prazno
+Izklopljeno
+Vklopljeno
+Predlogi so spodaj
+%1$d odstotkov
+Vnesite uro
+dop.
+Izberite uro
+Ura
+%1$d
+Ura mora biti 1–12
+Ura mora biti 0–23
+Izbira ure
+%1$d
+za uro
+Minuta
+Minuta mora biti 0–59
+Izbira minut
+%1$d min
+za minute
+Izberite dopoldanski ali popoldanski čas.
+pop.
+Preklop na način vnosa besedila
+Preklop na način pomikanja
+Preklop na način ure
+Izbira ure
+Pokaži opis orodja
+Opis orodja
+Zapiranje črte
+Črta za krmarjenje

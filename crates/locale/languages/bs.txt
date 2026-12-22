@@ -1,0 +1,172 @@
+bs
+0
+48
+1
+1
+januar
+februar
+mart
+april
+maj
+juni
+juli
+august
+septembar
+oktobar
+novembar
+decembar
+januar
+februar
+mart
+april
+maj
+juni
+juli
+august
+septembar
+oktobar
+novembar
+decembar
+jan
+feb
+mar
+apr
+maj
+jun
+jul
+aug
+sep
+okt
+nov
+dec
+nedjelja
+ponedjeljak
+utorak
+srijeda
+četvrtak
+petak
+subota
+ned
+pon
+uto
+sri
+čet
+pet
+sub
+n
+p
+u
+s
+č
+p
+s
+a. m.
+p. m.
+0
+LLLL y.
+d. MMM y.
+d. MMM
+EEEE, d. MMMM y.
+dd.MM.yyyy
+Nazad
+Sužavanje donje tabele
+Odbacivanje donje tabele
+Ručica za prevlačenje
+Proširivanje donje tabele
+Donja tabela
+Više opcija
+Otkaži
+Zatvaranje navigacionog menija
+Zatvaranje tabele
+Kopiraj
+Izreži
+Unesen je datum
+Unesen je datum: %1$s
+Datumi se ne podudaraju s očekivanim obrascem: %1$s
+Datum nije dozvoljen: %1$s
+Datum je izvan očekivanog raspona %1$s – %2$s
+Datum
+Ništa
+Odabir datuma
+Odabrani datum
+Trenutni odabir: %1$s
+Odlazak na %1$s. godinu
+Ništa
+Kliznite da se prikažu ranije godine
+Kliznite da se prikažu kasnije godine
+Prebacivanje na način rada unosa kalendara
+Aktivirajte da promijenite mjesec i datum
+Prebacivanje na način rada unosa teksta
+Promjena na sljedeći mjesec
+Promjena na prethodni mjesec
+Aktivirajte da promijenite godinu
+Odabir datuma
+Danas
+Birač godine je vidljiv
+Nevažeći unos raspona datuma
+Unos datuma
+U rasponu
+Datum završetka
+Kliznite da se prikaže sljedeći mjesec
+Kliznite da se prikaže prethodni mjesec
+Datum početka
+Odabir datuma
+Pogrešan unos
+Dijaloški okvir
+Padajući meni
+Suženo
+Prošireno
+Uključivanje/isključivanje padajućeg menija
+Sužavanje alatne trake
+Proširivanje alatne trake
+Više opcija
+U toku
+Djelimično označeno
+Meni za navigaciju
+Nije odabrano
+Uredu
+sužavanje
+suženo
+Ručica za prevlačenje radi proširenja okna
+proširivanje
+djelimično proširivanje
+prošireno
+djelimično prošireno
+Zalijepi
+Kraj raspona
+Početak raspona
+Pretraživanje
+Odaberi sve
+Odabrano
+Odbacivanje
+Obavještenje
+Prazno
+Isključeno
+Uključeno
+Prijedlozi su u nastavku
+%1$d posto.
+Unesite vrijeme
+prijepodne
+Odaberite vrijeme
+Sat
+%1$d h
+Sat mora biti 1–12
+Sat mora biti 0–23
+Odaberite sate
+%1$d h
+za sat
+Minuta
+Minuta mora biti 0–59
+Odaberite minute
+%1$d min
+za minute
+Odaberite prijepodne ili poslijepodne
+poslijepodne
+Prebacivanje na način rada unosa teksta
+Prebacivanje na način rada za klizanje
+Prebacivanje na način rada za sat
+Odaberite vrijeme
+Prikaz skočnog opisa
+Skočni opis
+Zatvaranje trake
+Traka za navigaciju

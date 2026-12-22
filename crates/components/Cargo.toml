@@ -12,6 +12,7 @@ material3-shapes.workspace = true
 material3-tokens.workspace = true
 material3-ui.workspace = true
 material3-icons.workspace = true
+material3-locale.workspace = true
 
 [lints]
 workspace = true

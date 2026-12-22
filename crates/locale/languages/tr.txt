@@ -1,0 +1,172 @@
+tr
+0
+48
+1
+1
+Ocak
+Şubat
+Mart
+Nisan
+Mayıs
+Haziran
+Temmuz
+Ağustos
+Eylül
+Ekim
+Kasım
+Aralık
+Ocak
+Şubat
+Mart
+Nisan
+Mayıs
+Haziran
+Temmuz
+Ağustos
+Eylül
+Ekim
+Kasım
+Aralık
+Oca
+Şub
+Mar
+Nis
+May
+Haz
+Tem
+Ağu
+Eyl
+Eki
+Kas
+Ara
+Pazar
+Pazartesi
+Salı
+Çarşamba
+Perşembe
+Cuma
+Cumartesi
+Paz
+Pzt
+Sal
+Çar
+Per
+Cum
+Cmt
+P
+P
+S
+Ç
+P
+C
+C
+ÖÖ
+ÖS
+0
+MMMM y
+d MMM y
+d MMM
+d MMMM y EEEE
+dd.MM.yyyy
+Geri
+Alt sayfayı daralt
+Alt sayfayı kapat
+Sürükleme tutamacı
+Alt sayfayı genişlet
+Alt Sayfa
+Diğer seçenekler
+İptal
+Gezinme menüsünü kapat
+Sayfayı kapat
+Kopyala
+Kes
+Girilen tarih
+Girilen tarih: %1$s
+Tarih, istenen biçimle eşleşmiyor: %1$s
+Tarihe izin verilmiyor: %1$s
+Tarih, istenen %1$s-%2$s yıl aralığının dışında
+Tarih
+Yok
+Tarih seç
+Seçilen tarih
+Geçerli seçim: %1$s
+%1$s yılına gidin
+Yok
+Önceki yılları göstermek için kaydırın
+Sonraki yılları göstermek için kaydırın
+Takvim giriş moduna geç
+Ayı ve günü değiştirmek için etkinleştirin
+Metin giriş moduna geç
+Sonraki aya değiştir
+Önceki aya değiştir
+Yılı değiştirmek için etkinleştirin
+Tarih seç
+Bugün
+Yıl seçici görünür durumda
+Geçersiz tarih aralığı girişi
+Tarihleri girin
+Aralıkta
+Bitiş tarihi
+Sonraki ayı göstermek için kaydırın
+Önceki ayı göstermek için kaydırın
+Başlangıç tarihi
+Tarihleri seçin
+Geçersiz giriş
+Dialog
+Açılır menü
+Daraltıldı
+Genişletildi
+Açılır menüyü açın/kapatın
+Araç çubuğunu daralt
+Araç çubuğunu genişlet
+Diğer seçenekler
+Devam ediyor
+Kısmi olarak kontrol edildi
+Gezinme menüsü
+Seçili değil
+Tamam
+daralt
+daraltıldı
+Bölmeyi genişletmek için sürükleme tutamacı
+genişlet
+kısmen genişlet
+genişletildi
+kısmen genişletildi
+Yapıştır
+Aralık sonu
+Aralık başlangıcı
+Arama
+Tümünü seç
+Seçili
+Kapat
+Uyarı
+Boş
+Kapalı
+Açık
+Önerileri aşağıda bulabilirsiniz
+Yüzde %1$d.
+Saat Girin
+ÖÖ
+Saat Seçin
+Saat
+%1$d saat
+Saat 1-12 arasında olmalıdır
+Saat 0-23 arasında olmalıdır
+Saat seçin
+Saat %1$d
+saat
+Dakika
+Dakika 0-59 arasında olmalıdır
+Dakikayı seçin
+%1$d dakika
+dakika
+ÖÖ veya ÖS'yi seçin
+ÖS
+Metin giriş moduna geç
+Kaydırma moduna geç
+Saat moduna geç
+Saat Seçin
+Araç ipucunu göster
+İpucu
+Sütunu kapat
+Gezinme sütunu

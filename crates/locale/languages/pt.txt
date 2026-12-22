@@ -1,0 +1,172 @@
+pt
+0
+48
+0
+1
+janeiro
+fevereiro
+março
+abril
+maio
+junho
+julho
+agosto
+setembro
+outubro
+novembro
+dezembro
+janeiro
+fevereiro
+março
+abril
+maio
+junho
+julho
+agosto
+setembro
+outubro
+novembro
+dezembro
+jan.
+fev.
+mar.
+abr.
+mai.
+jun.
+jul.
+ago.
+set.
+out.
+nov.
+dez.
+domingo
+segunda-feira
+terça-feira
+quarta-feira
+quinta-feira
+sexta-feira
+sábado
+dom.
+seg.
+ter.
+qua.
+qui.
+sex.
+sáb.
+D
+S
+T
+Q
+Q
+S
+S
+AM
+PM
+0
+MMMM 'de' y
+d 'de' MMM 'de' y
+d 'de' MMM
+EEEE, d 'de' MMMM 'de' y
+dd/MM/yyyy
+Voltar
+Fechar página inferior
+Dispensar página inferior
+Alça de arrastar
+Abrir página inferior
+Página inferior
+Mais opções
+Cancelar
+Fechar menu de navegação
+Fechar planilha
+Copiar
+Recortar
+Data informada
+Data informada: %1$s
+A data não está no padrão esperado: %1$s
+Data não permitida: %1$s
+A data está fora do intervalo de anos esperado: %1$s a %2$s
+Data
+Nenhum
+Selecionar data
+Data selecionada
+Seleção atual: %1$s
+Navegar para o ano de %1$s
+Nenhum
+Role a tela para mostrar anos anteriores
+Role a tela para mostrar anos seguintes
+Usar o modo de entrada na agenda
+Ative para mudar o mês e a data
+Usar o modo de entrada de texto
+Mudar para o próximo mês
+Mudar para o mês anterior
+Ative para mudar o ano
+Selecionar data
+Hoje
+Seletor de ano visível
+Período inválido
+Informar datas
+Dentro do período
+Data de término
+Role a tela para mostrar o mês seguinte
+Role a tela para mostrar o mês anterior
+Data de início
+Selecionar datas
+Entrada inválida
+Caixa de diálogo
+Menu suspenso
+Fechado
+Aberto
+Ativar/desativar o menu suspenso
+Fechar barra de ferramentas
+Abrir barra de ferramentas
+Mais opções
+Em andamento
+Parcialmente selecionada
+Menu de navegação
+Não selecionado
+OK
+fechar
+fechado
+Alça de arrastar para expandir o painel
+abrir
+abrir parcialmente
+aberto
+parcialmente aberto
+Colar
+Fim do intervalo
+Início do intervalo
+Pesquisar
+Selecionar tudo
+Selecionado
+Dispensar
+Alerta
+Vazio
+Desativado
+Ativado
+Sugestões abaixo
+%1$d%%
+Insira a hora
+AM
+Selecione o horário
+Hora
+%1$d horas
+Selecione de 1 a 12h
+Selecione de 0 a 23h
+Selecione a hora
+%1$dh
+por hora
+Minuto
+Selecione de 0 a 59min
+Selecione os minutos
+%1$d minutos
+por minutos
+Selecione AM ou PM
+PM
+Usar o modo de entrada de texto
+Mudar para o modo de rolagem
+Mudar para o modo de relógio
+Selecionar horário
+Mostrar dica
+Dica
+Fechar coluna
+Coluna de navegação

@@ -1,0 +1,172 @@
+zu
+0
+48
+0
+1
+Januwari
+Februwari
+Mashi
+Ephreli
+Meyi
+Juni
+Julayi
+Agasti
+Septhemba
+Okthoba
+Novemba
+Disemba
+Januwari
+Februwari
+Mashi
+Ephreli
+Meyi
+Juni
+Julayi
+Agasti
+Septhemba
+Okthoba
+Novemba
+Disemba
+Jan
+Feb
+Mas
+Eph
+Mey
+Jun
+Jul
+Aga
+Sep
+Okt
+Nov
+Dis
+ISonto
+UMsombuluko
+ULwesibili
+ULwesithathu
+ULwesine
+ULwesihlanu
+UMgqibelo
+Son
+Mso
+Bil
+Tha
+Sin
+Hla
+Mgq
+S
+M
+B
+T
+S
+H
+M
+AM
+PM
+0
+MMMM y
+MMM d, y
+MMM d
+EEEE, MMMM d, y
+yyyy-MM-dd
+Emuva
+Goqa ishidi eliphansi
+Chitha ishidi eliphansi
+Hudula isibambi
+Nweba ishidi eliphansi
+Ishidi Eliphansi
+Okunye ongakukhetha
+Khansela
+Vala imenyu yokuzulazula
+Vala ishidi
+Kopisha
+Nqamula
+Usuku olufakiwe
+Usuku olufakiwe: %1$s
+Usuku alufani nephethini elindelekile: %1$s
+Usuku aluvunyelwe: %1$s
+Usuku lungaphandle kwebanga lonyaka elilindelekile %1$s - %2$s
+Usuku
+Lutho
+Khetha usuku
+Usuku olukhethiwe
+Ukukhetha kwamanje: %1$s
+Funa onyakeni %1$s
+Lutho
+Skrola ukuze ubonise iminyaka yangaphambilini
+Skrola ukuze ubonise iminyaka yakamuva
+Shintshela kwimodi yokufaka yekhalenda
+Yenza kusebenze ukuze ushintshe inyanga nosuku
+Shintshela kwimodi yokufaka yombhalo
+Shintshela kunyanga elandelayo
+Shintshela kunyanga edlule
+Yenza kusebenze ukuze ushintshe unyaka
+Khetha usuku
+Namuhla
+Isikhethi sonyaka siyabonakala
+Okokufaka kwebanga losuku okungavumelekile
+Faka izinsuku
+Ebangeni
+Usuku lokuphela
+Skrola ukuze ubonise inyanga elandelayo
+Skrola ukuze ubonise inyanga edlule
+Usuku lokuqala
+Khetha izinsuku
+Okufakwayo okungalungile
+Ibhokisi
+Imenyu eya phansi
+Kugoqiwe
+Kunwetshiwe
+Guqula imenyu yokwehlayo
+Goqa ibha yamathuluzi
+Nweba ibha yamathuluzi
+Okungakhethwa kukho okuningi
+Kuyaqhubeka
+Kuhlolwe kancane
+Imenyu yokuzulazula
+Ayikhethiwe
+KULUNGILE
+goqa
+kugoqiwe
+Isibambo sokuhudula isandiso sepane
+nweba
+nweba ngokwengxenye
+kunwetshiwe
+kunwetshwe ngokwengxenye
+Namathisela
+Umkhawulo wobubanzi
+Ukuqala kobubanzi
+Sesha
+Khetha konke
+Okukhethiwe
+Chitha
+Isexwayiso
+Akunalutho
+Ivaliwe
+Ivuliwe
+Iziphakamiso ngezansi
+%1$d amaphesenti.
+Faka Isikhathi
+AM
+Khetha Isikhathi
+Ihora
+Amahora angu-%1$d
+Ihora libe ngu-1–12
+Ihora libe ngu-0–23
+Khetha ihora
+Ngu-%1$d o'clock
+ngehora
+Umzuzu
+Umzuzu ube ngu-0–59
+Khetha imizuzu
+Imizuzu engu-%1$d
+ngemizuzu
+Khetha u-AM noma u-PM
+PM
+Shintshela kumodi yokufaka umbhalo
+Shintshela kumodi yokuskrola
+Shintshela kumodi yewashi
+Khetha Isikhathi
+Bonisa ithulithiphu
+Ithulithiphu
+Vala ikhalamu lezikhangiso
+Ikhalamu lezikhangiso lokufuna

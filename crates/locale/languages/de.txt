@@ -1,0 +1,172 @@
+de
+0
+48
+1
+1
+Januar
+Februar
+März
+April
+Mai
+Juni
+Juli
+August
+September
+Oktober
+November
+Dezember
+Januar
+Februar
+März
+April
+Mai
+Juni
+Juli
+August
+September
+Oktober
+November
+Dezember
+Jan.
+Feb.
+März
+Apr.
+Mai
+Juni
+Juli
+Aug.
+Sept.
+Okt.
+Nov.
+Dez.
+Sonntag
+Montag
+Dienstag
+Mittwoch
+Donnerstag
+Freitag
+Samstag
+So.
+Mo.
+Di.
+Mi.
+Do.
+Fr.
+Sa.
+S
+M
+D
+M
+D
+F
+S
+AM
+PM
+0
+MMMM y
+d. MMM y
+d. MMM
+EEEE, d. MMMM y
+dd.MM.yyyy
+Zurück
+Ansicht am unteren Rand minimieren
+Ansicht am unteren Rand schließen
+Ziehpunkt
+Ansicht am unteren Rand maximieren
+Ansicht am unteren Rand
+Weitere Optionen
+Abbrechen
+Navigationsmenü schließen
+Tabelle schließen
+Kopieren
+Ausschneiden
+Eingabedatum
+Eingabedatum: %1$s
+Datum entspricht nicht dem erwarteten Format: %1$s
+Unzulässiges Datum: %1$s
+Datum liegt außerhalb des erwarteten Jahresbereichs (%1$s–%2$s)
+Datum
+Kein Datum
+Datum auswählen
+Ausgewähltes Datum
+Aktuelle Auswahl: %1$s
+Zum Jahr %1$s wechseln
+Kein Datum
+Zum Ansehen vorheriger Jahre scrollen
+Zum Ansehen nachfolgender Jahre scrollen
+In den Kalendereingabemodus wechseln
+Aktivieren, um den Monat und das Datum zu ändern
+In den Texteingabemodus wechseln
+Zum nächsten Monat wechseln
+Zum vorherigen Monat wechseln
+Aktivieren, um das Jahr zu ändern
+Datum auswählen
+Heute
+Jahresauswahl sichtbar
+Angegebener Zeitraum ungültig
+Daten eingeben
+Im Zeitraum
+Enddatum
+Zum Ansehen des nächsten Monats scrollen
+Zum Ansehen des vorherigen Monats scrollen
+Startdatum
+Daten auswählen
+Ungültige Eingabe
+Dialogfeld
+Drop-down-Menü
+Minimiert
+Maximiert
+Drop-down-Menü maximieren/minimieren
+Symbolleiste minimieren
+Symbolleiste maximieren
+Weitere Optionen
+In Bearbeitung
+Teilweise aktiviert
+Navigationsmenü
+Nicht ausgewählt
+OK
+minimieren
+minimiert
+Ziehpunkt zum Maximieren des Bereichs
+maximieren
+teilweise maximieren
+maximiert
+teilweise maximiert
+Einfügen
+Bereichsende
+Bereichsstart
+Suche
+Alles auswählen
+Ausgewählt
+Schließen
+Warnmeldung
+Leer
+Aus
+An
+Vorschläge unten
+%1$d Prozent.
+Uhrzeit eingeben
+AM
+Uhrzeit auswählen
+Stunde
+%1$d Std.
+Zulässige Werte: 1–12
+Zulässige Werte: 0–23
+Stunde auswählen
+%1$d Uhr
+für Stunde
+Minute
+Zulässige Werte: 0–59
+Minuten auswählen
+%1$d Minuten
+für Minuten
+Vormittags oder nachmittags auswählen
+Nachmittags
+In den Texteingabemodus wechseln
+In den Scrollmodus wechseln
+In den Uhrmodus wechseln
+Uhrzeit auswählen
+Kurzinfo anzeigen
+Kurzinfo
+Streifen schließen
+Navigationsstreifen

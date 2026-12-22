@@ -1,0 +1,172 @@
+ms
+0
+48
+1
+0
+Januari
+Februari
+Mac
+April
+Mei
+Jun
+Julai
+Ogos
+September
+Oktober
+November
+Disember
+Januari
+Februari
+Mac
+April
+Mei
+Jun
+Julai
+Ogos
+September
+Oktober
+November
+Disember
+Jan
+Feb
+Mac
+Apr
+Mei
+Jun
+Jul
+Ogo
+Sep
+Okt
+Nov
+Dis
+Ahad
+Isnin
+Selasa
+Rabu
+Khamis
+Jumaat
+Sabtu
+Ahd
+Isn
+Sel
+Rab
+Kha
+Jum
+Sab
+A
+I
+S
+R
+K
+J
+S
+PG
+PTG
+0
+MMMM y
+d MMM y
+d MMM
+EEEE, d MMMM y
+dd/MM/yyyy
+Kembali
+Kuncupkan helaian bawah
+Ketepikan helaian bawah
+Pemegang seret
+Kembangkan helaian bawah
+Helaian Bawah
+Lagi pilihan
+Batal
+Tutup menu navigasi
+Tutup helaian
+Salin
+Potong
+Tarikh yang dimasukkan
+Tarikh yang dimasukkan: %1$s
+Tarikh tidak sepadan dengan corak yang dijangkakan: %1$s
+Tarikh yang tidak dibenarkan: %1$s
+Tarikh di luar julat tahun yang dijangkakan %1$s - %2$s
+Tarikh
+Tiada
+Pilih tarikh
+Tarikh dipilih
+Pilihan semasa: %1$s
+Navigasi ke tahun %1$s
+Tiada
+Tatal untuk menunjukkan tahun terdahulu
+Tatal untuk menunjukkan tahun kemudian
+Beralih kepada mod input kalendar
+Aktifkan untuk menukar bulan dan tarikh
+Beralih kepada mod input teks
+Tukar kepada bulan seterusnya
+Tukar kepada bulan sebelumnya
+Aktifkan untuk menukar tahun
+Pilih tarikh
+Hari ini
+Pemilih tahun kelihatan
+Input julat tarikh tidak sah
+Masukkan tarikh
+Dalam liputan
+Tarikh tamat
+Tatal untuk menunjukkan bulan seterusnya
+Tatal untuk menunjukkan bulan sebelumnya
+Tarikh mula
+Pilih tarikh
+Input tidak sah
+Dialog
+Menu lungsur
+Dikuncupkan
+Dikembangkan
+Togol menu lungsur
+Kuncupkan bar alat
+Kembangkan bar alat
+Lagi pilihan
+Dalam proses
+Sebahagiannya ditandai
+Menu navigasi
+Tidak dipilih
+OK
+kuncupkan
+dikuncupkan
+Pemegang seret pengembangan anak tetingkap
+kembangkan
+kembangkan separa
+dikembangkan
+dikembangkan separa
+Tampal
+Penghujung julat
+Permulaan julat
+Carian
+Pilih semua
+Dipilih
+Ketepikan
+Makluman
+Kosong
+Mati
+Hidup
+Cadangan di bawah
+Peratus %1$d.
+Masukkan Masa
+PG
+Pilih Masa
+Jam
+%1$d jam
+Jam mestilah antara 1–12
+Jam mestilah antara 0–23
+Pilih jam
+Pukul %1$d
+selama # jam
+Minit
+Minit harus antara 0–59
+Pilih minit
+%1$d minit
+selama # minit
+Pilih PG atau PTG/MLM
+P/M
+Beralih kepada mod input teks
+Beralih kepada mod tatal
+Beralih kepada mod jam
+Pilih Masa
+Tunjukkan tip alat
+Tip alat
+Tutup rel
+Rel navigasi

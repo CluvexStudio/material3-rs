@@ -1,0 +1,172 @@
+lt
+0
+48
+1
+1
+sausis
+vasaris
+kovas
+balandis
+gegužė
+birželis
+liepa
+rugpjūtis
+rugsėjis
+spalis
+lapkritis
+gruodis
+sausio
+vasario
+kovo
+balandžio
+gegužės
+birželio
+liepos
+rugpjūčio
+rugsėjo
+spalio
+lapkričio
+gruodžio
+saus.
+vas.
+kov.
+bal.
+geg.
+birž.
+liep.
+rugp.
+rugs.
+spal.
+lapkr.
+gruod.
+sekmadienis
+pirmadienis
+antradienis
+trečiadienis
+ketvirtadienis
+penktadienis
+šeštadienis
+sk
+pr
+an
+tr
+kt
+pn
+št
+S
+P
+A
+T
+K
+P
+Š
+priešpiet
+popiet
+0
+y 'm'. LLLL
+y-MM-dd
+MM-dd
+y 'm'. MMMM d 'd'., EEEE
+yyyy-MM-dd
+Atgal
+Sutraukti apatinį lapą
+Atsisakyti apatinio lapo
+Vilkimo rankenėlė
+Išskleisti apatinį lapą
+Apatinis lapas
+Daugiau parinkčių
+Atšaukti
+Uždaryti naršymo meniu
+Uždaryti lapą
+Kopijuoti
+Iškirpti
+Įvesta data
+Įvesta data: %1$s
+Data neatitinka numatyto šablono: %1$s
+Data neleidžiama: %1$s
+Data nepatenka į numatytų metų diapazoną: %1$s–%2$s
+Data
+Nėra
+Pasirinkite datą
+Pasirinkta data
+Dabartinis pasirinkimas: %1$s
+Eiti į %1$s m.
+Nėra
+Slinkite, kol bus rodomi ankstesni metai
+Slinkite, kol bus rodomi vėlesni metai
+Perjungti į kalendoriaus įvesties režimą
+Suaktyvinkite, kad pakeistumėte mėnesį ir datą
+Perjungti į teksto įvesties režimą
+Pakeisti į kitą mėnesį
+Pakeisti į ankstesnį mėnesį
+Suaktyvinkite, kad pakeistumėte metus
+Pasirinkite datą
+Šiandien
+Rodomas metų parinkiklis
+Netinkama dienų sekos įvestis
+Įvesti datas
+Diapazone
+Pabaigos data
+Slinkite, kol bus rodomas kitas mėnuo
+Slinkite, kol bus rodomas ankstesnis mėnuo
+Pradžios data
+Pasirinkite datas
+Netinkama įvestis
+Dialogo langas
+Išskleidžiamasis meniu
+Sutraukta
+Išskleista
+Perjungti išskleidžiamąjį meniu
+Sutraukti įrankių juostą
+Išskleisti įrankių juostą
+Daugiau parinkčių
+Vyksta
+Iš dalies pažymėta
+Naršymo meniu
+Nepasirinkta
+Gerai
+sutraukti
+sutraukta
+Srities išplėtimo vilkimo rankenėlė
+išskleisti
+išskleisti iš dalies
+išskleista
+iš dalies išskleista
+Įklijuoti
+Diapazono pabaiga
+Diapazono pradžia
+Paieška
+Pasirinkti visus
+Pasirinkta
+Atsisakyti
+Įspėjimas
+Tuščia
+Išjungta
+Įjungta
+Pasiūlymai pateikti toliau
+Procentų: %1$d.
+Įveskite laiką
+AM
+Pasirinkite laiką
+Valanda
+%1$d val.
+Valanda turi būti 1–12
+Valanda turi būti 0–23
+Pasirinkite valandą
+%1$d val.
+valandos
+Minutė
+Minutė turi būti 0–59
+Pasirinkite minutes
+%d min.
+minutės
+Pasirinkite „priešpiet“ arba „popiet“
+popiet
+Perjungti į teksto įvesties režimą
+Perjungti į slinkimo režimą
+Perjungti į laikrodžio režimą
+Pasirinkite laiką
+Rodyti patarimą
+Patarimas
+Uždaryti juostą
+Naršymo juosta

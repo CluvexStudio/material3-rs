@@ -1,0 +1,172 @@
+hu
+0
+48
+1
+1
+január
+február
+március
+április
+május
+június
+július
+augusztus
+szeptember
+október
+november
+december
+január
+február
+március
+április
+május
+június
+július
+augusztus
+szeptember
+október
+november
+december
+jan.
+febr.
+márc.
+ápr.
+máj.
+jún.
+júl.
+aug.
+szept.
+okt.
+nov.
+dec.
+vasárnap
+hétfő
+kedd
+szerda
+csütörtök
+péntek
+szombat
+V
+H
+K
+Sze
+Cs
+P
+Szo
+V
+H
+K
+Sz
+Cs
+P
+Sz
+de.
+du.
+0
+y. MMMM
+y. MMM d.
+MMM d.
+y. MMMM d., EEEE
+yyyy.MM.dd
+Vissza
+Az alsó lap összecsukása
+Az alsó lap elvetése
+Fogópont
+Az alsó lap kibontása
+Alsó lap
+További lehetőségek
+Mégse
+Navigációs menü bezárása
+Munkalap bezárása
+Másolás
+Kivágás
+Megadott dátum
+Megadott dátum: %1$s
+A dátum nem felel meg a várt formátumnak: %1$s
+Nem engedélyezett dátum: %1$s
+A dátum a várt időtartományon (%1$s – %2$s) kívül esik
+Dátum
+Nincs
+Dátum kiválasztása
+Kiválasztott dátum
+Jelenleg kiválasztva: %1$s
+Navigálás a következő évhez: %1$s
+Nincs
+Görgessen a korábbi évek megjelenítéséhez
+Görgessen a későbbi évek megjelenítéséhez
+Váltás naptárbeviteli módra
+Aktiválja a hónap és a dátum módosításához
+Váltás szövegbeviteli módra
+Váltás a következő hónapra
+Váltás az előző hónapra
+Aktiválja az év módosításához
+Dátum kiválasztása
+Ma
+Látható az évválasztó
+Érvénytelen a megadott dátumtartomány
+Dátumok megadása
+Tartományon belül
+Záró dátum
+Görgessen a következő hónap megjelenítéséhez
+Görgessen az előző hónap megjelenítéséhez
+Kezdő dátum
+Dátumok kiválasztása
+Érvénytelen adat
+Párbeszédpanel
+Legördülő menü
+Összecsukva
+Kibontva
+Legördülő menü átváltása
+Eszköztár összecsukása
+Eszköztár kibontása
+További lehetőségek
+Folyamatban
+Részlegesen ellenőrizve
+Navigációs menü
+Nincs kijelölve
+OK
+összecsukás
+összecsukva
+Panel kibontásának fogópontja
+kibontás
+részleges kibontás
+kibontva
+részben kibontva
+Beillesztés
+Tartomány vége
+Tartomány kezdete
+Keresés
+Összes kijelölése
+Kijelölve
+Elvetés
+Figyelmeztetés
+Üres
+Ki
+Be
+Javaslatok alább
+%1$d százalék.
+Időpont megadása
+de.
+Időpont kiválasztása
+Óra
+%1$d óra
+Az óra 1–12 lehet
+Az óra 0–23 lehet
+Óra kiválasztása
+%1$d óra
+óra megadása
+Perc
+A perc 0–59 lehet
+Perc kiválasztása
+%1$d perc
+perc megadása
+Napszak kiválasztása
+du.
+Váltás szövegbeviteli módra
+Váltás görgetési módra
+Váltás óra módra
+Időpont kiválasztása
+Elemleírás megjelenítése
+Elemleírás
+Sáv bezárása
+Navigációs sáv

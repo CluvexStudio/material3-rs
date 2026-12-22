@@ -1,0 +1,172 @@
+it
+0
+48
+1
+1
+gennaio
+febbraio
+marzo
+aprile
+maggio
+giugno
+luglio
+agosto
+settembre
+ottobre
+novembre
+dicembre
+gennaio
+febbraio
+marzo
+aprile
+maggio
+giugno
+luglio
+agosto
+settembre
+ottobre
+novembre
+dicembre
+gen
+feb
+mar
+apr
+mag
+giu
+lug
+ago
+set
+ott
+nov
+dic
+domenica
+lunedì
+martedì
+mercoledì
+giovedì
+venerdì
+sabato
+dom
+lun
+mar
+mer
+gio
+ven
+sab
+D
+L
+M
+M
+G
+V
+S
+AM
+PM
+1
+MMMM y
+d MMM y
+d MMM
+EEEE d MMMM y
+dd/MM/yyyy
+Indietro
+Comprimi il riquadro inferiore
+Chiudi il riquadro inferiore
+Punto di trascinamento
+Espandi il riquadro inferiore
+Riquadro inferiore
+Altre opzioni
+Annulla
+Chiudi il menu di navigazione
+Chiudi il foglio
+Copia
+Taglia
+Data inserita
+Data inserita: %1$s
+La data non corrisponde al pattern previsto: %1$s
+Data non consentita: %1$s
+La data non rientra nell'intervallo di anni previsto (%1$s-%2$s)
+Data
+Nessuna selezione
+Seleziona data
+Data selezionata
+Selezione attuale: %1$s
+Vai all'anno %1$s
+Nessuna selezione
+Scorri per visualizzare gli anni precedenti
+Scorri per visualizzare gli anni successivi
+Passa alla modalità di immissione calendario
+Attiva per cambiare mese e giorno
+Passa alla modalità di immissione testo
+Passa al mese successivo
+Passa al mese precedente
+Attiva per cambiare anno
+Seleziona data
+Oggi
+Selettore dell'anno visibile
+Intervallo di date inserito non valido
+Inserisci date
+Nell'intervallo
+Data di fine
+Scorri per visualizzare il mese successivo
+Scorri per visualizzare il mese precedente
+Data di inizio
+Seleziona date
+Valore non valido
+Finestra di dialogo
+Menu a discesa
+Compresso
+Espanso
+Attiva/disattiva menu a discesa
+Comprimi la barra degli strumenti
+Espandi la barra degli strumenti
+Altre opzioni
+In corso
+Elemento parzialmente selezionato
+Menu di navigazione
+Opzione non selezionata
+Ok
+comprimi
+compresso
+Punto di trascinamento per l'espansione del riquadro
+espandi
+espandi parzialmente
+espanso
+parzialmente espanso
+Incolla
+Fine intervallo
+Inizio intervallo
+Cerca
+Seleziona tutto
+Elemento selezionato
+Chiudi
+Avviso
+Vuoto
+Off
+On
+Suggerimenti sotto
+%1$d percento.
+Inserisci l'ora
+AM
+Seleziona l'ora
+Ora
+%1$d ore
+L'ora deve essere 1-12
+L'ora deve essere 0-23
+Seleziona l'ora
+%1$d in punto
+per l'ora
+Minuto
+Il minuto deve essere 0-59
+Seleziona i minuti
+%1$d minuti
+per i minuti
+Seleziona AM o PM
+PM
+Passa alla modalità di immissione testo
+Passa alla modalità di scorrimento
+Passa alla modalità orologio
+Seleziona l'ora
+Mostra descrizione comando
+Descrizione comando
+Chiudi modalità laterale
+Modalità di navigazione laterale

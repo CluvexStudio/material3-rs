@@ -1,0 +1,172 @@
+lv
+0
+48
+1
+1
+janvāris
+februāris
+marts
+aprīlis
+maijs
+jūnijs
+jūlijs
+augusts
+septembris
+oktobris
+novembris
+decembris
+janvāris
+februāris
+marts
+aprīlis
+maijs
+jūnijs
+jūlijs
+augusts
+septembris
+oktobris
+novembris
+decembris
+janv.
+febr.
+marts
+apr.
+maijs
+jūn.
+jūl.
+aug.
+sept.
+okt.
+nov.
+dec.
+Svētdiena
+Pirmdiena
+Otrdiena
+Trešdiena
+Ceturtdiena
+Piektdiena
+Sestdiena
+svētd.
+pirmd.
+otrd.
+trešd.
+ceturtd.
+piektd.
+sestd.
+S
+P
+O
+T
+C
+P
+S
+priekšp.
+pēcp.
+0
+y. 'gada'. MMMM
+y. 'g'. d. MMM
+d. MMM
+EEEE, y. 'gada' d. MMMM
+dd.MM.yyyy
+Atpakaļ
+Sakļaut ekrāna apakšdaļas lapu
+Noraidīt ekrāna apakšdaļas lapu
+Vilkšanas turis
+Izvērst ekrāna apakšdaļas lapu
+Ekrāna apakšdaļas lapa
+Citas opcijas
+Atcelt
+Aizvērt navigācijas izvēlni
+Aizvērt izklājlapu
+Kopēt
+Izgriezt
+Ievadītais datums
+Ievadītais datums: %1$s
+Datums neatbilst paredzētajam formātam: %1$s
+Datums nav atļauts: %1$s
+Datums nav paredzētajā gadu diapazonā (%1$s.–%2$s. g.)
+Datums
+Nav
+Atlasīt datumu
+Atlasītais datums
+Pašreizējā atlase: %1$s
+Pāriet uz %1$s. gadu
+Nav
+Lai rādītu iepriekšējos gadus, ritiniet
+Lai rādītu nākamos gadus, ritiniet
+Pārslēgties uz kalendāra ievades režīmu
+Aktivizējiet, lai mainītu mēnesi un datumu
+Pārslēgties uz teksta ievades režīmu
+Mainīt uz nākamo mēnesi
+Mainīt uz iepriekšējo mēnesi
+Aktivizējiet, lai mainītu gadu
+Atlasīt datumu
+Šodien
+Redzams gada atlasītājs
+Ievadīts nederīgs datumu diapazons.
+Ievadiet datumus
+Atlasītajā diapazonā
+Beigu datums
+Lai rādītu nākamo mēnesi, ritiniet
+Lai rādītu iepriekšējo mēnesi, ritiniet
+Sākuma datums
+Atlasiet datumus
+Nederīga ievade
+Dialoglodziņš
+Nolaižamā izvēlne
+Sakļauta
+Izvērsta
+Pārslēgt nolaižamo izvēlni
+Sakļaut rīkjoslu
+Izvērst rīkjoslu
+Citas opcijas
+Notiek apstrāde
+Daļēji atzīmēta
+Navigācijas izvēlne
+Nav atlasīts
+Labi
+sakļaut
+sakļauts
+Rūts izvēršanas vilkšanas turis
+izvērst
+daļēji izvērst
+izvērsts
+daļēji izvērsts
+Ielīmēt
+Diapazona beigas
+Diapazona sākums
+Meklēšana
+Atlasīt visu
+Atlasīts
+Nerādīt
+Brīdinājums
+Tukšs
+Izslēgts
+Ieslēgts
+Tālāk ir sniegti ieteikumi
+Procenti: %1$d.
+Laika ievade
+AM
+Laika atlase
+Stunda
+%1$d
+Stundas vērtība: 1–12
+Stundas vērtība: 0–23
+Atlasīt stundu
+%1$d
+stundām
+Minūtes
+Minūtes vērtība: 0–59
+Atlasīt minūtes
+Minūtes: %1$d
+minūtēm
+Atlasīt “AM” (priekšpusdienā) vai “PM” (pēcpusdienā)
+PM
+Pārslēgties uz teksta ievades režīmu
+Pārslēgties uz ritināšanas režīmu
+Pārslēgties uz pulksteņa režīmu
+Laika atlase
+Rādīt rīka padomu
+Rīka padoms
+Aizvērt joslu
+Navigācijas josla

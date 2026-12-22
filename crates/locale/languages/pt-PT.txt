@@ -1,0 +1,172 @@
+pt-PT
+0
+48
+0
+1
+janeiro
+fevereiro
+março
+abril
+maio
+junho
+julho
+agosto
+setembro
+outubro
+novembro
+dezembro
+janeiro
+fevereiro
+março
+abril
+maio
+junho
+julho
+agosto
+setembro
+outubro
+novembro
+dezembro
+jan.
+fev.
+mar.
+abr.
+mai.
+jun.
+jul.
+ago.
+set.
+out.
+nov.
+dez.
+domingo
+segunda-feira
+terça-feira
+quarta-feira
+quinta-feira
+sexta-feira
+sábado
+domingo
+segunda
+terça
+quarta
+quinta
+sexta
+sábado
+D
+S
+T
+Q
+Q
+S
+S
+a.m.
+p.m.
+0
+MMMM 'de' y
+d/MM/y
+d 'de' MMM
+EEEE, d 'de' MMMM 'de' y
+dd/MM/yyyy
+Anterior
+Reduza a secção inferior
+Ignore a secção inferior
+Indicador para arrastar
+Expanda a secção inferior
+Secção inferior
+Mais opções
+Cancelar
+Fechar menu de navegação
+Fechar folha
+Copiar
+Cortar
+Data introduzida
+Data introduzida: %1$s
+A data não corresponde ao padrão esperado: %1$s
+Data não permitida: %1$s
+Data fora do intervalo de anos esperado: %1$s – %2$s
+Data
+Nenhuma
+Selecione uma data
+Data selecionada
+Seleção atual: %1$s
+Navegar para o ano %1$s
+Nenhuma
+Desloque a página para mostrar anos anteriores
+Desloque a página para mostrar anos posteriores
+Mudar para o método de introdução de calendário
+Ativar para alterar mês e data
+Mudar para o método de introdução de texto
+Mudar para o mês seguinte
+Mudar para o mês anterior
+Ativar para alterar ano
+Selecione uma data
+Hoje
+Selecionador de ano visível
+Entrada do intervalo de datas inválida
+Introduza as datas
+Dentro do intervalo
+Data de fim
+Desloque a página para mostrar o mês seguinte
+Desloque a página para mostrar o mês anterior
+Data de início
+Selecione as datas
+Entrada inválida
+Caixa de diálogo
+Menu pendente
+Reduzido
+Expandido
+Ativar/desativar menu pendente
+Reduzir barra de ferramentas
+Expandir barra de ferramentas
+Mais opções
+Em curso
+Parcialmente selecionada
+Menu de navegação
+Não selecionado
+OK
+reduzir
+reduzido
+Indicador para arrastar de expansão do painel
+expandir
+expandir parcialmente
+expandido
+parcialmente expandido
+Colar
+Fim do intervalo
+Início do intervalo
+Pesquisar
+Selecionar tudo
+Selecionado
+Ignorar
+Alerta
+Vazio
+Desativado
+Ativado
+Sugestões abaixo
+%1$d por cento.
+Introduza uma hora
+AM
+Selecione uma hora
+Hora
+%1$d horas
+A hora tem de ser 1-12
+A hora tem de ser 0-23
+Selecionar hora
+%1$d h
+para hora
+Minuto
+O minuto tem de ser 0-59
+Selecionar minutos
+%1$d minutos
+para minutos
+Selecione AM ou PM
+PM
+Mudar para o método de introdução de texto
+Mudar para o modo de deslocamento
+Mudar para o modo de relógio
+Selecione uma hora
+Mostrar sugestão
+Sugestão
+Fechar barra
+Barra de navegação

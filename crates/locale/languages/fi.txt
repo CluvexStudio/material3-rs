@@ -1,0 +1,172 @@
+fi
+0
+48
+1
+1
+tammikuu
+helmikuu
+maaliskuu
+huhtikuu
+toukokuu
+kesäkuu
+heinäkuu
+elokuu
+syyskuu
+lokakuu
+marraskuu
+joulukuu
+tammikuuta
+helmikuuta
+maaliskuuta
+huhtikuuta
+toukokuuta
+kesäkuuta
+heinäkuuta
+elokuuta
+syyskuuta
+lokakuuta
+marraskuuta
+joulukuuta
+tammi
+helmi
+maalis
+huhti
+touko
+kesä
+heinä
+elo
+syys
+loka
+marras
+joulu
+sunnuntai
+maanantai
+tiistai
+keskiviikko
+torstai
+perjantai
+lauantai
+su
+ma
+ti
+ke
+to
+pe
+la
+S
+M
+T
+K
+T
+P
+L
+ap.
+ip.
+0
+LLLL y
+d.M.y
+d.M.
+cccc d. MMMM y
+dd.MM.yyyy
+Takaisin
+Tiivistä alapaneeli
+Hylkää alapaneeli
+Vetokahva
+Laajenna alapaneeli
+Alapaneeli
+Lisäasetukset
+Peru
+Sulje navigointivalikko
+Sulje taulukko
+Kopioi
+Leikkaa
+Lisätty päivämäärä
+Lisätty päivämäärä: %1$s
+Päivämäärä ei vastaa odotettua mallia: %1$s
+Päivämäärä ei sallittu: %1$s
+Päivämäärä ei sisälly odotettuun vuosiaikaväliin: %1$s–%2$s
+Päivämäärä
+–
+Valitse päivämäärä
+Valittu päivämäärä
+Nykyinen valinta: %1$s
+Siirry vuoteen %1$s
+–
+Vieritä nähdäksesi aiemmat vuodet
+Vieritä nähdäksesi myöhemmät vuodet
+Vaihda syöttötavaksi kalenteri
+Aktivoi, jos haluat muuttaa kuukautta ja päivämäärää
+Vaihda tekstinsyöttötilaan
+Vaihda seuraavaan kuukauteen
+Vaihda edelliseen kuukauteen
+Aktivoi, jos haluat muuttaa vuotta
+Valitse päivämäärä
+Tänään
+Vuosivalitsin näkyvillä
+Virheellinen aikaväli
+Lisää päivämäärät
+Valitulla välillä
+Päättymispäivä
+Vieritä nähdäksesi seuraavan kuukauden
+Vieritä nähdäksesi edellisen kuukauden
+Alkamispäivä
+Valitse päivämäärät
+Virheellinen syöte
+Valintaikkuna
+Avattava valikko
+Tiivistetty
+Laajennettu
+Laita avattava valikko päälle
+Tiivistä työkalupalkki
+Laajenna työkalupalkki
+Lisää vaihtoehtoja
+Kesken
+Osittain tarkistettu
+Navigointivalikko
+Ei valittu
+OK
+tiivistä
+tiivistetty
+Ruudun laajennusvetokahva
+laajenna
+laajenna osittain
+laajennettu
+osittain laajennettu
+Liitä
+Alueen loppu
+Alueen alku
+Hae
+Valitse kaikki
+Valittu
+Ohita
+Ilmoitus
+Tyhjä
+Pois päältä
+Päällä
+Ehdotuksia alla
+%1$d prosenttia
+Lisää aika
+AP
+Valitse aika
+Tunti
+%1$d h
+Tunnin on oltava 1–12
+Tunnin on oltava 0–23
+Valitse tunti
+Kello %1$d
+tuntien osalta
+Minuutti
+Minuutin on oltava 0–59
+Valitse minuutit
+%1$d minuuttia
+minuuttien osalta
+Valitse AP tai IP
+IP
+Vaihda tekstinsyöttötilaan
+Vaihda vieritystilaan
+Vaihda kellotilaan
+Valitse aika
+Näytä vihjeteksti
+Vihjeteksti
+Sulje palkki
+Siirtymispalkki

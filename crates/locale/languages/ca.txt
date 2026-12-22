@@ -1,0 +1,172 @@
+ca
+0
+48
+1
+1
+gener
+febrer
+març
+abril
+maig
+juny
+juliol
+agost
+setembre
+octubre
+novembre
+desembre
+de gener
+de febrer
+de març
+d’abril
+de maig
+de juny
+de juliol
+d’agost
+de setembre
+d’octubre
+de novembre
+de desembre
+de gen.
+de febr.
+de març
+d’abr.
+de maig
+de juny
+de jul.
+d’ag.
+de set.
+d’oct.
+de nov.
+de des.
+diumenge
+dilluns
+dimarts
+dimecres
+dijous
+divendres
+dissabte
+dg.
+dl.
+dt.
+dc.
+dj.
+dv.
+ds.
+dg.
+dl.
+dt.
+dc.
+dj.
+dv.
+ds.
+a. m.
+p. m.
+0
+LLLL 'del' y
+d MMM 'del' y
+d MMM
+EEEE, d MMMM 'del' y
+dd/MM/yyyy
+Enrere
+Replega el full inferior
+Ignora el full inferior
+Ansa de posicionament
+Desplega el full inferior
+Full inferior
+Més opcions
+Cancel·la
+Tanca el menú de navegació
+Tanca el full
+Copia
+Retalla
+Data introduïda
+Data introduïda: %1$s
+La data no coincideix amb el patró esperat: %1$s
+Data no permesa: %1$s
+La data no es troba dins de l'interval d'anys esperat: %1$s-%2$s
+Data
+Cap
+Selecciona la data
+Data seleccionada
+Selecció actual: %1$s
+Navega fins a l'any %1$s
+Cap
+Desplaça't per mostrar els anys anteriors
+Desplaça't per mostrar els anys posteriors
+Canvia al mode d'introducció de calendari
+Activa per canviar el mes i la data
+Canvia al mode d'introducció de text
+Canvia al mes següent
+Canvia al mes anterior
+Activa per canviar l'any
+Selecciona la data
+Avui
+Selector d'any visible
+S'ha introduït un interval de dates no vàlid
+Introdueix les dates
+Dins de l'interval
+Data de finalització
+Desplaça't per mostrar el mes següent
+Desplaça't per mostrar el mes anterior
+Data d'inici
+Selecciona les dates
+L'entrada no és vàlida
+Quadre de diàleg
+Menú desplegable
+S'ha replegat
+S'ha desplegat
+Commuta el menú desplegable
+Replega la barra d'eines
+Desplega la barra d'eines
+Més opcions
+En curs
+Marcat parcialment
+Menú de navegació
+No seleccionat
+D'acord
+replega
+s'ha replegat
+Ansa de posicionament l'expansió de la subfinestra
+desplega
+desplega parcialment
+s'ha desplegat
+s'ha desplegat parcialment
+Enganxa
+Fi de l'interval
+Inici de l'interval
+Cerca
+Selecciona-ho tot
+Seleccionat
+Ignora
+Alerta
+Buit
+Desactivat
+Activat
+Suggeriments a continuació
+%1$d per cent
+Introdueix l'hora
+AM
+Selecciona l'hora
+Hora
+%1$d hores
+L'hora ha de ser 1-12
+L'hora ha de ser 0-23
+Selecciona l'hora
+%1$d en punt
+per a l'hora
+Minut
+El minut ha de ser 0-59
+Selecciona els minuts
+%1$d minuts
+per als minuts
+Selecciona AM o PM
+PM
+Canvia al mode d'introducció de text
+Canvia al mode de desplaçament
+Canvia al mode de rellotge
+Selecciona l'hora
+Mostra la descripció emergent
+Descripció emergent
+Tanca la barra
+Barra de navegació

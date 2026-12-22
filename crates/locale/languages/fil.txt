@@ -1,0 +1,172 @@
+fil
+0
+48
+0
+0
+Enero
+Pebrero
+Marso
+Abril
+Mayo
+Hunyo
+Hulyo
+Agosto
+Setyembre
+Oktubre
+Nobyembre
+Disyembre
+Enero
+Pebrero
+Marso
+Abril
+Mayo
+Hunyo
+Hulyo
+Agosto
+Setyembre
+Oktubre
+Nobyembre
+Disyembre
+Ene
+Peb
+Mar
+Abr
+May
+Hun
+Hul
+Ago
+Set
+Okt
+Nob
+Dis
+Linggo
+Lunes
+Martes
+Miyerkules
+Huwebes
+Biyernes
+Sabado
+Lin
+Lun
+Mar
+Miy
+Huw
+Biy
+Sab
+Lin
+Lun
+Mar
+Miy
+Huw
+Biy
+Sab
+AM
+PM
+0
+MMMM y
+MMM d, y
+MMM d
+EEEE, MMMM d, y
+MM/dd/yyyy
+Bumalik
+I-collapse ang bottom sheet
+I-dismiss ang bottom sheet
+Handle sa pag-drag
+Palawakin ang bottom sheet
+Bottom Sheet
+Higit pang opsyon
+Kanselahin
+Isara ang menu ng navigation
+Isara ang sheet
+Kopyahin
+I-cut
+Inilagay na petsa
+Inilagay na petsa: %1$s
+Hindi tumutugma ang petsa sa inaasahang pattern: %1$s
+Hindi pinapayagan ang petsa: %1$s
+Wala ang petsa sa inaasahang hanay ng taon na %1$s - %2$s
+Petsa
+Wala
+Pumili ng petsa
+Piniling petsa
+Kasalukuyang napili: %1$s
+Mag-navigate papunta sa taong %1$s
+Wala
+Mag-scroll para ipakita ang mga mas naunang taon
+Mag-scroll para makita ang mga mas kamakailang taon
+Lumipat sa pamamaraan ng pag-input ng kalendaryo
+I-activate para baguhin ang buwan at petsa
+Lumipat sa pamamaraan ng pag-input ng text
+Lumipat sa susunod na buwan
+Lumipat sa nakaraang buwan
+I-activate para baguhin ang taon
+Pumili ng petsa
+Ngayon
+Nakikita ang picker ng taon
+Invalid ang input na hanay ng petsa
+Maglagay ng mga petsa
+May signal
+Petsa ng pagtatapos
+Mag-scroll para ipakita ang susunod na buwan
+Mag-scroll para ipakita ang nakaraang buwan
+Petsa ng pagsisimula
+Pumili ng mga petsa
+Invalid na input
+Dialog
+Drop-down na menu
+Naka-collapse
+Naka-expand
+I-toggle ang dropdown menu
+I-collapse ang toolbar
+I-expand ang toolbar
+Higit pang opsyon
+Isinasagawa
+Bahagyang may check
+Menu ng navigation
+Hindi napili
+OK
+i-collapse
+naka-collapse
+Handle sa pag-drag sa pagpapalawak ng pane
+i-expand
+bahagyang i-expand
+naka-expand
+bahagyang naka-expand
+I-paste
+Katapusan ng range
+Simula ng range
+Maghanap
+Piliin lahat
+Napili
+I-dismiss
+Alerto
+Walang laman
+Naka-off
+Naka-on
+Mga suhestyon sa ibaba
+%1$d (na) porsyento.
+Maglagay ng Oras
+AM
+Pumili ng Oras
+Oras
+%1$d oras
+Dapat 1–12 ang oras
+Dapat 0–23 ang oras
+Pumili ng oras
+%1$d o'clock
+nang ilang oras
+Minuto
+Dapat 0–59 ang minuto
+Pumili ng mga minuto
+%1$d (na) minuto
+nang ilang minuto
+Piliin ang AM o PM
+PM
+Lumipat sa pamamaraan ng pag-input ng text
+Lumipat sa scroll mode
+Lumipat sa clock mode
+Pumili ng Oras
+Ipakita ang tooltip
+Tooltip
+Isara ang rail
+Navigation rail

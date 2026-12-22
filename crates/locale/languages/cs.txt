@@ -1,0 +1,172 @@
+cs
+0
+48
+1
+1
+leden
+únor
+březen
+duben
+květen
+červen
+červenec
+srpen
+září
+říjen
+listopad
+prosinec
+ledna
+února
+března
+dubna
+května
+června
+července
+srpna
+září
+října
+listopadu
+prosince
+led
+úno
+bře
+dub
+kvě
+čvn
+čvc
+srp
+zář
+říj
+lis
+pro
+neděle
+pondělí
+úterý
+středa
+čtvrtek
+pátek
+sobota
+ne
+po
+út
+st
+čt
+pá
+so
+N
+P
+Ú
+S
+Č
+P
+S
+dop.
+odp.
+0
+LLLL y
+d. M. y
+d. M.
+EEEE d. MMMM y
+dd.MM.yyyy
+Zpět
+Sbalit spodní panel
+Zavřít spodní panel
+Úchyt pro přetažení
+Rozbalit spodní panel
+Spodní panel
+Další možnosti
+Zrušit
+Zavřít navigační panel
+Zavřít sešit
+Kopírovat
+Vyjmout
+Zadané datum
+Zadané datum: %1$s
+Datum neodpovídá očekávanému vzoru: %1$s
+Nepovolené datum: %1$s
+Datum není v očekávaném rozsahu roků %1$s–%2$s
+Datum
+Žádné
+Vyberte datum
+Vybrané datum
+Aktuální výběr: %1$s
+Přejít na rok %1$s
+Žádné
+Posunutím zobrazíte předchozí roky
+Posunutím zobrazíte pozdější roky
+Přepnout na režim zadávání pomocí kalendáře
+Aktivací změníte měsíc a datum
+Přepnout na režim zadávání textu
+Přejít na další měsíc
+Přejít na předchozí měsíc
+Aktivací změníte rok
+Výběr data
+Dnes
+Je zobrazen výběr roku
+Neplatné období
+Zadejte data
+V rozsahu
+Datum ukončení
+Posunutím zobrazíte další měsíc
+Posunutím zobrazíte předchozí měsíc
+Datum zahájení
+Vyberte data
+Neplatný údaj
+Dialogové okno
+Rozbalovací nabídka
+Sbaleno
+Rozbaleno
+Přepnout rozbalovací nabídku
+Sbalit lištu
+Rozbalit lištu
+Další možnosti
+Probíhá
+Částečně zaškrtnuto
+Navigační nabídka
+Nevybráno
+OK
+sbalit
+sbaleno
+Úchyt pro přetažení a rozbalení panelu
+rozbalit
+částečně rozbalit
+rozbaleno
+částečně rozbaleno
+Vložit
+Konec rozsahu
+Začátek rozsahu
+Vyhledávání
+Vybrat vše
+Vybráno
+Zavřít
+Upozornění
+Prázdné
+Vypnuto
+Zapnuto
+Níže jsou k dispozici návrhy
+%1$d procent.
+Zadejte čas
+AM
+Vyberte čas
+Hodina
+%1$d hodin
+Hodina musí být 1–12
+Hodina musí být 0–23
+Vybrat hodinu
+%1$d hodin
+pro hodinu
+Minuta
+Minuta musí být 0–59
+Vyberte minuty
+%1$d minut
+pro minuty
+Vyberte AM nebo PM
+PM
+Přepnout na režim zadávání textu
+Přepnout na režim posouvání
+Přepnout na režim hodin
+Vyberte čas
+Zobrazit popisek
+Popisek
+Zavřít sloupec
+Navigační sloupec

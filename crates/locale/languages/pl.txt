@@ -1,0 +1,172 @@
+pl
+0
+48
+1
+1
+styczeń
+luty
+marzec
+kwiecień
+maj
+czerwiec
+lipiec
+sierpień
+wrzesień
+październik
+listopad
+grudzień
+stycznia
+lutego
+marca
+kwietnia
+maja
+czerwca
+lipca
+sierpnia
+września
+października
+listopada
+grudnia
+sty
+lut
+mar
+kwi
+maj
+cze
+lip
+sie
+wrz
+paź
+lis
+gru
+niedziela
+poniedziałek
+wtorek
+środa
+czwartek
+piątek
+sobota
+niedz.
+pon.
+wt.
+śr.
+czw.
+pt.
+sob.
+N
+P
+W
+Ś
+C
+P
+S
+AM
+PM
+1
+LLLL y
+d MMM y
+d MMM
+EEEE, d MMMM y
+dd.MM.yyyy
+Wróć
+Zwiń planszę dolną
+Zamknij planszę dolną
+Uchwyt do przeciągania
+Rozwiń planszę dolną
+Plansza dolna
+Więcej opcji
+Anuluj
+Zamknij menu nawigacyjne
+Zamknij arkusz
+Kopiuj
+Wytnij
+Wprowadzono datę
+Wprowadzono datę: %1$s
+Data nie pasuje do oczekiwanego wzorca: %1$s
+Data jest niedozwolona: %1$s
+Data jest poza oczekiwanym zakresem lat %1$s–%2$s
+Data
+Brak
+Wybierz datę
+Wybrana data
+Obecnie wybrane: %1$s
+Przejdź do roku %1$s
+Brak
+Przewiń, aby wyświetlić wcześniejsze lata
+Przewiń, aby wyświetlić późniejsze lata
+Włącz tryb wprowadzania danych kalendarzowych
+Aktywuj, aby zmienić miesiąc i datę
+Przełącz na tryb wprowadzania tekstu
+Zmień na następny miesiąc
+Zmień na poprzedni miesiąc
+Aktywuj, aby zmienić rok
+Wybierz datę
+Dzisiaj
+Widoczny selektor roku
+Nieprawidłowy zakres dat
+Wprowadź daty
+W zakresie
+Data końcowa
+Przewiń, aby wyświetlić następny miesiąc
+Przewiń, aby wyświetlić poprzedni miesiąc
+Data początkowa
+Wybierz daty
+Nieprawidłowe dane wejściowe
+Okno
+Menu
+Zwinięte
+Rozwinięte
+Pokaż lub ukryj menu
+Zwiń pasek narzędzi
+Rozwiń pasek narzędzi
+Więcej opcji
+W toku
+Częściowo zaznaczone
+Menu nawigacyjne
+Nie wybrano
+OK
+zwiń
+zwinięty
+Uchwyt do przeciągania panelu
+rozwiń
+częściowo rozwiń
+rozwinięty
+częściowo rozwinięty
+Wklej
+Koniec zakresu
+Początek zakresu
+Szukaj
+Zaznacz wszystko
+Wybrano
+Zamknij
+Alert
+Puste
+Wyłączono
+Włączono
+Sugestie znajdziesz poniżej
+%1$d procent.
+Wpisz godzinę
+AM
+Wybierz godzinę
+Godzina
+%1$d
+Zakres godzin to 1–12
+Zakres godzin to 0–23
+Wybierz godzinę
+%1$d
+aby wpisać godzinę
+Minuta
+Zakres minut to 0–59
+Wybierz minuty
+Minuty: %1$d
+aby wpisać minuty
+Wybierz AM lub PM
+PM
+Przełącz się na tryb wprowadzania tekstu
+Przełącz na tryb przewijania
+Przełącz się na tryb zegara
+Wybierz godzinę
+Pokaż etykietkę
+Etykietka
+Zamknij kolumnę
+Kolumna nawigacji

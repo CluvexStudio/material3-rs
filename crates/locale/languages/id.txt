@@ -1,0 +1,172 @@
+id
+0
+48
+0
+1
+Januari
+Februari
+Maret
+April
+Mei
+Juni
+Juli
+Agustus
+September
+Oktober
+November
+Desember
+Januari
+Februari
+Maret
+April
+Mei
+Juni
+Juli
+Agustus
+September
+Oktober
+November
+Desember
+Jan
+Feb
+Mar
+Apr
+Mei
+Jun
+Jul
+Agu
+Sep
+Okt
+Nov
+Des
+Minggu
+Senin
+Selasa
+Rabu
+Kamis
+Jumat
+Sabtu
+Min
+Sen
+Sel
+Rab
+Kam
+Jum
+Sab
+M
+S
+S
+R
+K
+J
+S
+AM
+PM
+0
+MMMM y
+d MMM y
+d MMM
+EEEE, dd MMMM y
+dd/MM/yyyy
+Kembali
+Menciutkan sheet bawah
+Menutup sheet bawah
+Handel geser
+Meluaskan sheet bawah
+Sheet Bawah
+Opsi lainnya
+Batal
+Tutup menu navigasi
+Tutup sheet
+Salin
+Potong
+Tanggal yang dimasukkan
+Tanggal yang dimasukkan: %1$s
+Tanggal tidak cocok dengan pola yang diharapkan: %1$s
+Tanggal tidak diizinkan: %1$s
+Tanggal di luar rentang tahun yang diharapkan %1$s - %2$s
+Tanggal
+Tidak ada
+Pilih tanggal
+Tanggal yang dipilih
+Pilihan saat ini: %1$s
+Pilih tahun %1$s
+Tidak ada
+Scroll untuk menampilkan tahun sebelumnya
+Scroll untuk menampilkan tahun berikutnya
+Beralih ke mode input kalender
+Aktifkan untuk mengubah bulan dan tanggal
+Beralih ke mode input teks
+Ubah ke bulan berikutnya
+Ubah ke bulan sebelumnya
+Aktifkan untuk mengubah tahun
+Pilih tanggal
+Hari ini
+Pemilih tahun terlihat
+Input rentang tanggal tidak valid
+Masukkan tanggal
+Dalam rentang
+Tanggal akhir
+Scroll untuk menampilkan bulan berikutnya
+Scroll untuk menampilkan bulan sebelumnya
+Tanggal mulai
+Pilih tanggal
+Input tidak valid
+Dialog
+Menu dropdown
+Diciutkan
+Diperluas
+Aktifkan/nonaktifkan menu dropdown
+Ciutkan toolbar
+Luaskan toolbar
+Opsi lainnya
+Dalam proses
+Diperiksa sebagian
+Menu navigasi
+Tidak dipilih
+Oke
+ciutkan
+diciutkan
+Handel geser perluasan panel
+luaskan
+luaskan sebagian
+diluaskan
+diluaskan sebagian
+Tempel
+Rentang akhir
+Rentang awal
+Telusuri
+Pilih semua
+Dipilih
+Tutup
+Pemberitahuan
+Kosong
+Nonaktif
+Aktif
+Saran di bawah
+%1$d persen.
+Masukkan Waktu
+AM
+Pilih Waktu
+Jam
+%1$d jam
+Jam harus antara 1—12
+Jam harus antara 0—23
+Pilih jam
+Pukul %1$d
+untuk jam
+Menit
+Menit harus antara 0—59
+Pilih menit
+%1$d menit
+untuk menit
+Pilih AM atau PM
+PM
+Beralih ke mode input teks
+Beralih ke mode scroll
+Beralih ke mode jam
+Pilih Waktu
+Tampilkan tooltip
+Tooltip
+Tutup kolom samping
+Kolom samping navigasi

@@ -1,0 +1,172 @@
+sk
+0
+48
+1
+1
+január
+február
+marec
+apríl
+máj
+jún
+júl
+august
+september
+október
+november
+december
+januára
+februára
+marca
+apríla
+mája
+júna
+júla
+augusta
+septembra
+októbra
+novembra
+decembra
+jan
+feb
+mar
+apr
+máj
+jún
+júl
+aug
+sep
+okt
+nov
+dec
+nedeľa
+pondelok
+utorok
+streda
+štvrtok
+piatok
+sobota
+ne
+po
+ut
+st
+št
+pi
+so
+n
+p
+u
+s
+š
+p
+s
+AM
+PM
+0
+LLLL y
+d. M. y
+d. M.
+EEEE d. MMMM y
+dd.MM.yyyy
+Späť
+Zbaliť dolný hárok
+Zavrieť dolný hárok
+Presúvadlo
+Rozbaliť dolný hárok
+Dolný hárok
+Ďalšie možnosti
+Zrušiť
+Zavrieť navigačnú ponuku
+Zavrieť hárok
+Skopírovať
+Vystrihnúť
+Zadaný dátum
+Zadaný dátum: %1$s
+Dátum nezodpovedá očakávanému vzoru: %1$s
+Nepovolený dátum: %1$s
+Dátum sa nenachádza v očakávanom rozsahu rokov: %1$s – %2$s
+Dátum
+Žiadne
+Vybrať dátum
+Vybraný dátum
+Aktuálny výber: %1$s
+Prejsť na rok %1$s
+Žiadne
+Posunutím si zobrazte skoršie roky
+Posunutím si zobrazte neskoršie roky
+Prepnúť na kalendárový režim vstupu
+Aktiváciou zmeníte mesiac a dátum
+Prepnúť na režim zadávania textu
+Zmeniť na nasledujúci mesiac
+Zmeniť na predchádzajúci mesiac
+Aktiváciou zmeníte rok
+Vybrať dátum
+Dnes
+Výber roka je viditeľný
+Neplatné zadané obdobie
+Zadať dátumy
+V rozsahu
+Dátum ukončenia
+Posunutím si zobrazte nasledujúci mesiac
+Posunutím si zobrazte predchádzajúci mesiac
+Dátum začatia
+Vybrať dátumy
+Neplatný vstup
+Dialógové okno
+Rozbaľovacia ponuka
+Zbalené
+Rozbalené
+Prepnutie rozbaľovacieho zoznamu
+Zbaliť panel s nástrojmi
+Rozbaliť panel s nástrojmi
+Ďalšie možnosti
+Prebieha
+Čiastočne začiarknuté
+Navigačná ponuka
+Nevybrané
+OK
+zbaliť
+zbalené
+Presúvadlo na rozšírenie panela
+rozbaliť
+čiastočne rozbaliť
+rozbalené
+čiastočne rozbalené
+Prilepiť
+Koniec rozsahu
+Začiatok rozsahu
+Hľadať
+Vybrať všetko
+Vybrané
+Zavrieť
+Upozornenie
+Prázdne
+Vypnuté
+Zapnuté
+Návrhy sú nižšie
+%1$d %%
+Zadajte čas
+AM
+Vyberte čas
+Hodina
+%1$d h
+Povinný rozsah h: 1 – 12
+Povinný rozsah h: 0 – 23
+Vybrať hodinu
+%1$d h
+hodiny
+Minúty
+Povinný rozsah min: 0–59
+Vybrať minúty
+%1$d min
+minúty
+Vyberte AM alebo PM
+PM
+Prepnúť na režim zadávania textu
+Prepnúť na režim posúvania
+Prepnúť na režim hodín
+Výber času
+Zobraziť popis
+Popis
+Zavrieť pruh
+Navigačný pruh

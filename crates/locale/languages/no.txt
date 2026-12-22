@@ -1,0 +1,172 @@
+no
+0
+48
+1
+1
+januar
+februar
+mars
+april
+mai
+juni
+juli
+august
+september
+oktober
+november
+desember
+januar
+februar
+mars
+april
+mai
+juni
+juli
+august
+september
+oktober
+november
+desember
+jan.
+feb.
+mars
+apr.
+mai
+juni
+juli
+aug.
+sep.
+okt.
+nov.
+des.
+søndag
+mandag
+tirsdag
+onsdag
+torsdag
+fredag
+lørdag
+søn.
+man.
+tir.
+ons.
+tor.
+fre.
+lør.
+S
+M
+T
+O
+T
+F
+L
+a.m.
+p.m.
+0
+MMMM y
+d. MMM y
+d. MMM
+EEEE d. MMMM y
+dd.MM.yyyy
+Tilbake
+Skjul feltet nederst
+Lukk feltet nederst
+Håndtak
+Vis feltet nederst
+Felt nederst
+Flere alternativer
+Avbryt
+Lukk navigasjonsmenyen
+Lukk arket
+Kopiér
+Klipp ut
+Angitt dato
+Angitt dato: %1$s
+Datoen matcher ikke det forventede mønsteret: %1$s
+Datoen er ikke tillatt: %1$s
+Datoen er utenfor det forventede årsintervallet %1$s–%2$s
+Dato
+Ingen
+Velg dato
+Valgt dato
+Valgt: %1$s
+Gå til år %1$s
+Ingen
+Rull for å vise tidligere år
+Rull for å vise senere år
+Bytt til kalendermodus for inndata
+Aktiver for å endre måned og dato
+Bytt til tekstmodus for inndata
+Bytt til neste måned
+Bytt til forrige måned
+Aktiver for å endre år
+Velg dato
+I dag
+Årsvelgeren er synlig
+En ugyldig datoperiode er valgt
+Legg inn datoer
+Innenfor området
+Sluttdato
+Rull for å vise den neste måneden
+Rull for å vise den forrige måneden
+Startdato
+Velg datoer
+Ugyldige inndata
+Dialogboks
+Rullegardinmeny
+Skjules
+Vises
+Slå rullegardinmeny av/på
+Skjul verktøylinjen
+Vis verktøylinjen
+Flere alternativer
+Pågår
+Delvis avmerket
+Navigasjonsmeny
+Ikke valgt
+OK
+skjul
+skjules
+Håndtak for utvidelse av feltet
+vis
+vis delvis
+vises
+vises delvis
+Lim inn
+Områdeslutt
+Områdestart
+Søk
+Merk alt
+Valgt
+Lukk
+Varsel
+Tom
+Av
+På
+Du finner forslag nedenfor
+%1$d prosent.
+Angi et klokkeslett
+AM
+Velg et klokkeslett
+Time
+%1$d timer
+Timen må være 1–12
+Timen må være 0–23
+Velg time
+%1$d
+for timer
+Minutt
+Minuttet må være 0–59
+Velg minutter
+%1$d minutter
+for minutter
+Velg AM eller PM
+PM
+Bytt til inndatamodus for tekst
+Bytt til rullemodus
+Bytt til klokkemodus
+Velg et klokkeslett
+Vis verktøytips
+Verktøytips
+Lukk linjen
+Navigasjonslinje

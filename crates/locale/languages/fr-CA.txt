@@ -1,0 +1,172 @@
+fr-CA
+0
+48
+0
+1
+janvier
+février
+mars
+avril
+mai
+juin
+juillet
+août
+septembre
+octobre
+novembre
+décembre
+janvier
+février
+mars
+avril
+mai
+juin
+juillet
+août
+septembre
+octobre
+novembre
+décembre
+janv.
+févr.
+mars
+avr.
+mai
+juin
+juill.
+août
+sept.
+oct.
+nov.
+déc.
+dimanche
+lundi
+mardi
+mercredi
+jeudi
+vendredi
+samedi
+dim.
+lun.
+mar.
+mer.
+jeu.
+ven.
+sam.
+D
+L
+M
+M
+J
+V
+S
+a.m.
+p.m.
+1
+MMMM y
+d MMM y
+d MMM
+EEEE d MMMM y
+yyyy-MM-dd
+Précédent
+Réduire la zone de contenu dans le bas de l'écran
+Fermer la zone de contenu dans le bas de l'écran
+Poignée de déplacement
+Développer la zone de contenu dans le bas de l'écran
+Zone de contenu dans le bas de l'écran
+Autres options
+Annuler
+Fermer le menu de navigation
+Fermer la feuille
+Copier
+Couper
+Date entrée
+Date entrée : %1$s
+La date ne correspond pas au schéma prévu : %1$s
+Date non autorisée : %1$s
+Date non comprise dans la fourchette prévue des années %1$s à %2$s
+Date
+Aucune
+Sélectionner une date
+Date sélectionnée
+Sélection actuelle : %1$s
+Naviguez jusqu'à l'année %1$s
+Aucune
+Faites défiler pour afficher les années précédentes
+Faites défiler pour afficher les années suivantes
+Passer au mode d'entrée de l'agenda
+Activer cet élément pour modifier le mois et la date
+Passer au mode d'entrée de texte
+Passer au mois suivant
+Passer au mois précédent
+Activer cet élément pour modifier l'année
+Sélectionner une date
+Aujourd'hui
+Sélecteur d'année visible
+Entrée de période incorrecte
+Entrer les dates
+Dans la fourchette
+Date de fin
+Faites défiler pour afficher le mois suivant
+Faites défiler pour afficher le mois précédent
+Date de début
+Sélectionner les dates
+Entrée incorrecte
+Dialogue
+Menu déroulant
+Réduit
+Développé
+Ouvrir ou fermer le menu déroulant
+Réduire la barre d'outils
+Développer la barre d'outils
+Autres options
+En cours…
+Partiellement vérifié
+Menu de navigation
+Non sélectionné
+OK
+Réduire
+Réduit
+Poignée de déplacement d'extension du volet
+Développer
+Développer partiellement
+Développé
+Partiellement développé
+Coller
+Fin de plage
+Début de plage
+Recherche
+Tout sélectionner
+Sélectionné
+Fermer
+Alerte
+Vide
+Désactivé
+Activé
+Suggestions ci-dessous
+%1$d pour cent.
+Saisir l'heure
+AM
+Sélectionner l'heure
+Heure
+%1$d h
+Heure entre 1 et 12
+Heure entre 0 et 23
+Sélectionner l'heure
+%1$d h
+pour l'heure
+Minute
+Minute entre 0 et 59
+Sélectionnez les minutes
+%1$d minutes
+pour les minutes
+Sélectionner AM ou PM
+PM
+Passer au mode d'entrée de texte
+Passer en mode de défilement
+Passer en mode Horloge
+Sélectionner l'heure
+Afficher une infobulle
+Infobulle
+Fermer le rail
+Rail de navigation

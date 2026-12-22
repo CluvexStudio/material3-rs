@@ -1,0 +1,172 @@
+en-CA
+0
+48
+0
+0
+January
+February
+March
+April
+May
+June
+July
+August
+September
+October
+November
+December
+January
+February
+March
+April
+May
+June
+July
+August
+September
+October
+November
+December
+Jan
+Feb
+Mar
+Apr
+May
+Jun
+Jul
+Aug
+Sep
+Oct
+Nov
+Dec
+Sunday
+Monday
+Tuesday
+Wednesday
+Thursday
+Friday
+Saturday
+Sun
+Mon
+Tue
+Wed
+Thu
+Fri
+Sat
+S
+M
+T
+W
+T
+F
+S
+a.m.
+p.m.
+0
+MMMM y
+MMM d, y
+MMM d
+EEEE, MMMM d, y
+yyyy-MM-dd
+Back
+Collapse bottom sheet
+Dismiss bottom sheet
+Drag handle
+Expand bottom sheet
+Bottom Sheet
+More options
+Cancel
+Close navigation menu
+Close sheet
+Copy
+Cut
+Entered date
+Entered date: %1$s
+Date does not match expected pattern: %1$s
+Date not allowed: %1$s
+Date out of expected year range %1$s - %2$s
+Date
+None
+Select date
+Selected date
+Current selection: %1$s
+Navigate to year %1$s
+None
+Scroll to show earlier years
+Scroll to show later years
+Switch to calendar input mode
+Activate to change month and date
+Switch to text input mode
+Change to next month
+Change to previous month
+Activate to change the year
+Select date
+Today
+Year picker visible
+Invalid date range input
+Enter dates
+In range
+End date
+Scroll to show the next month
+Scroll to show the previous month
+Start date
+Select dates
+Invalid input
+Dialog
+Dropdown menu
+Collapsed
+Expanded
+Toggle dropdown menu
+Collapse toolbar
+Expand toolbar
+More options
+In progress
+Partially checked
+Navigation menu
+Not selected
+OK
+collapse
+collapsed
+Pane expansion drag handle
+expand
+partially expand
+expanded
+partially expanded
+Paste
+Range end
+Range start
+Search
+Select all
+Selected
+Dismiss
+Alert
+Empty
+Off
+On
+Suggestions below
+%1$d percent.
+Enter Time
+AM
+Select Time
+Hour
+%1$d hours
+Hour must be 1–12
+Hour must be 0–23
+Select hour
+%1$d o'clock
+for hour
+Minute
+Minute must be 0–59
+Select minutes
+%1$d minutes
+for minutes
+Select AM or PM
+PM
+Switch to text input mode
+Switch to scroll mode
+Switch to clock mode
+Select Time
+Show tooltip
+Tooltip
+Close rail
+Navigation rail

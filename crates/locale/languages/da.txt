@@ -1,0 +1,172 @@
+da
+0
+48
+1
+1
+januar
+februar
+marts
+april
+maj
+juni
+juli
+august
+september
+oktober
+november
+december
+januar
+februar
+marts
+april
+maj
+juni
+juli
+august
+september
+oktober
+november
+december
+jan.
+feb.
+mar.
+apr.
+maj
+jun.
+jul.
+aug.
+sep.
+okt.
+nov.
+dec.
+søndag
+mandag
+tirsdag
+onsdag
+torsdag
+fredag
+lørdag
+søn.
+man.
+tirs.
+ons.
+tors.
+fre.
+lør.
+S
+M
+T
+O
+T
+F
+L
+AM
+PM
+0
+MMMM y
+d. MMM y
+d. MMM
+EEEE 'den' d. MMMM y
+dd.MM.yyyy
+Tilbage
+Skjul felt i bunden
+Luk felt i bunden
+Håndtag
+Udvid felt i bunden
+Felt i bunden
+Flere valgmuligheder
+Annuller
+Luk navigationsmenuen
+Luk arket
+Kopiér
+Klip
+Angivet dato
+Angivet dato: %1$s
+Datoen svarer ikke til det forventede format: %1$s
+Datoen er ikke tilladt: %1$s
+Datoen er uden for det forventede årsinterval: %1$s-%2$s
+Dato
+Ingen
+Vælg dato
+Valgt dato
+Aktuelt valg: %1$s
+Gå til år %1$s
+Ingen
+Rul for at se tidligere år
+Rul for at se senere år
+Skift til input-tilstand for kalender
+Aktivér for at ændre måned og dato
+Skift til input-tilstand for tekst
+Skift til næste måned
+Skift til forrige måned
+Aktivér for at ændre året
+Vælg dato
+I dag
+Årsvælgeren er synlig
+Det angivne datointerval er ugyldigt
+Angiv datoer
+Inden for de valgte dage
+Slutdato
+Rul for at se næste måned
+Rul for at se forrige måned
+Startdato
+Vælg datoer
+Ugyldigt input
+Dialogboks
+Rullemenu
+Skjult
+Udvidet
+Skift visningen af rullemenuen
+Skjul værktøjslinjen
+Udvid værktøjslinjen
+Flere valgmuligheder
+I gang
+Delvist markeret
+Navigationsmenu
+Ikke valgt
+OK
+skjul
+skjult
+Håndtag til udvidelse af rude
+udvid
+udvid delvist
+udvidet
+delvist udvidet
+Indsæt
+Slutinterval
+Startinterval
+Søg
+Markér alt
+Valgt
+Luk
+Underretning
+Tom
+Fra
+Til
+Forslag nedenfor
+%1$d procent.
+Angiv tidspunkt
+AM
+Vælg tidspunkt
+Time
+%1$d timer
+Timetal skal være 1-12
+Timetal skal være 0-23
+Vælg time
+kl. %1$d
+til timer
+Minut
+Minuttal skal være 0-59
+Vælg minutter
+%1$d minutter
+til minutter
+Vælg AM eller PM
+PM
+Skift til input-tilstand for tekst
+Skift til rulletilstand
+Skift til urtilstand
+Vælg tidspunkt
+Se værktøjstip
+Værktøjstip
+Luk bjælke
+Navigationsbjælke

@@ -1,0 +1,172 @@
+vi
+0
+48
+1
+1
+Tháng 1
+Tháng 2
+Tháng 3
+Tháng 4
+Tháng 5
+Tháng 6
+Tháng 7
+Tháng 8
+Tháng 9
+Tháng 10
+Tháng 11
+Tháng 12
+tháng 1
+tháng 2
+tháng 3
+tháng 4
+tháng 5
+tháng 6
+tháng 7
+tháng 8
+tháng 9
+tháng 10
+tháng 11
+tháng 12
+thg 1
+thg 2
+thg 3
+thg 4
+thg 5
+thg 6
+thg 7
+thg 8
+thg 9
+thg 10
+thg 11
+thg 12
+Chủ Nhật
+Thứ Hai
+Thứ Ba
+Thứ Tư
+Thứ Năm
+Thứ Sáu
+Thứ Bảy
+CN
+Thứ 2
+Thứ 3
+Thứ 4
+Thứ 5
+Thứ 6
+Thứ 7
+CN
+T2
+T3
+T4
+T5
+T6
+T7
+SA
+CH
+0
+MMMM 'năm' y
+d MMM, y
+d MMM
+EEEE, d MMMM, y
+dd/MM/yyyy
+Quay lại
+Thu gọn bảng dưới cùng
+Đóng bảng dưới cùng
+Nút kéo
+Mở rộng bảng dưới cùng
+Bảng dưới cùng
+Tuỳ chọn khác
+Hủy
+Đóng trình đơn điều hướng
+Đóng trang tính
+Sao chép
+Cắt
+Ngày đã nhập
+Ngày đã nhập: %1$s
+Ngày không khớp với định dạng dự kiến: %1$s
+Ngày không được phép: %1$s
+Ngày không thuộc phạm vi năm dự kiến %1$s – %2$s
+Ngày
+Không có
+Chọn ngày
+Ngày đã chọn
+Lựa chọn hiện tại: %1$s
+Chuyển đến năm %1$s
+Không có
+Cuộn để hiện những năm trước
+Cuộn để hiện những năm sau
+Chuyển sang chế độ nhập lịch
+Kích hoạt để thay đổi ngày và tháng
+Chuyển sang chế độ nhập văn bản
+Chuyển sang tháng tiếp theo
+Chuyển về tháng trước
+Kích hoạt để thay đổi năm
+Chọn ngày
+Hôm nay
+Bộ chọn năm hiển thị
+Phạm vi ngày đã nhập không hợp lệ
+Nhập ngày
+Trong khoảng
+Ngày kết thúc
+Cuộn để hiện tháng sau
+Cuộn để hiện tháng trước
+Ngày bắt đầu
+Chọn ngày
+Giá trị nhập không hợp lệ
+Hộp thoại
+Trình đơn thả xuống
+Đã thu gọn
+Đã mở rộng
+Bật/tắt trình đơn thả xuống
+Thu gọn thanh công cụ
+Mở rộng thanh công cụ
+Lựa chọn khác
+Đang thực hiện
+Đã kiểm tra một phần
+Trình đơn điều hướng
+Chưa chọn
+OK
+thu gọn
+đã thu gọn
+Nút kéo mở rộng ngăn
+mở rộng
+mở rộng một phần
+đã mở rộng
+đã mở rộng một phần
+Dán
+Điểm kết thúc phạm vi
+Điểm bắt đầu phạm vi
+Tìm kiếm
+Chọn tất cả
+Đã chọn
+Đóng
+Cảnh báo
+Trống
+Đang tắt
+Đang bật
+Các đề xuất ở bên dưới
+%1$d%%.
+Nhập thời gian
+SA
+Chọn thời gian
+Giờ
+%1$d giờ
+Số giờ phải từ 1 đến 12
+Số giờ phải từ 0 đến 23
+Chọn giờ
+%1$d giờ
+nhập giờ
+Phút
+Số phút phải từ 0 đến 59
+Chọn phút
+%1$d phút
+nhập phút
+Chọn SA hoặc CH
+CH
+Chuyển sang chế độ nhập văn bản
+Chuyển sang chế độ cuộn
+Chuyển sang chế độ đồng hồ
+Chọn thời gian
+Hiện chú giải công cụ
+Chú giải công cụ
+Đóng dải điều hướng
+Dải điều hướng

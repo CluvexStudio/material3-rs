@@ -1,0 +1,172 @@
+ro
+0
+48
+1
+1
+ianuarie
+februarie
+martie
+aprilie
+mai
+iunie
+iulie
+august
+septembrie
+octombrie
+noiembrie
+decembrie
+ianuarie
+februarie
+martie
+aprilie
+mai
+iunie
+iulie
+august
+septembrie
+octombrie
+noiembrie
+decembrie
+ian.
+feb.
+mar.
+apr.
+mai
+iun.
+iul.
+aug.
+sept.
+oct.
+nov.
+dec.
+duminică
+luni
+marți
+miercuri
+joi
+vineri
+sâmbătă
+dum.
+lun.
+mar.
+mie.
+joi
+vin.
+sâm.
+D
+L
+M
+M
+J
+V
+S
+a.m.
+p.m.
+0
+MMMM y
+d MMM y
+d MMM
+EEEE, d MMMM y
+dd.MM.yyyy
+Înapoi
+Restrânge foaia din partea de jos
+Închide foaia din partea de jos
+Ghidaj de tragere
+Extinde foaia din partea de jos
+Foaia din partea de jos
+Mai multe opțiuni
+Anulează
+Închide meniul de navigare
+Închide foaia
+Copiază
+Decupează
+Data introdusă
+Data introdusă: %1$s
+Data nu corespunde modelului așteptat: %1$s
+Data nu este permisă: %1$s
+Data este în afara intervalului de ani %1$s – %2$s
+Dată
+Niciuna
+Selectează data
+Data selectată
+Opțiunea selectată: %1$s
+Navighează la anul %1$s
+Niciuna
+Derulează pentru a afișa anii anteriori
+Derulează pentru a afișa anii ulteriori
+Comută la modul de introducere în calendar
+Activează ca să schimbi luna și ziua
+Comută la modul de introducere a textului
+Treci la luna următoare
+Treci la luna anterioară
+Activează ca să schimbi anul
+Selectează data
+Azi
+Selectorul de an este vizibil
+Intervalul de date introdus nu este valid
+Introdu datele
+În interval
+Data de încheiere
+Derulează pentru a afișa luna următoare
+Derulează pentru a afișa luna anterioară
+Data de începere
+Selectează datele
+Intrare nevalidă
+Dialog
+Meniu drop-down
+Restrâns
+Extins
+Comută meniul drop-down
+Restrânge bara de instrumente
+Extinde bara de instrumente
+Mai multe opțiuni
+În curs
+Bifată parțial
+Meniu de navigare
+Neselectat
+OK
+restrânge
+restrâns
+Ghidaj de tragere pentru extinderea panoului
+extinde
+extinde parțial
+extins
+extins parțial
+Inserează
+Sfârșit de interval
+Început de interval
+Caută
+Selectează tot
+Selectat
+Închide
+Alertă
+Gol
+Dezactivat
+Activat
+Sugestii mai jos
+%1$d %%.
+Introdu ora
+a.m.
+Selectează ora
+Oră
+Ora %1$d
+Oră: între 1 și 12
+Oră: între 0 și 23
+Selectează ora
+Ora %1$d
+pentru oră
+Minut
+Minut: între 0 și 59
+Selectează minutele
+%1$d minute
+pentru minute
+Selectează AM sau PM
+p.m.
+Treci la modul de introducere a textului
+Comută la modul de derulare
+Treci la modul ceas
+Selectează ora
+Afișează balonul explicativ
+Balon explicativ
+Închide bara
+Bară de navigare

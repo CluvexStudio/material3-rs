@@ -1,0 +1,172 @@
+sw
+0
+48
+1
+1
+Januari
+Februari
+Machi
+Aprili
+Mei
+Juni
+Julai
+Agosti
+Septemba
+Oktoba
+Novemba
+Desemba
+Januari
+Februari
+Machi
+Aprili
+Mei
+Juni
+Julai
+Agosti
+Septemba
+Oktoba
+Novemba
+Desemba
+Jan
+Feb
+Mac
+Apr
+Mei
+Jun
+Jul
+Ago
+Sep
+Okt
+Nov
+Des
+Jumapili
+Jumatatu
+Jumanne
+Jumatano
+Alhamisi
+Ijumaa
+Jumamosi
+Jumapili
+Jumatatu
+Jumanne
+Jumatano
+Alhamisi
+Ijumaa
+Jumamosi
+S
+M
+T
+W
+T
+F
+S
+AM
+PM
+0
+MMMM y
+d MMM y
+d MMM
+EEEE, d MMMM y
+dd/MM/yyyy
+Nyuma
+Kunja safu ya chini
+Ondoa safu ya chini
+Aikoni ya buruta
+Panua safu ya chini
+Safu ya Chini
+Chaguo zaidi
+Ghairi
+Funga menyu ya kusogeza
+Funga laha
+Nakili
+Kata
+Tarehe uliyoweka
+Tarehe uliyoweka: %1$s
+Tarehe hailingani na mpangilio unaotumika: %1$s
+Tarehe si sahihi: %1$s
+Tarehe uliyoweka haiambatani na kipindi husika %1$s - %2$s
+Tarehe
+Hamna
+Chagua tarehe
+Tarehe uliyochagua
+Ambayo umechagua: %1$s
+Nenda kwenye mwaka %1$s
+Hamna
+Sogeza ili uone miaka iliyopita
+Sogeza ili uone miaka ya baadaye
+Badilisha uteue tarehe kwenye kalenda
+Washa ili ubadilishe mwezi na tarehe
+Badilisha uandike tarehe mwenyewe
+Nenda kwenye mwezi unaofuata
+Rudi kwenye mwezi uliotangulia
+Washa ili ubadilishe mwaka
+Chagua tarehe
+Leo
+Kiteua mwaka kimeonyeshwa
+Kipindi ulichoweka si sahihi
+Weka tarehe
+Ipo katika kipindi
+Tarehe ya mwisho
+Sogeza ili kuonyesha mwezi ujao
+Sogeza ili kuonyesha mwezi uliopita
+Tarehe ya kuanza
+Chagua tarehe
+Ulichoweka si sahihi
+Kidirisha
+Menyu kunjuzi
+Imekunjwa
+Imepanuliwa
+Badilisha hali ya menyu kunjuzi
+Kunja upau wa vidhibiti
+Panua upau wa vidhibiti
+Chaguo zaidi
+Inaendelea
+Imekaguliwa kwa kiasi fulani
+Menyu ya kusogeza
+Hujachagua
+Sawa
+kunja
+imekunjwa
+Aikoni ya buruta ili kupanua kijisehemu
+panua
+panua kiasi
+imepanuliwa
+imepanuliwa kiasi
+Bandika
+Mwisho wa masafa
+Mwanzo wa masafa
+Tafuta
+Chagua zote
+Umechagua
+Ondoa
+Arifa
+Tupu
+Imezimwa
+Imewashwa
+Mapendekezo yaliyo hapa chini
+Asilimia %1$d.
+Weka Muda
+AM
+Chagua Muda
+Saa
+Saa %1$d
+Ni sharti iwe saa 1–12
+Ni sharti iwe saa 0–23
+Chagua saa
+Saa %1$d
+cha moja
+Dakika
+Sharti iwe dakika 0–59
+Chagua dakika
+Dakika %1$d
+cha dakika
+Chagua AM au PM
+PM
+Badilisha utumie mipangilio ya kuingiza data ya maandishi
+Badilisha utumie hali ya kusogeza
+Badilisha utumie hali ya saa
+Teua Muda
+Onyesha kidirisha cha vidokezo
+Kidirisha cha vidokezo
+Funga reli ya usogezaji
+Reli ya usogezaji

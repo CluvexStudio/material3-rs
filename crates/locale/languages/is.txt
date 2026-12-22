@@ -1,0 +1,172 @@
+is
+0
+48
+0
+1
+janúar
+febrúar
+mars
+apríl
+maí
+júní
+júlí
+ágúst
+september
+október
+nóvember
+desember
+janúar
+febrúar
+mars
+apríl
+maí
+júní
+júlí
+ágúst
+september
+október
+nóvember
+desember
+jan.
+feb.
+mar.
+apr.
+maí
+jún.
+júl.
+ágú.
+sep.
+okt.
+nóv.
+des.
+sunnudagur
+mánudagur
+þriðjudagur
+miðvikudagur
+fimmtudagur
+föstudagur
+laugardagur
+sun.
+mán.
+þri.
+mið.
+fim.
+fös.
+lau.
+S
+M
+Þ
+M
+F
+F
+L
+f.h.
+e.h.
+0
+MMMM y
+d. MMM y
+d. MMM
+EEEE, d. MMMM y
+dd.MM.yyyy
+Til baka
+Minnka blað neðst
+Hunsa blað neðst
+Dragkló
+Stækka blað neðst
+Blað neðst
+Fleiri valkostir
+Hætta við
+Loka yfirlitsvalmynd
+Loka blaði
+Afrita
+Klippa
+Skráð dagsetning
+Skráð dagsetning: %1$s
+Dagsetning passar ekki við áætlað mynstur: %1$s
+Dagsetning er ekki leyfileg: %1$s
+Dagsetning er utan áætlaðra ára: %1$s–%2$s
+Dagsetning
+Ekkert
+Velja dagsetningu
+Valin dagsetning
+Núverandi val: %1$s
+Fletta til ársins %1$s
+Ekkert
+Flettu til að sjá fyrri ár
+Flettu til að sjá síðari ár
+Skipta yfir í innfærsluaðferð fyrir dagatal
+Virkjaðu til að breyta mánuði og dagsetningu
+Skipta yfir í textainnslátt
+Breyta í næsta mánuð
+Breyta í fyrri mánuð
+Virkjaðu til að breyta árinu
+Velja dagsetningu
+Í dag
+Ársval birt
+Ógilt tímabil fært inn
+Slá inn dagsetningar
+Innan tímabils
+Lokadagur
+Flettu til að sjá næsta mánuð
+Flettu til að sjá fyrri mánuð
+Upphafsdagur
+Velja dagsetningar
+Ógildur innsláttur
+Gluggi
+Fellivalmynd
+Minnkað
+Stækkað
+Velja eða afvelja fellivalmynd
+Minnka tækjastiku
+Stækka tækjastiku
+Fleiri valkostir
+Í vinnslu
+Hakað við að hluta til
+Yfirlitsvalmynd
+Ekki valið
+Í lagi
+draga saman
+minnkað
+Dragkló gluggastækkunar
+stækka
+stækka að hluta
+stækkað
+stækkað að hluta
+Líma
+Lok sviðs
+Upphaf sviðs
+Leit
+Velja allt
+Valið
+Hunsa
+Viðvörun
+Autt
+Slökkt
+Kveikt
+Tillögur hér fyrir neðan
+%1$d prósent.
+Sláðu inn tíma
+fh
+Veldu tíma
+Klukkustund
+%1$d klst.
+Klst. þarf að vera 1–12
+Klst. þarf að vera 0–23
+Velja klst.
+Kl. %1$d
+fyrir klukkustund
+Mínúta
+Mínúta þarf að vera 0–59
+Velja mínútur
+%1$d mínútur
+fyrir mínútur
+Velja f.h. eða e.h.
+eh
+Skipta yfir í textainnslátt
+Skipta yfir í flettistillingu
+Skipta yfir í klukkustillingu
+Veldu tíma
+Sýna ábendingu
+Ábending
+Loka stiku
+Yfirlitsstika

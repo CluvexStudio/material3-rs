@@ -1,0 +1,172 @@
+sr-Latn
+0
+48
+1
+1
+januar
+februar
+mart
+april
+maj
+jun
+jul
+avgust
+septembar
+oktobar
+novembar
+decembar
+januar
+februar
+mart
+april
+maj
+jun
+jul
+avgust
+septembar
+oktobar
+novembar
+decembar
+jan
+feb
+mar
+apr
+maj
+jun
+jul
+avg
+sep
+okt
+nov
+dec
+nedelja
+ponedeljak
+utorak
+sreda
+četvrtak
+petak
+subota
+ned
+pon
+uto
+sre
+čet
+pet
+sub
+n
+p
+u
+s
+č
+p
+s
+AM
+PM
+0
+MMMM y.
+d. MMM y.
+d. MMM
+EEEE, d. MMMM y.
+dd.MM.yyyy
+Nazad
+Skupite donju tabelu
+Odbacite donju tabelu
+Identifikator za prevlačenje
+Proširite donju tabelu
+Donja tabela
+Još opcija
+Otkaži
+Zatvori meni za navigaciju
+Zatvorite tabelu
+Kopiraj
+Iseci
+Uneti datum
+Uneti datum: %1$s
+Datum ne odgovara očekivanom šablonu: %1$s
+Datum nije dozvoljen: %1$s
+Datum je izvan očekivanog opsega godina %1$s–%2$s
+Datum
+Ništa
+Izaberite datum
+Izabrani datum
+Aktuelni izbor: %1$s
+Idite na godinu: %1$s
+Ništa
+Skrolujte da bi se prikazale ranije godine
+Skrolujte da bi se prikazale kasnije godine
+Pređite na režim unosa u Kalendaru
+Aktivirajte da biste promenili mesec i datum
+Pređite na režim unosa teksta
+Pređite na sledeći mesec
+Pređite na prethodni mesec
+Aktivirajte da biste promenili godinu
+Izaberite datum
+Danas
+Vidljiv birač godina
+Unos opsega datuma je nevažeći
+Unesite datume
+U opsegu
+Datum završetka
+Pomerajte da bi se prikazao sledeći mesec
+Pomerajte da bi se prikazao prethodni mesec
+Datum početka
+Izaberite datume
+Unos je nevažeći
+Dijalog
+Padajući meni
+Skupljeno je
+Prošireno je
+Prekidač za padajući meni
+Skupite traku s alatkama
+Proširite traku s alatkama
+Još opcija
+U toku
+Delimično označeno
+Meni za navigaciju
+Nije izabrano
+Potvrdi
+skupi
+skupljeno
+Marker za prevlačenje kojim se proširuje okno
+proširi
+delimično proširi
+prošireno
+delimično prošireno
+Nalepi
+Kraj opsega
+Početak opsega
+Pretraga
+Izaberi sve
+Izabrano
+Odbaci
+Obaveštenje
+Prazno
+Isključeno
+Uključeno
+Predlozi su u nastavku
+%1$d posto.
+Unesite vreme
+AM
+Izaberite vreme
+Sat
+%1$d s
+Sat mora da bude 1–12
+Sat mora da bude 0–23
+Izaberite sat
+%1$d s
+za sate
+Minut
+Minut mora da bude 0–59
+Izaberite minute
+%1$d min
+za minute
+Izaberite pre podne ili po podne
+PM
+Pređite na režim unosa teksta
+Pređi na režim skrolovanja
+Pređite na režim sata
+Izaberite vreme
+Prikažite objašnjenje
+Objašnjenje
+Zatvorite traku
+Traka za navigaciju

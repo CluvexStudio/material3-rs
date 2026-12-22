@@ -1,0 +1,172 @@
+az
+0
+48
+1
+1
+yanvar
+fevral
+mart
+aprel
+may
+iyun
+iyul
+avqust
+sentyabr
+oktyabr
+noyabr
+dekabr
+yanvar
+fevral
+mart
+aprel
+may
+iyun
+iyul
+avqust
+sentyabr
+oktyabr
+noyabr
+dekabr
+yan
+fev
+mar
+apr
+may
+iyn
+iyl
+avq
+sen
+okt
+noy
+dek
+Bazar
+Bazar ertəsi
+Çərşənbə axşamı
+Çərşənbə
+Cümə axşamı
+Cümə
+Şənbə
+B.
+B.e.
+Ç.a.
+Ç.
+C.a.
+C.
+Ş.
+7
+1
+2
+3
+4
+5
+6
+AM
+PM
+0
+MMMM y
+d MMM y
+d MMM
+EEEE, d MMMM y
+dd.MM.yyyy
+Geri
+Aşağıdakı vərəqi yığcamlaşdırın
+Aşağıdakı vərəqi rədd edin
+Dəstəyi çəkin
+Aşağıdakı vərəqi genişləndirin
+Aşağıdakı vərəq
+Digər seçimlər
+Ləğv edin
+Naviqasiya menyusunu bağlayın
+Səhifəni bağlayın
+Kopyala
+Kəs
+Daxil edilmiş tarix
+Daxil edilmiş tarix: %1$s
+Tarix gözlənilən modelə uyğun gəlmir: %1$s
+Tarixə icazə verilmir: %1$s
+Tarix gözlənilən il aralığından kənardır: %1$s - %2$s
+Tarix
+Yoxdur
+Tarix seçin
+Seçilmiş tarix
+Cari seçim: %1$s
+Bu ilə keçin: %1$s
+Yoxdur
+Əvvəlki illəri göstərmək üçün sürüşdürün
+Sonrakı illəri göstərmək üçün sürüşdürün
+Təqvim daxiletmə rejiminə keçin
+Ay və tarixi dəyişmək üçün aktivləşdirin
+Mətn daxiletmə rejiminə keçin
+Növbəti aya dəyişin
+Əvvəlki aya dəyişin
+İli dəyişmək üçün aktivləşdirin
+Tarix seçin
+Bu gün
+İl seçicisi görünür
+Yanlış tarix aralığı daxiletməsi
+Tarixlər daxil edin
+Bu aralıqda
+Bitmə tarixi
+Növbəti ayı göstərmək üçün sürüşdürün
+Əvvəlki ayı göstərmək üçün sürüşdürün
+Başlama tarixi
+Tarixlər seçin
+Yanlış daxiletmə
+Dialoq
+Aşağı açılan menyu
+Yığcamlaşdırılıb
+Genişləndirilb
+Aşağı açılan menyunu aktiv/deaktiv edin
+Alətlər panelini yığcamlaşdırın
+Alətlər panelini genişləndirin
+Digər seçimlər
+Davam edir
+Qismən yoxlanıb
+Naviqasiya menyusu
+Seçilməyib
+OK
+yığcamlaşdırın
+yığcamlaşdırılıb
+Panelin genişləndirilməsi üçün sürükləmə tutacağı
+genişləndirin
+qismən genişləndirin
+genişləndirilib
+qismən genişləndirilib
+Yerləşdir
+Sıranın sonu
+Sıranın başlanğıcı
+Axtarış
+Hamısını seç
+Seçilib
+Rədd edin
+Xəbərdarlıq
+Boş
+Deaktiv
+Aktiv
+Təkliflər aşağıdadır
+%1$d faiz.
+Vaxt daxil edin
+AM
+Vaxt seçin
+Saat
+%1$d saat
+Saat 1-12 aralığında olmalıdır
+Saat 0-23 aralığında olmalıdır
+Saat seçin
+Saat: %1$d
+saatlıq
+Dəqiqə
+Dəqiqə 0-59 aralığında olmalıdır
+Dəqiqə seçin
+%1$d dəqiqə
+dəqiqəlik
+AM və ya PM seçin
+PM
+Mətn daxiletmə rejiminə keçin
+Sürüşdürmə rejiminə keçin
+Saat rejiminə keçin
+Vaxt seçin
+Alət izahını göstərin
+Alət izahı
+Relsi bağlayın
+Naviqasiya relsi

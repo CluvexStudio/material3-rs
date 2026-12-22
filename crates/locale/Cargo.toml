@@ -1,0 +1,13 @@
+[package]
+name = "material3-locale"
+description = "Labels, dates and digits in more than 80 languages; unused languages cost nothing"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license = "Apache-2.0 AND Unicode-3.0"
+
+[target.'cfg(any(windows, target_vendor = "apple"))'.dependencies]
+sys-locale = "0.3"
+
+[lints]
+workspace = true

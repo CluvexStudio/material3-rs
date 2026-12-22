@@ -1,0 +1,172 @@
+eu
+0
+48
+1
+1
+urtarrila
+otsaila
+martxoa
+apirila
+maiatza
+ekaina
+uztaila
+abuztua
+iraila
+urria
+azaroa
+abendua
+urtarrila
+otsaila
+martxoa
+apirila
+maiatza
+ekaina
+uztaila
+abuztua
+iraila
+urria
+azaroa
+abendua
+urt.
+ots.
+mar.
+api.
+mai.
+eka.
+uzt.
+abu.
+ira.
+urr.
+aza.
+abe.
+igandea
+astelehena
+asteartea
+asteazkena
+osteguna
+ostirala
+larunbata
+ig.
+al.
+ar.
+az.
+og.
+or.
+lr.
+I
+A
+A
+A
+O
+O
+L
+AM
+PM
+0
+y('e')'ko' MMMM
+y MMM d('a')
+MMM d('a')
+y('e')'ko' MMMM'ren' d('a'), EEEE
+yyyy/MM/dd
+Atzera
+Tolestu pantailaren behealdean ainguratutako orria
+Baztertu pantailaren behealdean ainguratutako orria
+Arrastatzeko kontrol-puntua
+Zabaldu pantailaren behealdean ainguratutako orria
+Pantailaren behealdean ainguratutako orria
+Aukera gehiago
+Utzi
+Itxi nabigazio-menua
+Itxi orria
+Kopiatu
+Ebaki
+Idatzitako data
+Idatzitako data: %1$s
+Data ez dator bat espero den ereduarekin: %1$s
+Ez da onartzen data: %1$s
+Espero den urte tartetik (%1$s-%2$s) kanpo dago data
+Data
+Bat ere ez
+Hautatu data bat
+Hautatutako data
+Oraingo hautapena: %1$s
+Joan %1$s. urtera
+Bat ere ez
+Egin gora/behera iraganeko urteak erakusteko
+Egin gora/behera etorkizuneko urteak erakusteko
+Aldatu egutegiaren idazketa-metodora
+Aktibatu hau hilabetea eta data aldatzeko
+Aldatu testua idazteko modura
+Aldatu hurrengo hilabetera
+Aldatu aurreko hilabetera
+Aktibatu hau urtea aldatzeko
+Hautatu data bat
+Gaur
+Urte-hautatzailea ikusgai dago
+Idatzitako data tarteak ez du balio
+Idatzi datak
+Barrutian
+Amaiera-data
+Egin gora/behera hurrengo hilabetea erakusteko
+Egin gora/behera aurreko hilabetea erakusteko
+Hasiera-data
+Hautatu datak
+Sarrerak ez du balio
+Leihoa
+Goitibeherako menua
+Tolestuta
+Zabalduta
+Zabaldu/Tolestu goitibeherako menua
+Tolestu tresna-barra
+Zabaldu tresna-barra
+Aukera gehiago
+Abian
+Erdi-markatuta
+Nabigazio-menua
+Hautatu gabe
+Ados
+tolestu
+tolestuta
+Panelaren zabalera arrastatzeko kontrol-puntua
+zabaldu
+zabaldu partzialki
+zabalduta
+partzialki zabalduta
+Itsatsi
+Barrutiaren amaiera
+Barrutiaren hasiera
+Bilatu
+Hautatu dena
+Hautatuta
+Baztertu
+Alerta
+Hutsik
+Desaktibatuta
+Aktibatuta
+Iradokizunak daude behean
+Ehuneko %1$d.
+Idatzi ordua
+AM
+Hautatu ordua
+Ordua
+%1$d
+1-12 izan behar du
+0-23 izan behar du
+Hautatu ordua
+%1$d
+ordurako
+Minutua
+0-59 izan behar du
+Hautatu minutuak
+%1$d minutu
+minutuetarako
+Hautatu AM edo PM
+PM
+Aldatu testua idazteko modura
+Aldatu gora/behera egiteko modura
+Aldatu erloju modura
+Hautatu ordua
+Erakutsi aholkua
+Aholkua
+Itxi erraila
+Nabigazio-erraila

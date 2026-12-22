@@ -1,0 +1,172 @@
+es-US
+0
+48
+0
+0
+enero
+febrero
+marzo
+abril
+mayo
+junio
+julio
+agosto
+septiembre
+octubre
+noviembre
+diciembre
+enero
+febrero
+marzo
+abril
+mayo
+junio
+julio
+agosto
+septiembre
+octubre
+noviembre
+diciembre
+ene
+feb
+mar
+abr
+may
+jun
+jul
+ago
+sep
+oct
+nov
+dic
+domingo
+lunes
+martes
+miércoles
+jueves
+viernes
+sábado
+dom
+lun
+mar
+mié
+jue
+vie
+sáb
+D
+L
+M
+M
+J
+V
+S
+a.m.
+p.m.
+1
+MMMM 'de' y
+d MMM y
+d MMM
+EEEE, d 'de' MMMM 'de' y
+dd/MM/yyyy
+Atrás
+Contraer la hoja inferior
+Descartar la hoja inferior
+Controlador de arrastre
+Expandir la hoja inferior
+Hoja inferior
+Más opciones
+Cancelar
+Cerrar el menú de navegación
+Cerrar hoja
+Copiar
+Cortar
+Fecha ingresada
+Fecha ingresada: %1$s
+La fecha no coincide con el patrón esperado: %1$s
+Fecha no permitida: %1$s
+La fecha está fuera del rango de años esperado: %1$s - %2$s
+Fecha
+Ninguna
+Seleccionar fecha
+Fecha seleccionada
+Selección actual: %1$s
+Navegar al año %1$s
+Ninguna
+Desplázate para ver los primeros años
+Desplázate para ver los últimos años
+Cambiar al modo de entrada de calendario
+Activa esta opción para cambiar el día y el mes
+Cambiar al modo de entrada de texto
+Cambiar al mes siguiente
+Cambiar al mes anterior
+Activa esta opción para cambiar el año
+Seleccionar fecha
+Hoy
+Selector de año visible
+Se introdujo un período no válido
+Ingresar fechas
+En el rango
+Fecha de finalización
+Desplázate para ver el próximo mes
+Desplázate para ver el mes anterior
+Fecha de inicio
+Seleccionar fechas
+Entrada no válida
+Diálogo
+Menú desplegable
+Contraído
+Expandido
+Activar o desactivar menú desplegable
+Contraer la barra de herramientas
+Expandir la barra de herramientas
+Más opciones
+En curso
+Verificado parcialmente
+Menú de navegación
+Sin seleccionar
+Aceptar
+contraer
+contraído
+Controlador de arrastre para expandir el panel
+expandir
+expandir parcialmente
+expandido
+parcialmente expandido
+Pegar
+Final de intervalo
+Inicio de intervalo
+Buscar
+Seleccionar todo
+Seleccionado
+Descartar
+Alerta
+Vacío
+Desactivado
+Activado
+Sugerencias a continuación
+%1$d por ciento.
+Ingresa la hora
+AM
+Selecciona la hora
+Hora
+%1$d horas
+Valor hora: entre 1 y 12
+Valor hora: entre 0 y 23
+Seleccionar hora
+%1$d en punto
+por hora
+Minuto
+Valor min.: entre 0 y 59
+Seleccionar los minutos
+%1$d minutos
+por minutos
+Selecciona a.m. o p.m.
+PM
+Cambiar al modo de entrada de texto
+Cambiar al modo de desplazamiento
+Cambiar al modo de reloj
+Selecciona la hora
+Mostrar información
+Información
+Cerrar riel
+Riel de navegación

@@ -1,0 +1,172 @@
+nl
+0
+48
+1
+1
+januari
+februari
+maart
+april
+mei
+juni
+juli
+augustus
+september
+oktober
+november
+december
+januari
+februari
+maart
+april
+mei
+juni
+juli
+augustus
+september
+oktober
+november
+december
+jan
+feb
+mrt
+apr
+mei
+jun
+jul
+aug
+sep
+okt
+nov
+dec
+zondag
+maandag
+dinsdag
+woensdag
+donderdag
+vrijdag
+zaterdag
+zo
+ma
+di
+wo
+do
+vr
+za
+Z
+M
+D
+W
+D
+V
+Z
+a.m.
+p.m.
+1
+MMMM y
+d MMM y
+d MMM
+EEEE d MMMM y
+dd-MM-yyyy
+Vorige
+Blad onderaan samenvouwen
+Blad onderaan sluiten
+Handgreep voor slepen
+Blad onderaan uitvouwen
+Blad onderaan
+Meer opties
+Annuleren
+Navigatiemenu sluiten
+Blad sluiten
+Kopiëren
+Knippen
+Ingevulde datum
+Ingevulde datum: %1$s
+De datum komt niet overeen met het verwachte patroon: %1$s
+Datum niet toegestaan: %1$s
+Datum buiten het verwachte jaarbereik %1$s - %2$s
+Datum
+Geen
+Datum selecteren
+Geselecteerde datum
+Huidige selectie: %1$s
+Ga naar jaar %1$s
+Geen
+Scroll om eerdere jaren te tonen
+Scroll om latere jaren te tonen
+Overschakelen naar agenda-invoermodus
+Activeren om maand en datum te wijzigen
+Overschakelen naar tekstinvoermodus
+Naar volgende maand gaan
+Naar vorige maand gaan
+Activeren om het jaar te wijzigen
+Datum selecteren
+Vandaag
+Jaarselectie zichtbaar
+Ongeldige invoer voor periode
+Datums opgeven
+Binnen bereik
+Einddatum
+Scroll om de volgende maand te tonen
+Scroll om de vorige maand te tonen
+Startdatum
+Datums selecteren
+Ongeldige invoer
+Dialoogvenster
+Dropdownmenu
+Samengevouwen
+Uitgevouwen
+Dropdownmenu aan-/uitzetten
+Werkbalk samenvouwen
+Werkbalk uitvouwen
+Meer opties
+Bezig
+Gedeeltelijk aangevinkt
+Navigatiemenu
+Niet geselecteerd
+OK
+samenvouwen
+samengevouwen
+Handgreep voor slepen om deelvenster uit te breiden
+uitvouwen
+gedeeltelijk uitvouwen
+uitgevouwen
+gedeeltelijk uitgevouwen
+Plakken
+Einde bereik
+Start bereik
+Zoeken
+Alles selecteren
+Geselecteerd
+Sluiten
+Melding
+Leeg
+Uit
+Aan
+Suggesties hieronder
+%1$d procent.
+Tijd invoeren
+AM
+Tijd selecteren
+Uur
+%1$d uur
+Uur moet 1 - 12 zijn
+Uur moet 0 - 23 zijn
+Uur selecteren
+%1$d uur
+voor uur
+Minuut
+Minuut moet 0 - 59 zijn
+Minuten selecteren
+%1$d minuten
+voor minuten
+AM of PM selecteren
+PM
+Overschakelen naar tekstinvoermodus
+Wisselen naar scrollmodus
+Overschakelen naar klokmodus
+Tijd selecteren
+Tooltip tonen
+Tooltip
+Rail sluiten
+Navigatierail
