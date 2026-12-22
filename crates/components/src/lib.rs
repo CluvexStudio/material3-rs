@@ -1,4 +1,5 @@
 mod app_bar;
+mod app_bar_items;
 mod badge;
 mod bar_scroll;
 mod button;
@@ -48,6 +49,7 @@ mod tooltip;
 mod typography;
 
 pub use app_bar::{BottomAppBar, TopAppBar, TopAppBarColors};
+pub use app_bar_items::{AppBarItem, AppBarItems};
 pub use badge::Badge;
 pub use bar_scroll::{BarScroll, CollapseOnScroll};
 pub use button::{Button, ButtonColors, ButtonShapes, ButtonSize, ButtonStyle};
