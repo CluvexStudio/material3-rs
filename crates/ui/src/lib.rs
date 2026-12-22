@@ -1,10 +1,13 @@
+mod canvas;
 mod layout;
 mod modifier;
 mod motion;
+mod paint;
 mod state;
 mod text;
 mod tree;
 
+pub use canvas::{Canvas, Drawing};
 pub use layout::{Align, Arrange, Axis, Constraints, Cross, Intrinsic, Measure, MeasureCx};
 pub use modifier::{Insets, Layer, Modifier, Shape};
 pub use motion::{Anim, Animate, Corners, Easing, LANES, Motion, Sample, momentum};
