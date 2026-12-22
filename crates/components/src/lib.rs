@@ -61,6 +61,7 @@ mod time_input;
 mod time_picker;
 mod tooltip;
 mod typography;
+mod window_class;
 
 pub use app_bar::{BottomAppBar, TopAppBar, TopAppBarColors};
 pub use app_bar_items::{AppBarItem, AppBarItems};
@@ -121,6 +122,7 @@ pub use theme::{Material, MotionScheme, Shapes, Theme};
 pub use time_picker::{Time, TimePicker, TimePickerColors, TimePickerMode};
 pub use tooltip::{Tooltip, TooltipColors, TooltipPosition, TooltipState};
 pub use typography::Typography;
+pub use window_class::{HeightClass, WidthClass, WindowClass};
 
 pub use material3_color as dynamic_color;
 pub use material3_icons as icons;
