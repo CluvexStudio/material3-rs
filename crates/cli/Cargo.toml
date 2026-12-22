@@ -1,0 +1,13 @@
+[package]
+name = "cargo-material"
+description = "Creates applications with material3 and packs them for Android, without Gradle"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true
