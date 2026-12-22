@@ -1,11 +1,13 @@
 mod color;
 mod icon;
 mod text;
+mod theme;
 mod typography;
 
 pub use color::ColorScheme;
 pub use icon::{Icon, draw_icon};
 pub use text::{Style, Text};
+pub use theme::{Material, MotionScheme, Shapes, Theme};
 pub use typography::Typography;
 
 pub use material3_color as dynamic_color;
