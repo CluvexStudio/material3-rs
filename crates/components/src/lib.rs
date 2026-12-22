@@ -10,6 +10,7 @@ mod divider;
 mod fab;
 mod icon;
 mod icon_button;
+mod menu;
 mod progress;
 mod radio_button;
 mod ripple;
@@ -34,6 +35,9 @@ pub use divider::Divider;
 pub use fab::{ExtendedFab, Fab, FabSize};
 pub use icon::{Icon, draw_icon};
 pub use icon_button::{IconButton, IconButtonStyle, IconButtonWidth};
+pub use menu::{
+    Menu, MenuGroup, MenuGroupShapes, MenuItem, MenuItemColors, MenuItemShapes, MenuPosition,
+};
 pub use progress::{CircularProgress, LinearProgress};
 pub use radio_button::{RadioButton, RadioButtonColors};
 pub use ripple::{Feedback, FocusRing, RingLine, Ripple};
