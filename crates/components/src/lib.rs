@@ -40,6 +40,7 @@ mod switch;
 mod tabs;
 mod text;
 mod theme;
+mod tooltip;
 mod typography;
 
 pub use app_bar::{BottomAppBar, TopAppBar, TopAppBarColors};
@@ -85,6 +86,7 @@ pub use switch::{Switch, SwitchColors};
 pub use tabs::{Tab, Tabs, TabsColors};
 pub use text::{Style, Text};
 pub use theme::{Material, MotionScheme, Shapes, Theme};
+pub use tooltip::{Tooltip, TooltipColors, TooltipPosition, TooltipState};
 pub use typography::Typography;
 
 pub use material3_color as dynamic_color;
