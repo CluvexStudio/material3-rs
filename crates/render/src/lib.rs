@@ -1,6 +1,7 @@
 mod color;
 mod geom;
 mod path;
+mod svg;
 
 pub use color::Color;
 pub use geom::{Affine, Point, Radii, Rect, Size};
