@@ -19,6 +19,7 @@ mod menu;
 mod navigation_bar;
 mod navigation_item;
 mod progress;
+mod pull_to_refresh;
 mod radio_button;
 mod ripple;
 mod scaffold;
@@ -55,6 +56,7 @@ pub use menu::{
 pub use navigation_bar::NavigationBar;
 pub use navigation_item::{IconPosition, NavigationItem, NavigationItemColors, NavigationLabels};
 pub use progress::{CircularProgress, LinearProgress};
+pub use pull_to_refresh::PullToRefresh;
 pub use radio_button::{RadioButton, RadioButtonColors};
 pub use ripple::{Feedback, FocusRing, RingLine, Ripple};
 pub use scaffold::{FabPosition, Scaffold};
