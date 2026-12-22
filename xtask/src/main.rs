@@ -1,3 +1,4 @@
+mod icons;
 mod tokens;
 
 use std::path::{Path, PathBuf};
@@ -7,9 +8,16 @@ fn main() {
     let root = root.parent().expect("xtask lives inside the workspace");
     let result = match std::env::args().nth(1).as_deref() {
         Some("tokens") => tokens::generate(root),
+        Some("icons") => match std::env::args_os().nth(2) {
+            Some(font) => {
+                icons::generate(Path::new(&font), &root.join("crates/icons/src/generated.rs"))
+            }
+            None => Err("the path of MaterialSymbolsRounded[...].ttf is missing".into()),
+        },
         other => Err(format!(
             "unknown command {other:?}\n\n\
              usage: cargo xtask tokens           regenerate crates/tokens from upstream/androidx\n       \
+             cargo xtask icons <font>     regenerate crates/icons from Material Symbols\n       \
         )),
     };
     if let Err(message) = result {
