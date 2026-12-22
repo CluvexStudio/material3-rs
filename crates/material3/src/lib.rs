@@ -1,5 +1,7 @@
 #[cfg(feature = "accessibility")]
 mod access;
+#[cfg(target_os = "android")]
+pub mod android;
 mod app;
 mod gpu;
 mod input;
