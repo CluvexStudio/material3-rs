@@ -1,5 +1,6 @@
 mod color;
 mod geom;
+mod mask;
 mod path;
 mod raster;
 mod svg;
