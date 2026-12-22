@@ -1,10 +1,12 @@
 mod color;
+mod divider;
 mod icon;
 mod text;
 mod theme;
 mod typography;
 
 pub use color::ColorScheme;
+pub use divider::Divider;
 pub use icon::{Icon, draw_icon};
 pub use text::{Style, Text};
 pub use theme::{Material, MotionScheme, Shapes, Theme};
