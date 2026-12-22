@@ -10,6 +10,7 @@ mod popup;
 mod scroll;
 mod semantics;
 mod state;
+mod tasks;
 mod text;
 mod text_input;
 mod tree;
@@ -30,6 +31,7 @@ pub use popup::{Placement, Popup};
 pub use scroll::{NestedScroll, ScrollSource, ScrollState, Scrollable, Scroller, resting_place};
 pub use semantics::{Element, RangeInfo, Role, Semantics, SetValue, Toggle};
 pub use state::{State, Val, untracked};
+pub use tasks::{Sender, Sleep, sleep};
 pub use text::{
     AutoSize, Family, Fonts, Overflow, SpanStyle, TextAlign, TextLayout, TextPart, TextSpec,
     TextStyle,
