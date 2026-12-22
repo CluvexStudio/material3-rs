@@ -12,6 +12,8 @@ mod morph;
 mod point;
 mod polygon;
 mod rounding;
+mod serialize;
+mod svg;
 
 pub use cubic::Cubic;
 pub use feature::{Feature, FeatureKind};
@@ -20,3 +22,5 @@ pub use morph::Morph;
 pub use point::Point;
 pub use polygon::RoundedPolygon;
 pub use rounding::{CornerRounding, Rounding};
+pub use serialize::{ParseFeaturesError, parse_features, serialize_features};
+pub use svg::{SvgPathError, parse_svg_path};
