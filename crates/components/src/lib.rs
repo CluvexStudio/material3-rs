@@ -12,6 +12,7 @@ mod divider;
 mod fab;
 mod icon;
 mod icon_button;
+mod loading_indicator;
 mod menu;
 mod progress;
 mod radio_button;
@@ -40,6 +41,7 @@ pub use divider::Divider;
 pub use fab::{ExtendedFab, Fab, FabSize};
 pub use icon::{Icon, draw_icon};
 pub use icon_button::{IconButton, IconButtonStyle, IconButtonWidth};
+pub use loading_indicator::LoadingIndicator;
 pub use menu::{
     Menu, MenuGroup, MenuGroupShapes, MenuItem, MenuItemColors, MenuItemShapes, MenuPosition,
 };
