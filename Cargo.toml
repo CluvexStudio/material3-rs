@@ -14,6 +14,7 @@ manual_clamp = "allow"
 missing_safety_doc = "allow"
 
 [workspace.dependencies]
+material3-color = { path = "crates/color" }
 material3-tokens = { path = "crates/tokens" }
 material3-render = { path = "crates/render" }
 
