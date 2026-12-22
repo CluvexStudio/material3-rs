@@ -1,0 +1,17 @@
+[package]
+name = "material3-components"
+description = "Material 3 Expressive components"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+material3-color.workspace = true
+material3-shapes.workspace = true
+material3-tokens.workspace = true
+material3-ui.workspace = true
+material3-icons.workspace = true
+
+[lints]
+workspace = true

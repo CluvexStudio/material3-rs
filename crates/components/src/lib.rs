@@ -1,0 +1,10 @@
+mod color;
+
+pub use color::ColorScheme;
+
+pub use material3_color as dynamic_color;
+pub use material3_icons as icons;
+pub use material3_icons::IconData;
+pub use material3_locale::{self as locale, Label, Locale};
+pub use material3_shapes::{MaterialShape, RoundedPolygon};
+pub use material3_tokens::{self as tokens, ColorKey, MotionKey, ShapeKey, TypeKey};
