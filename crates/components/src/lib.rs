@@ -1,12 +1,15 @@
+mod button;
 mod color;
 mod divider;
 mod icon;
 mod ripple;
+mod setters;
 mod surface;
 mod text;
 mod theme;
 mod typography;
 
+pub use button::{Button, ButtonColors, ButtonShapes, ButtonSize, ButtonStyle};
 pub use color::ColorScheme;
 pub use divider::Divider;
 pub use icon::{Icon, draw_icon};
