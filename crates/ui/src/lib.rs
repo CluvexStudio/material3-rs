@@ -7,6 +7,7 @@ mod scroll;
 mod state;
 mod text;
 mod tree;
+mod ui;
 
 pub use canvas::{Canvas, Drawing};
 pub use layout::{Align, Arrange, Axis, Constraints, Cross, Intrinsic, Measure, MeasureCx};
@@ -18,6 +19,7 @@ pub use text::{
     AutoSize, Family, Fonts, Overflow, SpanStyle, TextAlign, TextLayout, TextPart, TextSpec,
     TextStyle,
 };
+pub use ui::Ui;
 
 pub use material3_render::{
     Affine, Brush, Cap, Color, Image, Join, Path, PathBuilder, PathMeasure, Point, Radii, Rect,
