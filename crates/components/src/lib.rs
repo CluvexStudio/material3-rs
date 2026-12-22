@@ -16,6 +16,7 @@ mod fab;
 mod floating_navigation_bar;
 mod icon;
 mod icon_button;
+mod list_item;
 mod loading_indicator;
 mod menu;
 mod navigation_bar;
@@ -55,6 +56,7 @@ pub use fab::{ExtendedFab, Fab, FabSize};
 pub use floating_navigation_bar::FloatingNavigationBar;
 pub use icon::{Icon, draw_icon};
 pub use icon_button::{IconButton, IconButtonStyle, IconButtonWidth};
+pub use list_item::{ListItem, ListItemColors, ListItemPalette, ListItemShapes};
 pub use loading_indicator::LoadingIndicator;
 pub use menu::{
     Menu, MenuGroup, MenuGroupShapes, MenuItem, MenuItemColors, MenuItemShapes, MenuPosition,
