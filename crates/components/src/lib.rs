@@ -40,6 +40,7 @@ mod switch;
 mod tabs;
 mod text;
 mod theme;
+mod time_picker;
 mod tooltip;
 mod typography;
 
@@ -86,6 +87,7 @@ pub use switch::{Switch, SwitchColors};
 pub use tabs::{Tab, Tabs, TabsColors};
 pub use text::{Style, Text};
 pub use theme::{Material, MotionScheme, Shapes, Theme};
+pub use time_picker::{Time, TimePicker, TimePickerColors, TimePickerMode};
 pub use tooltip::{Tooltip, TooltipColors, TooltipPosition, TooltipState};
 pub use typography::Typography;
 
