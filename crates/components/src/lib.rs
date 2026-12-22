@@ -1,6 +1,7 @@
 mod button;
 mod color;
 mod divider;
+mod fab;
 mod icon;
 mod icon_button;
 mod ripple;
@@ -14,6 +15,7 @@ mod typography;
 pub use button::{Button, ButtonColors, ButtonShapes, ButtonSize, ButtonStyle};
 pub use color::ColorScheme;
 pub use divider::Divider;
+pub use fab::{ExtendedFab, Fab, FabSize};
 pub use icon::{Icon, draw_icon};
 pub use icon_button::{IconButton, IconButtonStyle, IconButtonWidth};
 pub use ripple::{Feedback, FocusRing, RingLine, Ripple};
