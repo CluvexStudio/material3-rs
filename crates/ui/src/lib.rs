@@ -17,6 +17,7 @@ mod tasks;
 pub mod testing;
 mod text;
 mod text_input;
+mod text_tools;
 mod tree;
 mod ui;
 
@@ -47,6 +48,7 @@ pub use text_input::{
     Clipboard, Edit, Editing, EnterKey, Keyboard, TextContent, TextInput, TextState, copy_text,
     paste_text, set_clipboard,
 };
+pub use text_tools::{TextActions, TextMenu};
 pub use ui::Ui;
 
 pub use material3_render::{
