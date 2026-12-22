@@ -4,6 +4,7 @@ mod layout;
 mod modifier;
 mod motion;
 mod paint;
+mod popup;
 mod scroll;
 mod state;
 mod text;
@@ -19,6 +20,7 @@ pub use input::{
 pub use layout::{Align, Arrange, Axis, Constraints, Cross, Intrinsic, Measure, MeasureCx};
 pub use modifier::{Insets, Layer, Modifier, Shape};
 pub use motion::{Anim, Animate, Corners, Easing, LANES, Motion, Sample, momentum};
+pub use popup::{Placement, Popup};
 pub use scroll::{NestedScroll, ScrollSource, ScrollState, Scrollable, Scroller, resting_place};
 pub use state::{State, Val, untracked};
 pub use text::{
