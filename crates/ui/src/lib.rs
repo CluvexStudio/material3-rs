@@ -12,6 +12,7 @@ mod scroll;
 mod semantics;
 mod state;
 mod tasks;
+pub mod testing;
 mod text;
 mod text_input;
 mod tree;
