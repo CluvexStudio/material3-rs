@@ -1,3 +1,4 @@
+mod anchored;
 mod canvas;
 mod containers;
 mod input;
@@ -18,6 +19,7 @@ mod text_input;
 mod tree;
 mod ui;
 
+pub use anchored::Anchored;
 pub use canvas::{Canvas, Drawing};
 pub use containers::{Column, Flow, Row, Stack};
 pub use input::{
