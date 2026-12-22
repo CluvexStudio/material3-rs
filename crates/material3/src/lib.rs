@@ -1,3 +1,5 @@
+#[cfg(feature = "accessibility")]
+mod access;
 mod app;
 mod gpu;
 mod input;
