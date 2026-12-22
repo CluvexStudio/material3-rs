@@ -1,9 +1,11 @@
 mod contrast_curve;
 mod palettes;
 mod palettes_2021;
+mod palettes_2026;
 mod resolver;
 mod role;
 mod roles_2021;
+mod roles_2026;
 mod scheme;
 mod tone_search;
 
