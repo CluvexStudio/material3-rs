@@ -1,0 +1,23 @@
+[package]
+name = "material3-ui"
+description = "Declarative UI core: composition, layout, input, text and animation"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[features]
+complex-scripts = ["dep:parley_engine"]
+
+[dependencies]
+material3-render.workspace = true
+smallvec.workspace = true
+bytemuck.workspace = true
+parley.workspace = true
+parley_data.workspace = true
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
+parley_engine = { workspace = true, features = ["complex-scripts"], optional = true }
+
+[lints]
+workspace = true

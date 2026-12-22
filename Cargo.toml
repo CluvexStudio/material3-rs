@@ -18,6 +18,7 @@ material3-color = { path = "crates/color" }
 material3-shapes = { path = "crates/shapes" }
 material3-tokens = { path = "crates/tokens" }
 material3-render = { path = "crates/render" }
+material3-ui = { path = "crates/ui" }
 
 bytemuck = { version = "1.25", features = ["derive"] }
 smallvec = { version = "1.16", features = ["union", "const_generics"] }
@@ -61,6 +62,7 @@ strip = "symbols"
 harfrust = { opt-level = 3 }
 icu_segmenter = { opt-level = 3 }
 material3-render = { opt-level = 3 }
+material3-ui = { opt-level = 3 }
 parley = { opt-level = 3 }
 parley_engine = { opt-level = 3 }
 skrifa = { opt-level = 3 }
