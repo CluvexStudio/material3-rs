@@ -22,6 +22,7 @@ mod menu;
 mod navigation_bar;
 mod navigation_drawer;
 mod navigation_item;
+mod navigation_rail;
 mod progress;
 mod pull_to_refresh;
 mod radio_button;
@@ -64,6 +65,7 @@ pub use menu::{
 pub use navigation_bar::NavigationBar;
 pub use navigation_drawer::{NavigationDrawer, NavigationDrawerItem};
 pub use navigation_item::{IconPosition, NavigationItem, NavigationItemColors, NavigationLabels};
+pub use navigation_rail::NavigationRail;
 pub use progress::{CircularProgress, LinearProgress};
 pub use pull_to_refresh::PullToRefresh;
 pub use radio_button::{RadioButton, RadioButtonColors};
