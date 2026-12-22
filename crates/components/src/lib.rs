@@ -1,3 +1,4 @@
+mod bar_scroll;
 mod button;
 mod calendar;
 mod checkbox;
@@ -10,6 +11,7 @@ mod icon_button;
 mod progress;
 mod radio_button;
 mod ripple;
+mod scaffold;
 mod setters;
 mod shapes;
 mod surface;
@@ -18,6 +20,7 @@ mod text;
 mod theme;
 mod typography;
 
+pub use bar_scroll::{BarScroll, CollapseOnScroll};
 pub use button::{Button, ButtonColors, ButtonShapes, ButtonSize, ButtonStyle};
 pub use calendar::{Calendar, Date};
 pub use checkbox::{Checkbox, CheckboxColors};
@@ -30,6 +33,7 @@ pub use icon_button::{IconButton, IconButtonStyle, IconButtonWidth};
 pub use progress::{CircularProgress, LinearProgress};
 pub use radio_button::{RadioButton, RadioButtonColors};
 pub use ripple::{Feedback, FocusRing, RingLine, Ripple};
+pub use scaffold::{FabPosition, Scaffold};
 pub use shapes::{ShapeMorph, ToShape};
 pub use surface::{Elevation, Surface};
 pub use switch::{Switch, SwitchColors};
