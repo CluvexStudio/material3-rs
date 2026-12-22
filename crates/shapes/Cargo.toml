@@ -1,0 +1,12 @@
+[package]
+name = "material3-shapes"
+description = "Rounded polygons, shape morphing and the Material Expressive shape library"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true
