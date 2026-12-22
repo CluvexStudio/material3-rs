@@ -1,3 +1,4 @@
+mod bridge;
 mod icons;
 mod locales;
 mod tokens;
@@ -19,11 +20,13 @@ fn main() {
             Some(cldr) => locales::generate(root, Path::new(&cldr)),
             None => Err("the path of the directory with the CLDR packages is missing".into()),
         },
+        Some("bridge") => bridge::compile(root),
         other => Err(format!(
             "unknown command {other:?}\n\n\
              usage: cargo xtask tokens           regenerate crates/tokens from upstream/androidx\n       \
              cargo xtask icons <font>     regenerate crates/icons from Material Symbols\n       \
              cargo xtask locales <cldr>   regenerate crates/locale from Android and Unicode CLDR\n       \
+             cargo xtask bridge           compile the Java class in crates/material3/android"
         )),
     };
     if let Err(message) = result {
