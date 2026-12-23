@@ -1,5 +1,7 @@
 mod color;
 pub mod cpu;
+#[cfg(feature = "formats")]
+mod formats;
 mod geom;
 #[cfg(any(not(unix), target_vendor = "apple", feature = "wgpu"))]
 pub mod gpu;
@@ -11,6 +13,8 @@ mod scene;
 mod svg;
 
 pub use color::Color;
+#[cfg(feature = "formats")]
+pub use formats::ImageError;
 pub use geom::{Affine, Point, Radii, Rect, Size};
 pub use image::Image;
 pub use linebender_resource_handle::{Blob, FontData};
