@@ -10,6 +10,7 @@ mod input;
 mod open_url;
 mod system_colors;
 mod window;
+mod worker;
 
 pub use app::{App, Error, ThemeMode};
 pub use open_url::open_url;
