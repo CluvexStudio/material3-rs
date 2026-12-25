@@ -1,6 +1,7 @@
 mod atlas;
 mod color;
 pub mod cpu;
+mod emoji;
 #[cfg(feature = "formats")]
 mod formats;
 mod geom;
