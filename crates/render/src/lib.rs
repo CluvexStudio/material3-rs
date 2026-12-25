@@ -1,6 +1,8 @@
 mod atlas;
 mod color;
 pub mod cpu;
+#[cfg(all(unix, not(target_vendor = "apple")))]
+mod damage;
 mod emoji;
 #[cfg(feature = "formats")]
 mod formats;
