@@ -14,6 +14,7 @@ pub mod gpu;
 mod image;
 mod mask;
 mod path;
+mod ramps;
 mod raster;
 mod scene;
 mod svg;
