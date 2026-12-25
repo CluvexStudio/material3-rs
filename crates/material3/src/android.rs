@@ -1,3 +1,4 @@
+mod fonts;
 
 use std::cell::RefCell;
 use std::panic::{AssertUnwindSafe, catch_unwind};
