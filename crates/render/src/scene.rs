@@ -11,7 +11,9 @@ use crate::path::{Path, Stroke};
 use crate::ramps::Ramps;
 use crate::raster::Tile;
 
+mod recording;
 
+pub use recording::Recording;
 
 pub type Stops = Arc<[(f32, Color)]>;
 
