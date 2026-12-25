@@ -1,3 +1,4 @@
+mod atlas;
 mod color;
 pub mod cpu;
 #[cfg(feature = "formats")]
