@@ -1,6 +1,10 @@
 use std::time::Duration;
 
+#[cfg(not(any(not(unix), target_vendor = "apple", feature = "wgpu")))]
+mod gl;
 
+#[cfg(not(any(not(unix), target_vendor = "apple", feature = "wgpu")))]
+pub use gl::{Gpu, Search, search};
 
 const PAUSE: Duration = Duration::from_millis(8);
 const LONG_PAUSE: Duration = Duration::from_secs(2);
