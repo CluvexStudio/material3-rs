@@ -4,6 +4,8 @@ pub mod cpu;
 #[cfg(feature = "formats")]
 mod formats;
 mod geom;
+#[cfg(all(unix, not(target_vendor = "apple")))]
+pub mod gl;
 #[cfg(any(not(unix), target_vendor = "apple", feature = "wgpu"))]
 pub mod gpu;
 mod image;
