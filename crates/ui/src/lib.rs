@@ -23,6 +23,7 @@ mod text_input;
 mod text_tools;
 mod tree;
 mod ui;
+mod words;
 
 pub use anchored::Anchored;
 pub use back::{BackEvent, BackGesture};
@@ -56,6 +57,7 @@ pub use text_input::{
 };
 pub use text_tools::{TextActions, TextMenu};
 pub use ui::Ui;
+pub use words::FindWords;
 
 pub use material3_render::{
     Affine, Brush, Cap, Color, Image, Join, Path, PathBuilder, PathMeasure, Point, Radii, Rect,
