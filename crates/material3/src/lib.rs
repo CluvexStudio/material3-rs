@@ -7,6 +7,7 @@ mod app;
 mod desktop;
 mod gpu;
 mod input;
+mod memory;
 mod open_url;
 mod system_colors;
 mod window;
