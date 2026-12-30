@@ -1,6 +1,6 @@
 use std::rc::Rc;
 
-use material3_render::{Brush, Image, Rect, Size};
+use material3_render::{Brush, Color, Image, Rect, Size};
 
 use crate::canvas::Canvas;
 use crate::layout::{Align, Constraints, MeasureCx};
@@ -39,6 +39,7 @@ pub struct Picture {
     fit: Fit,
     align: Align,
     alpha: Val<f32>,
+    tint: Option<Val<Color>>,
 }
 
 impl Picture {
@@ -50,6 +51,7 @@ impl Picture {
             fit: Fit::default(),
             align: Align::CENTER,
             alpha: Val::from(1.0),
+            tint: None,
         }
     }
 
@@ -78,9 +80,15 @@ impl Picture {
         self
     }
 
+    #[doc(alias = "ColorFilter")]
+    pub fn tint(mut self, color: impl Into<Val<Color>>) -> Self {
+        self.tint = Some(color.into());
+        self
+    }
+
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>) {
-        let Self { image, mut modifier, label, fit, align, alpha } = self;
+        let Self { image, mut modifier, label, fit, align, alpha, tint } = self;
         if let Some(label) = label {
             modifier = modifier.semantics(Semantics::role(Role::Image).label(label));
         }
@@ -90,7 +98,8 @@ impl Picture {
             let at = align.offset(scaled, c.size(), c.is_rtl());
             let target = Rect::new(at.x, at.y, at.x + scaled.width, at.y + scaled.height);
             let (image, source, alpha) = (image.clone(), size.to_rect(), alpha.get());
-            let brush = Brush::Image { image, source, target, alpha };
+            let tint = tint.as_ref().map(Val::get);
+            let brush = Brush::Image { image, source, target, alpha, tint };
             let visible = target.intersect(&c.rect());
             c.fill_rect(visible, &brush);
         };

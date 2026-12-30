@@ -23,7 +23,7 @@ pub enum Brush {
     Linear { start: Point, end: Point, stops: Stops },
     Radial { center: Point, radius: f32, stops: Stops },
     Sweep { center: Point, start_angle: f32, stops: Stops },
-    Image { image: Image, source: Rect, target: Rect, alpha: f32 },
+    Image { image: Image, source: Rect, target: Rect, alpha: f32, tint: Option<Color> },
 }
 
 impl From<Color> for Brush {
@@ -55,6 +55,7 @@ pub(crate) mod paint {
     pub const SWEEP: u32 = 3;
     pub const IMAGE: u32 = 4;
     pub const LAYER: u32 = 5;
+    pub const TINTED: u32 = 6;
 }
 
 pub(crate) const HAS_CLIP: u32 = 1 << 7;
@@ -452,10 +453,9 @@ impl Scene {
         }
         prim.flags |= kind;
         let source = match brush {
-            Brush::Image { image, source, target, alpha } => {
+            Brush::Image { image, source, target, alpha, tint } => {
                 prim.paint = part_of(image, source, target, &rect);
-                prim.color = Color::WHITE.with_alpha(alpha * self.state.alpha).to_rgba8();
-                prim.flags |= paint::IMAGE << 4;
+                self.set_tint(&mut prim, *alpha, *tint);
                 Source::Image(image.clone())
             }
             _ => {
@@ -466,6 +466,12 @@ impl Scene {
         if prim.color >> 24 != 0 {
             self.push(prim, source);
         }
+    }
+
+    fn set_tint(&self, prim: &mut Prim, alpha: f32, tint: Option<Color>) {
+        let kind = if tint.is_some() { paint::TINTED } else { paint::IMAGE };
+        prim.color = tint.unwrap_or(Color::WHITE).fade(alpha * self.state.alpha).to_rgba8();
+        prim.flags |= kind << 4;
     }
 
     fn set_paint(&mut self, prim: &mut Prim, brush: &Brush) {
@@ -517,7 +523,7 @@ impl Scene {
         {
             return;
         }
-        if let Brush::Image { image, source, target, alpha } = brush {
+        if let Brush::Image { image, source, target, alpha, tint } = brush {
             if !m.is_axis_aligned() {
                 self.save();
                 self.clip_path(path);
@@ -528,8 +534,7 @@ impl Scene {
             let (mask, at) = self.masks.path(path, stroke, &m, &self.state.scissor);
             let device = m.map_rect(target);
             let mut base = self.base_prim();
-            base.color = Color::WHITE.with_alpha(alpha * self.state.alpha).to_rgba8();
-            base.flags |= paint::IMAGE << 4;
+            self.set_tint(&mut base, *alpha, *tint);
             self.push_mask(mask, at, base, |t| {
                 (part_of(image, source, &device, t), Source::Image(image.clone()))
             });
@@ -593,7 +598,8 @@ impl Scene {
         self.state.transform = Affine { e: at.x, f: at.y, ..m * Affine::scale(size, size) };
         let (image, target) = (picture.image, picture.bounds);
         let source = image.size().to_rect();
-        self.fill_rect(target, &Brush::Image { image, source, target, alpha: color.a });
+        let brush = Brush::Image { image, source, target, alpha: color.a, tint: None };
+        self.fill_rect(target, &brush);
         self.state.transform = m;
         true
     }

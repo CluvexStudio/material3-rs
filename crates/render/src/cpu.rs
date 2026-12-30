@@ -192,7 +192,7 @@ fn shade(
     if kind == paint::SOLID {
         return [r * a, g * a, b * a, a];
     }
-    let sampled = if matches!(kind, paint::IMAGE | paint::LAYER) {
+    let sampled = if matches!(kind, paint::IMAGE | paint::LAYER | paint::TINTED) {
         let u = x0 + (x1 - x0) * (p[0] / prim.half[0] * 0.5 + 0.5);
         let v = y0 + (y1 - y0) * (p[1] / prim.half[1] * 0.5 + 0.5);
         match source {
@@ -235,6 +235,10 @@ fn shade(
             |i: usize| std::array::from_fn(|c| row[i.min(RAMP_WIDTH - 1) * 4 + c] as f32 / 255.0);
         mix(texel(x as usize), texel(x as usize + 1), x.fract())
     };
+    if kind == paint::TINTED {
+        let a = a * sampled[3];
+        return [r * a, g * a, b * a, a];
+    }
     sampled.map(|v| v * a)
 }
 

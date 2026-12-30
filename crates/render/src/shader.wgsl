@@ -20,6 +20,7 @@ const RADIAL = 2u;
 const SWEEP = 3u;
 const IMAGE = 4u;
 const LAYER = 5u;
+const TINTED = 6u;
 
 const HAS_CLIP = 128u;
 const TAU = 6.283185307;
@@ -145,7 +146,7 @@ fn fragment(in: Varying) -> @location(0) vec4f {
 
     var color = vec4f(in.color.rgb * in.color.a, in.color.a);
     let kind = (in.flags >> 4u) & 7u;
-    if kind == IMAGE || kind == LAYER {
+    if kind >= IMAGE {
         let size = vec2f(textureDimensions(image));
         var uv = mix(in.paint.xy, in.paint.zw, p / half * 0.5 + 0.5);
         var level = 0.0;
@@ -160,7 +161,8 @@ fn fragment(in: Varying) -> @location(0) vec4f {
             let step = abs(in.paint.zw - in.paint.xy) * size / (half * 2.0);
             level = log2(max(min(step.x, step.y), 1.0));
         }
-        color = textureSampleLevel(image, smooth_sampler, uv, level) * in.color.a;
+        let texel = textureSampleLevel(image, smooth_sampler, uv, level);
+        color = select(texel * in.color.a, color * texel.a, kind == TINTED);
     } else if kind != 0u {
         let v = device - in.paint.xy;
         var t = 0.0;

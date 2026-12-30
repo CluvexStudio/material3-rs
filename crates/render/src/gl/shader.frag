@@ -17,6 +17,7 @@ const uint LINEAR = 1u;
 const uint RADIAL = 2u;
 const uint IMAGE = 4u;
 const uint LAYER = 5u;
+const uint TINTED = 6u;
 
 const uint HAS_CLIP = 128u;
 const float TAU = 6.283185307;
@@ -103,7 +104,7 @@ void main() {
 
     vec4 color = vec4(v_color.rgb * v_color.a, v_color.a);
     uint kind = (v_flags >> 4) & 7u;
-    if (kind == IMAGE || kind == LAYER) {
+    if (kind >= IMAGE) {
         vec2 size = vec2(textureSize(image, 0));
         vec2 uv = mix(v_paint.xy, v_paint.zw, p / half_size * 0.5 + 0.5);
         float level = 0.0;
@@ -118,7 +119,8 @@ void main() {
             vec2 pixels = abs(v_paint.zw - v_paint.xy) * size / (half_size * 2.0);
             level = log2(max(min(pixels.x, pixels.y), 1.0));
         }
-        color = textureLod(image, uv, level) * v_color.a;
+        vec4 texel = textureLod(image, uv, level);
+        color = kind == TINTED ? color * texel.a : texel * v_color.a;
     } else if (kind != 0u) {
         vec2 v = device - v_paint.xy;
         float t = 0.0;
