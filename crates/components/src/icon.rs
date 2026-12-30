@@ -81,12 +81,22 @@ pub struct Icon {
     modifier: Modifier,
     size: Option<f32>,
     tint: Option<Val<Color>>,
+    fill: Option<Val<f32>>,
+    weight: Option<Val<f32>>,
     label: Option<Rc<str>>,
 }
 
 impl Icon {
     pub fn new(icon: IconData) -> Self {
-        Self { icon, modifier: Modifier::new(), size: None, tint: None, label: None }
+        Self {
+            icon,
+            modifier: Modifier::new(),
+            size: None,
+            tint: None,
+            fill: None,
+            weight: None,
+            label: None,
+        }
     }
 
     pub fn modifier(mut self, modifier: Modifier) -> Self {
@@ -104,6 +114,16 @@ impl Icon {
         self
     }
 
+    pub fn fill(mut self, fill: impl Into<Val<f32>>) -> Self {
+        self.fill = Some(fill.into());
+        self
+    }
+
+    pub fn weight(mut self, weight: impl Into<Val<f32>>) -> Self {
+        self.weight = Some(weight.into());
+        self
+    }
+
     pub fn label(mut self, label: impl Into<Rc<str>>) -> Self {
         self.label = Some(label.into());
         self
@@ -111,12 +131,21 @@ impl Icon {
 
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>) {
-        let Self { icon, mut modifier, size, tint, label } = self;
+        let Self { icon, mut modifier, size, tint, fill, weight, label } = self;
         if let Some(label) = label {
             modifier = modifier.semantics(Semantics::role(Role::Image).label(label));
         }
         let size = size.unwrap_or_else(|| ui.icon_size());
         let tint = tint.unwrap_or_else(|| ui.content_color());
-        ui.canvas(modifier.square(size), move |c| draw_icon(c, &icon, tint.get()));
+        ui.canvas(modifier.square(size), move |c| {
+            let mut icon = icon;
+            if let Some(fill) = &fill {
+                icon = icon.fill(fill.get());
+            }
+            if let Some(weight) = &weight {
+                icon = icon.weight(weight.get());
+            }
+            draw_icon(c, &icon, tint.get());
+        });
     }
 }
