@@ -10,7 +10,7 @@ use jni::errors::Result;
 use jni::objects::{JClass, JIntArray, JObject, JString, JValue};
 use jni::refs::Global;
 use jni::strings::JNIStr;
-use jni::sys::{jboolean, jfloat, jint, jobject};
+use jni::sys::{jboolean, jfloat, jint, jlong, jobject};
 use jni::{Env, JavaVM, NativeMethod, jni_sig, jni_str, native_method};
 use material3_components::Locale;
 use material3_ui::{
@@ -47,6 +47,7 @@ pub(crate) enum Notice {
     Input(Event, Instant),
     Edited(i32, TextContent),
     Outline(Rect, f32, Color),
+    LongClick(u64),
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -339,6 +340,7 @@ const METHODS: &[NativeMethod<'static>] = &[
     },
     native_method! { static fn edited(edits: jint, text: JString, spans: jint[]) },
     native_method! { static fn back(phase: jint, progress: jfloat, left: jboolean, y: jfloat) },
+    native_method! { static fn long_click(element: jlong) },
     native_method! {
         static fn outline(
             left: jfloat, top: jfloat, right: jfloat, bottom: jfloat, width: jfloat, color: jint,
@@ -519,6 +521,10 @@ fn back<'a>(
         1 => BackEvent::Cancel,
         _ => BackEvent::Commit,
     }))
+}
+
+fn long_click<'a>(_: &mut Env<'a>, _: JClass<'a>, element: jlong) -> Result<()> {
+    notify(Notice::LongClick(element as u64))
 }
 
 #[expect(clippy::too_many_arguments, reason = "Java passes them like this")]

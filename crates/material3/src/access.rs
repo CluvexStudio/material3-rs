@@ -3,8 +3,8 @@ use std::time::{Duration, Instant};
 #[cfg(not(target_os = "android"))]
 use accesskit::DeactivationHandler;
 use accesskit::{
-    Action, ActionData, ActionHandler, ActionRequest, ActivationHandler, Invalid, Live, Node,
-    NodeId, Rect, Role, ScrollUnit, Toggled, TreeId, TreeInfo, TreeUpdate,
+    Action, ActionData, ActionHandler, ActionRequest, ActivationHandler, CustomAction, Invalid,
+    Live, Node, NodeId, Rect, Role, ScrollUnit, Toggled, TreeId, TreeInfo, TreeUpdate,
 };
 use material3_ui::{Axis, Element, Root, Toggle};
 use winit::event_loop::EventLoopProxy;
@@ -17,6 +17,8 @@ const PAUSE: Duration = Duration::from_millis(100);
 
 const PAGE: f32 = 0.9;
 const LINE: f32 = 0.1;
+
+const SEPARATOR: char = '\u{1f}';
 
 pub enum Request {
     Tree,
@@ -140,6 +142,7 @@ fn act(root: &mut Root, request: ActionRequest) {
     match (request.action, request.data) {
         (Action::ScrollIntoView, _) => root.reveal(element),
         (Action::Click, _) => root.activate(element),
+        (Action::ShowContextMenu | Action::CustomAction, _) => root.long_click(element),
         (Action::Focus, _) => root.focus(element),
         (Action::Increment, _) => step(root, 1.0),
         (Action::Decrement, _) => step(root, -1.0),
@@ -219,6 +222,10 @@ fn node(element: &Element, scale: f64) -> Node {
             node.set_description(details);
         }
     }
+    if cfg!(target_os = "android") && element.can_long_click() && !semantics.disabled {
+        let long_click = element.long_click_label().unwrap_or_default();
+        label = format!("{label}{SEPARATOR}{}{SEPARATOR}{long_click}", element.id);
+    }
     if semantics.error.is_some() {
         node.set_invalid(Invalid::True);
     }
@@ -293,6 +300,13 @@ fn node(element: &Element, scale: f64) -> Node {
     }
     if element.can_click() {
         node.add_action(Action::Click);
+    }
+    if element.can_long_click() {
+        node.add_action(Action::ShowContextMenu);
+    }
+    if let Some(label) = element.long_click_label() {
+        node.add_action(Action::CustomAction);
+        node.push_custom_action(CustomAction { id: 0, description: label.into() });
     }
     if element.can_focus() {
         node.add_action(Action::Focus);

@@ -99,6 +99,8 @@ public final class Bridge extends View {
 
     private static native void back(int phase, float progress, boolean left, float y);
 
+    private static native void longClick(long element);
+
     private static native void outline(
             float left, float top, float right, float bottom, float width, int color);
 
@@ -467,24 +469,50 @@ public final class Bridge extends View {
     }
 
     private final class Nodes extends AccessibilityNodeProvider {
+        private static final String SEPARATOR = "\u001f";
+
         private final AccessibilityNodeProvider nodes;
 
         Nodes(AccessibilityNodeProvider nodes) {
             this.nodes = nodes;
         }
 
+        private String[] parts(AccessibilityNodeInfo node) {
+            CharSequence label = node == null ? null : node.getContentDescription();
+            return label == null ? new String[0] : label.toString().split(SEPARATOR, 3);
+        }
+
+        private AccessibilityNodeInfo withLongClick(AccessibilityNodeInfo node) {
+            String[] parts = parts(node);
+            if (parts.length == 3) {
+                String name = parts[2].isEmpty() ? null : parts[2];
+                node.setContentDescription(parts[0]);
+                node.setLongClickable(true);
+                node.addAction(new AccessibilityNodeInfo.AccessibilityAction(
+                        AccessibilityNodeInfo.ACTION_LONG_CLICK, name));
+            }
+            return node;
+        }
+
         @Override
         public AccessibilityNodeInfo createAccessibilityNodeInfo(int id) {
-            return nodes.createAccessibilityNodeInfo(id);
+            return withLongClick(nodes.createAccessibilityNodeInfo(id));
         }
 
         @Override
         public AccessibilityNodeInfo findFocus(int type) {
-            return nodes.findFocus(type);
+            return withLongClick(nodes.findFocus(type));
         }
 
         @Override
         public boolean performAction(int id, int action, Bundle arguments) {
+            if (action == AccessibilityNodeInfo.ACTION_LONG_CLICK) {
+                String[] parts = parts(nodes.createAccessibilityNodeInfo(id));
+                if (parts.length == 3) {
+                    longClick(Long.parseLong(parts[1]));
+                }
+                return parts.length == 3;
+            }
             boolean done = nodes.performAction(id, action, arguments);
             if (done && action == AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS) {
                 outline(nodes.createAccessibilityNodeInfo(id));

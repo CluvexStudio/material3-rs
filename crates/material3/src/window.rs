@@ -364,6 +364,12 @@ impl Shell {
                         editing.content = content;
                     }
                 }
+                Notice::LongClick(id) => {
+                    let elements = self.root.elements();
+                    if let Some(element) = elements.iter().find(|e| e.id == id && !e.behind) {
+                        self.root.long_click(element);
+                    }
+                }
                 Notice::Outline(bounds, width, color) => {
                     let elements = self.root.elements();
                     let covers = |a: Rect, b: Rect| a.expand(1.5).contains_rect(&b);
