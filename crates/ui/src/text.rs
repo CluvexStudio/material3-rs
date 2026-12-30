@@ -570,8 +570,11 @@ impl Fonts {
         max_width: f32,
         overflows: impl Fn(&Layout<Ink>) -> bool,
     ) -> (Layout<Ink>, usize) {
-        let last = full.get(full.len().min(spec.max_lines).saturating_sub(1));
-        let limit = last.map_or(0, |line| line.text_range().end);
+        let shown = full.len().min(spec.max_lines);
+        let last = full.get(shown.saturating_sub(1));
+        let goes_on = last.is_some_and(|line| wraps(line.break_reason()));
+        let limit = full.get(shown).filter(|_| goes_on).or(last);
+        let limit = limit.map_or(0, |line| line.text_range().end);
         let cuts: Vec<usize> =
             spec.text[..limit].char_indices().map(|(i, _)| i).chain([limit]).collect();
         let mut try_cut = |cut: usize| {
@@ -599,8 +602,11 @@ fn with_size(spec: &TextSpec, size: f32) -> TextSpec {
     TextSpec { style: spec.style.clone().resized(size), auto_size: None, ..spec.clone() }
 }
 
+fn wraps(reason: BreakReason) -> bool {
+    matches!(reason, BreakReason::Regular | BreakReason::Emergency)
+}
+
 fn outer_width(layout: &Layout<Ink>, min_width: f32, max_width: f32) -> f32 {
-    let wraps = |reason| matches!(reason, BreakReason::Regular | BreakReason::Emergency);
     if layout.lines().any(|line| wraps(line.break_reason())) {
         return max_width;
     }
