@@ -42,7 +42,8 @@ impl NavigationKind {
     pub fn of(window: WindowClass) -> Self {
         match window {
             WindowClass { width: WidthClass::Compact, .. } => Self::Bar,
-            WindowClass { height: HeightClass::Compact, .. } => Self::WideBar,
+            WindowClass { height: HeightClass::Compact, .. }
+            | WindowClass { is_tabletop: true, .. } => Self::WideBar,
             _ => Self::Rail,
         }
     }

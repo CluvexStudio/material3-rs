@@ -4,12 +4,14 @@ use std::rc::Rc;
 
 use material3_locale::Label;
 use material3_ui::{
-    Anim, BackGesture, Color, Constraints, Corners, Easing, Insets, Interaction, Layer, MeasureCx,
-    Modifier, Motion, Point, Rect, Shape, Size, State, Ui, Val, untracked,
+    Anim, BackGesture, Color, Constraints, Corners, Easing, Hinge, Insets, Interaction, Layer,
+    MeasureCx, Modifier, Motion, Point, Rect, Shape, Size, State, Ui, Val, untracked,
 };
 
 use crate::drag_handle::DragHandleStyles;
-use crate::pane_places::{Arrangement, Change, Extent, LATE_SPRING, Rects, SPRING, Step, steps};
+use crate::pane_places::{
+    Arrangement, Change, Cuts, Extent, LATE_SPRING, Rects, SPRING, Step, steps,
+};
 use crate::pane_resize::{Edge, Limits, Resizer};
 use crate::pane_split::{Border, PaneSplit, SplitAt};
 use crate::panes::{Float, Pane, PaneLayout, PaneNavigator, PaneValue, Route, Values};
@@ -191,8 +193,14 @@ impl<'a> PaneScaffold<'a> {
             let limits = parts[pane as usize].limits?;
             Some(ui.key(pane, |ui| Resizer::new(ui, limits)))
         });
-        let arrangement =
-            Arrangement { order: plan.order, layout: plan.layout, wishes, insets, resizers };
+        let arrangement = Arrangement {
+            order: plan.order,
+            layout: plan.layout,
+            wishes,
+            insets,
+            resizers,
+            cuts: Cuts::default(),
+        };
         let side_by_side: Vec<Pane> = (plan.order.into_iter())
             .filter(|pane| wishes[*pane as usize].is_some())
             .filter(|pane| values[*pane as usize] == PaneValue::Expanded)
@@ -233,9 +241,15 @@ impl<'a> PaneScaffold<'a> {
         };
         let is_blocked = Pane::ALL.iter().any(is_modal);
 
+        let (hinges, place) = (ui.hinges().get(), ui.remember(|| Rect::ZERO));
+        let mut modifier = self.modifier.fill();
+        if !hinges.is_empty() {
+            modifier = modifier.on_placed(move |rect| place.set(rect));
+        }
         let scale = stage.scale;
-        let modifier = (self.modifier.fill()).layer(Val::new(move || Layer::scale(scale.get())));
-        let scene = Scene { stage: stage.clone(), arrangement, preview, gesture, split };
+        let modifier = modifier.layer(Val::new(move || Layer::scale(scale.get())));
+        let scene =
+            Scene { stage: stage.clone(), arrangement, preview, gesture, split, hinges, place };
         let measure = move |cx: &mut MeasureCx<'_>, c: Constraints| scene.measure(cx, c);
         ui.layout(modifier, measure, |ui| {
             for pane in plan.order {
@@ -553,11 +567,22 @@ struct Scene {
     preview: Option<Values>,
     gesture: BackGesture,
     split: PaneSplit,
+    hinges: Rc<[Hinge]>,
+    place: State<Rect>,
 }
 
 impl Scene {
+    fn arrangement(&self, rtl: bool) -> Arrangement {
+        let mut arrangement = self.arrangement.clone();
+        if !self.hinges.is_empty() {
+            let (policy, place) = (arrangement.layout.hinges, self.place.get());
+            arrangement.cuts = Cuts::new(&self.hinges, policy, place, rtl);
+        }
+        arrangement
+    }
+
     fn measure(&self, cx: &mut MeasureCx<'_>, c: Constraints) -> Size {
-        let Self { stage, arrangement, .. } = self;
+        let (stage, arrangement) = (&self.stage, &self.arrangement(cx.is_rtl()));
         let size = c.max();
         if cx.is_intrinsic() {
             return size;
@@ -573,7 +598,7 @@ impl Scene {
         }
         stage.previewed.set(self.preview.is_some());
         if let Some(preview) = &self.preview {
-            self.follow_finger(&values, preview, &mut rects, size);
+            self.follow_finger(arrangement, &values, preview, &mut rects, size);
         }
         let margin = arrangement.layout.column_gap / 2.0;
         let middle = places.middle.map(|middle| middle.min(size.width - margin).max(margin));
@@ -620,8 +645,15 @@ impl Scene {
         }
     }
 
-    fn follow_finger(&self, values: &Values, preview: &Values, rects: &mut Rects, size: Size) {
-        let Self { stage, arrangement, gesture, .. } = self;
+    fn follow_finger(
+        &self,
+        arrangement: &Arrangement,
+        values: &Values,
+        preview: &Values,
+        rects: &mut Rects,
+        size: Size,
+    ) {
+        let Self { stage, gesture, .. } = self;
         let there = arrangement.places(preview, size, self.split_in(preview, size)).rects;
         let is_expanded = |value: &&PaneValue| **value == PaneValue::Expanded;
         let columns = values.iter().filter(is_expanded).count().clamp(1, 3);

@@ -1,4 +1,4 @@
-use material3_ui::{Align, State, Ui};
+use material3_ui::{Align, Hinge, State, Ui};
 
 use crate::theme::Material;
 use crate::window_class::{HeightClass, WidthClass, WindowClass};
@@ -56,6 +56,26 @@ pub enum PaneValue {
 
 pub(crate) type Values = [PaneValue; 3];
 
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum HingePolicy {
+    AlwaysAvoid,
+    #[default]
+    AvoidSeparating,
+    AvoidOccluding,
+    NeverAvoid,
+}
+
+impl HingePolicy {
+    pub(crate) fn avoids(self, hinge: &Hinge) -> bool {
+        match self {
+            Self::AlwaysAvoid => true,
+            Self::AvoidSeparating => hinge.is_separating,
+            Self::AvoidOccluding => hinge.is_occluding(),
+            Self::NeverAvoid => false,
+        }
+    }
+}
+
 #[doc(alias = "PaneScaffoldDirective")]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct PaneLayout {
@@ -65,6 +85,8 @@ pub struct PaneLayout {
     pub row_gap: f32,
     pub pane_width: f32,
     pub pane_height: f32,
+    #[doc(alias = "excludedBounds")]
+    pub hinges: HingePolicy,
 }
 
 impl PaneLayout {
@@ -77,7 +99,8 @@ impl PaneLayout {
             WidthClass::Expanded => (2, 360.0),
             WidthClass::Large | WidthClass::ExtraLarge => (3, 412.0),
         };
-        let rows = if columns == 1 && window.height == HeightClass::Expanded { 2 } else { 1 };
+        let is_tall = columns == 1 && window.height == HeightClass::Expanded;
+        let rows = if is_tall || window.is_tabletop { 2 } else { 1 };
         let gap = |parts: usize| if parts > 1 { Self::GAP } else { 0.0 };
         Self {
             columns,
@@ -86,6 +109,7 @@ impl PaneLayout {
             row_gap: gap(rows),
             pane_width,
             pane_height: 420.0,
+            hinges: HingePolicy::default(),
         }
     }
 
@@ -95,7 +119,8 @@ impl PaneLayout {
         if window.width != WidthClass::Medium {
             return standard;
         }
-        Self { columns: 2, column_gap: Self::GAP, rows: 1, row_gap: 0.0, ..standard }
+        let columns = Self { columns: 2, column_gap: Self::GAP, ..standard };
+        if window.is_tabletop { columns } else { Self { rows: 1, row_gap: 0.0, ..columns } }
     }
 }
 

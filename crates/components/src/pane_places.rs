@@ -1,7 +1,7 @@
-use material3_ui::{Insets, Motion, Point, Rect, Size};
+use material3_ui::{Hinge, Insets, Motion, Point, Rect, Size};
 
 use crate::pane_resize::Resizer;
-use crate::panes::{Float, Pane, PaneLayout, PaneValue, Values};
+use crate::panes::{Float, HingePolicy, Pane, PaneLayout, PaneValue, Values};
 
 pub(crate) const SPRING: Motion = Motion::spring(0.8, 380.0);
 pub(crate) const LATE_SPRING: Motion = SPRING.delayed(0.041);
@@ -35,13 +35,39 @@ pub(crate) struct Places {
     pub middle: Option<f32>,
 }
 
-#[derive(Clone, Copy)]
+#[derive(Clone, Debug, Default, PartialEq)]
+pub(crate) struct Cuts {
+    pub columns: Vec<[f32; 2]>,
+    pub row: Option<[f32; 2]>,
+}
+
+impl Cuts {
+    pub fn new(hinges: &[Hinge], policy: HingePolicy, place: Rect, rtl: bool) -> Self {
+        let mut cuts = Self::default();
+        for hinge in hinges.iter().filter(|hinge| policy.avoids(hinge)) {
+            let Rect { x0, y0, x1, y1 } = hinge.bounds;
+            if !hinge.is_vertical() {
+                let is_inside = y0 > place.y0 && y1 < place.y1;
+                cuts.row = is_inside.then_some([y0 - place.y0, y1 - place.y0]).or(cuts.row);
+            } else if rtl {
+                cuts.columns.push([place.x1 - x1, place.x1 - x0]);
+            } else {
+                cuts.columns.push([x0 - place.x0, x1 - place.x0]);
+            }
+        }
+        cuts.columns.sort_by(|a, b| a[0].total_cmp(&b[0]));
+        cuts
+    }
+}
+
+#[derive(Clone)]
 pub(crate) struct Arrangement {
     pub order: [Pane; 3],
     pub layout: PaneLayout,
     pub wishes: [Option<[Extent; 2]>; 3],
     pub insets: Insets,
     pub resizers: [Option<Resizer>; 3],
+    pub cuts: Cuts,
 }
 
 impl Arrangement {
@@ -54,7 +80,10 @@ impl Arrangement {
         let split = split.filter(|_| side_by_side.len() == 2);
         let columns = match split {
             Some((at, moves)) => self.split(&side_by_side, size.width, at, moves),
-            None => self.share(&side_by_side, size.width),
+            None if self.cuts.columns.is_empty() => {
+                self.share(&side_by_side, [0.0, size.width], size.width)
+            }
+            None => self.beside_hinges(&side_by_side, size.width),
         };
         for &(pane, start, end) in &columns {
             let is_below = |other: &Pane| values[*other as usize] == PaneValue::Below(pane);
@@ -63,7 +92,10 @@ impl Arrangement {
             if let Some(below) = below {
                 let free = size.height - self.layout.row_gap;
                 bottom = (free - self.wish(below, size).height).max(free / 2.0);
-                let top = bottom + self.layout.row_gap;
+                let mut top = bottom + self.layout.row_gap;
+                if let Some([from, to]) = self.cuts.row {
+                    (bottom, top) = (from, to.max(from + self.layout.row_gap));
+                }
                 rects[below as usize] = Some(Rect::new(start, top, end, size.height));
             }
             rects[pane as usize] = Some(Rect::new(start, 0.0, end, bottom));
@@ -96,13 +128,40 @@ impl Arrangement {
         }
     }
 
-    fn share(&self, panes: &[Pane], width: f32) -> Vec<(Pane, f32, f32)> {
+    fn beside_hinges(&self, panes: &[Pane], width: f32) -> Vec<(Pane, f32, f32)> {
+        let (mut parts, mut start, mut end) = (Vec::new(), 0.0f32, width);
+        for &[from, to] in &self.cuts.columns {
+            if from <= start {
+                start = start.max(to);
+            } else if to >= end {
+                end = end.min(from);
+            } else {
+                parts.push([start, from]);
+                start = to.max(from + self.layout.column_gap);
+            }
+        }
+        if start < end {
+            parts.push([start, end]);
+        }
+        let is_wider = |a: [f32; 2], b: [f32; 2]| a[1] - a[0] > b[1] - b[0];
+        match parts[..] {
+            [all] => self.share(panes, all, width),
+            [first, second] if panes.len() > 2 => {
+                let at = if is_wider(first, second) { 2 } else { 1 };
+                let (before, after) = panes.split_at(at);
+                [self.share(before, first, width), self.share(after, second, width)].concat()
+            }
+            _ => panes.iter().zip(parts).map(|(pane, [from, to])| (*pane, from, to)).collect(),
+        }
+    }
+
+    fn share(&self, panes: &[Pane], [from, to]: [f32; 2], whole: f32) -> Vec<(Pane, f32, f32)> {
         let gap = self.layout.column_gap;
-        let free = width - gap * panes.len().saturating_sub(1) as f32;
-        let wish = |pane: &Pane| self.wish(*pane, Size::new(width, 0.0)).width;
+        let free = to - from - gap * panes.len().saturating_sub(1) as f32;
+        let wish = |pane: &Pane| self.wish(*pane, Size::new(whole, 0.0)).width;
         let sum: f32 = panes.iter().map(wish).sum();
         let first = panes.iter().min_by_key(|pane| **pane as usize).copied();
-        let mut start = 0.0;
+        let mut start = from;
         let place = |pane: &Pane| {
             let own = match wish(pane) {
                 own if free < sum => own * free / sum,

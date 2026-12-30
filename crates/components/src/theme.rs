@@ -380,8 +380,8 @@ impl Material for Ui<'_> {
 
     #[track_caller]
     fn window_class(&mut self) -> WindowClass {
-        let window = self.window();
-        self.derive(move || WindowClass::of(window.get())).get()
+        let (window, hinges) = (self.window(), self.hinges());
+        self.derive(move || WindowClass::with_hinges(window.get(), &hinges.get())).get()
     }
 
     #[track_caller]

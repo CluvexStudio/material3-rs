@@ -112,7 +112,9 @@ pub use navigation_suite::{NavigationKind, NavigationSuite};
 pub use pane_places::Extent;
 pub use pane_scaffold::PaneScaffold;
 pub use pane_split::{PaneSplit, SplitAt};
-pub use panes::{Adapt, Float, Pane, PaneBack, PaneLayout, PaneNavigator, PaneValue, Panes};
+pub use panes::{
+    Adapt, Float, HingePolicy, Pane, PaneBack, PaneLayout, PaneNavigator, PaneValue, Panes,
+};
 pub use picker_dialog::{DatePickerDialog, TimePickerDialog};
 pub use progress::{CircularProgress, LinearProgress};
 pub use pull_to_refresh::PullToRefresh;

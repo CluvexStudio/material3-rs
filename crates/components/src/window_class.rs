@@ -1,4 +1,4 @@
-use material3_ui::Size;
+use material3_ui::{Hinge, Size};
 
 #[doc(alias = "WindowWidthSizeClass")]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -46,10 +46,19 @@ impl HeightClass {
 pub struct WindowClass {
     pub width: WidthClass,
     pub height: HeightClass,
+    #[doc(alias = "isTabletop")]
+    pub is_tabletop: bool,
 }
 
 impl WindowClass {
     pub fn of(size: Size) -> Self {
-        Self { width: WidthClass::of(size.width), height: HeightClass::of(size.height) }
+        let (width, height) = (WidthClass::of(size.width), HeightClass::of(size.height));
+        Self { width, height, is_tabletop: false }
+    }
+
+    #[doc(alias = "calculatePosture")]
+    pub fn with_hinges(size: Size, hinges: &[Hinge]) -> Self {
+        let is_tabletop = hinges.iter().any(|hinge| !hinge.is_vertical() && !hinge.is_flat);
+        Self { is_tabletop, ..Self::of(size) }
     }
 }
