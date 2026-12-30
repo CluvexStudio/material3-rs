@@ -14,6 +14,7 @@ use crate::state::{State, Val};
 use crate::text::TextLayout;
 use crate::text_input::TextInput;
 
+#[doc(alias = "PaddingValues")]
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Insets {
     pub start: f32,
@@ -443,6 +444,7 @@ impl Modifier {
         self.push(Mod::Fill { width: Some(fraction), height: None })
     }
 
+    #[doc(alias = "wrapContentSize")]
     pub fn wrap(self, align: Align) -> Self {
         self.push(Mod::Wrap { width: true, height: true, align, unbounded: false })
     }
@@ -471,6 +473,7 @@ impl Modifier {
         self.push(Mod::Intrinsic { axis: Axis::Vertical, kind: Intrinsic::Min })
     }
 
+    #[doc(alias = "minimumInteractiveComponentSize")]
     pub fn touch_target(self) -> Self {
         self.push(Mod::TouchTarget(TOUCH_TARGET))
     }
@@ -494,6 +497,7 @@ impl Modifier {
         self
     }
 
+    #[doc(alias = "matchParentSize")]
     pub fn match_parent(mut self) -> Self {
         self.data.match_parent = true;
         self
@@ -534,6 +538,7 @@ impl Modifier {
         self.push(Mod::Clip(shape.into()))
     }
 
+    #[doc(alias = "graphicsLayer")]
     pub fn layer(self, layer: impl Into<Val<Layer>>) -> Self {
         self.push(Mod::Layer(layer.into()))
     }
@@ -546,6 +551,7 @@ impl Modifier {
         self.push(Mod::DrawBehind(Rc::new(f)))
     }
 
+    #[doc(alias = "drawWithContent")]
     pub fn draw_front(self, f: impl Fn(&mut Canvas<'_>) + 'static) -> Self {
         self.push(Mod::DrawFront(Rc::new(f)))
     }
@@ -554,10 +560,12 @@ impl Modifier {
         self.push(Mod::Cached)
     }
 
+    #[doc(alias = "combinedClickable")]
     pub fn click(self, click: Click) -> Self {
         self.push(Mod::Click(Rc::new(click)))
     }
 
+    #[doc(alias = "clickable")]
     pub fn on_click(self, interaction: Interaction, f: impl Fn() + 'static) -> Self {
         self.click(Click::new(interaction, f))
     }
@@ -620,6 +628,7 @@ impl Modifier {
             .inert(visible.map(|visible| !visible))
     }
 
+    #[doc(alias = "pointerInput")]
     pub fn on_pointer(self, f: impl Fn(&PointerEvent) -> bool + 'static) -> Self {
         self.push(Mod::Pointer(Rc::new(f)))
     }
@@ -652,10 +661,12 @@ impl Modifier {
         self.push(Mod::FocusGroup)
     }
 
+    #[doc(alias = "onGloballyPositioned")]
     pub fn on_placed(self, f: impl Fn(material3_render::Rect) + 'static) -> Self {
         self.push(Mod::OnPlaced(Rc::new(f)))
     }
 
+    #[doc(alias = "onSizeChanged")]
     pub fn on_size(self, f: impl Fn(Size) + 'static) -> Self {
         self.push(Mod::OnSize(Rc::new(f)))
     }

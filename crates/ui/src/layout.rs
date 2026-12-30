@@ -112,6 +112,7 @@ impl Axis {
     }
 }
 
+#[doc(alias = "Alignment")]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Align {
     pub x: f32,
@@ -143,6 +144,7 @@ fn bias(bias: f32, space: f32) -> f32 {
     space * 0.5 * (1.0 + bias)
 }
 
+#[doc(alias = "Alignment")]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Cross {
     Bias(f32),
@@ -155,6 +157,7 @@ impl Cross {
     pub const END: Self = Self::Bias(1.0);
 }
 
+#[doc(alias = "Arrangement")]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Arrange {
     Bias(f32),
@@ -189,12 +192,14 @@ impl Arrange {
     }
 }
 
+#[doc(alias = "IntrinsicSize")]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Intrinsic {
     Min,
     Max,
 }
 
+#[doc(alias = "MeasurePolicy")]
 pub trait Measure {
     fn measure(&self, cx: &mut MeasureCx<'_>, constraints: Constraints) -> Size;
 
@@ -213,6 +218,7 @@ impl<F: Fn(&mut MeasureCx<'_>, Constraints) -> Size> Measure for F {
     }
 }
 
+#[doc(alias = "MeasureScope")]
 pub struct MeasureCx<'a> {
     pub(crate) core: &'a mut Core,
     pub(crate) node: NodeId,

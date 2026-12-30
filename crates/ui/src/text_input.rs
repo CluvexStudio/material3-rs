@@ -21,6 +21,7 @@ const UNDO_LIMIT: usize = 200;
 const BLINK: f64 = 0.5;
 const CARET_WIDTH: f32 = 2.0;
 
+#[doc(alias = "ClipboardManager")]
 pub trait Clipboard {
     fn get(&mut self) -> Option<String>;
     fn set(&mut self, text: &str);
@@ -50,10 +51,12 @@ pub fn set_clipboard(clipboard: impl Clipboard + 'static) {
     CLIPBOARD.with(|c| *c.borrow_mut() = Box::new(clipboard));
 }
 
+#[doc(alias = "LocalClipboard")]
 pub fn copy_text(text: &str) {
     CLIPBOARD.with(|c| c.borrow_mut().set(text));
 }
 
+#[doc(alias = "LocalClipboard")]
 pub fn paste_text() -> Option<String> {
     CLIPBOARD.with(|c| c.borrow_mut().get())
 }
@@ -62,6 +65,8 @@ pub(crate) fn can_paste() -> bool {
     CLIPBOARD.with(|c| c.borrow_mut().has_text())
 }
 
+#[doc(alias = "TextFieldState")]
+#[doc(alias = "TextFieldValue")]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TextState {
     text: State<String>,
@@ -237,6 +242,7 @@ impl TextState {
     }
 }
 
+#[doc(alias = "KeyboardType")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Keyboard {
     #[default]

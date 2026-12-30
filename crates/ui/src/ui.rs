@@ -175,6 +175,7 @@ impl Ui<'_> {
         self.salted(mix(site(Location::caller()), hasher.finish()), content)
     }
 
+    #[doc(alias = "Composable")]
     #[track_caller]
     pub fn component<R>(&mut self, content: impl FnOnce(&mut Ui<'_>) -> R) -> R {
         self.salted(site(Location::caller()), content)
@@ -242,6 +243,7 @@ impl Ui<'_> {
         result
     }
 
+    #[doc(alias = "BasicText")]
     #[track_caller]
     pub fn text_node(&mut self, modifier: Modifier, spec: TextSpec, color: impl Into<Val<Color>>) {
         self.text_with(modifier, spec, color, |_| ());
@@ -274,6 +276,7 @@ impl Ui<'_> {
         self.core.leave();
     }
 
+    #[doc(alias = "BasicTextField")]
     #[track_caller]
     pub fn text_input(&mut self, modifier: Modifier, input: TextInput) {
         self.text_input_with(modifier, input, |_| ());
@@ -374,6 +377,7 @@ impl Ui<'_> {
         (value, found.is_none())
     }
 
+    #[doc(alias = "mutableStateOf")]
     #[track_caller]
     pub fn remember<T: 'static>(&mut self, init: impl FnOnce() -> T) -> State<T> {
         let key = site(Location::caller());
@@ -445,6 +449,9 @@ impl Ui<'_> {
         *self.slot(key, |_| Anchored::new(initial)).0
     }
 
+    #[doc(alias = "animateFloatAsState")]
+    #[doc(alias = "animateDpAsState")]
+    #[doc(alias = "animateColorAsState")]
     #[track_caller]
     pub fn animate<T: Animate>(&mut self, target: T, motion: Motion) -> Anim<T> {
         let key = site(Location::caller());
@@ -465,6 +472,7 @@ impl Ui<'_> {
         })
     }
 
+    #[doc(alias = "AnimatedVisibility")]
     #[track_caller]
     pub fn presence(
         &mut self,
@@ -494,6 +502,7 @@ impl Ui<'_> {
         });
     }
 
+    #[doc(alias = "derivedStateOf")]
     #[track_caller]
     pub fn derive<T: PartialEq + 'static>(&mut self, f: impl Fn() -> T + 'static) -> State<T> {
         self.component(|ui| {
@@ -503,6 +512,7 @@ impl Ui<'_> {
         })
     }
 
+    #[doc(alias = "snapshotFlow")]
     #[track_caller]
     pub fn watch(&mut self, f: impl Fn() + 'static) {
         let key = site(Location::caller());
@@ -528,6 +538,7 @@ impl Ui<'_> {
         });
     }
 
+    #[doc(alias = "MutableInteractionSource")]
     #[track_caller]
     pub fn interaction(&mut self) -> Interaction {
         let key = site(Location::caller());
@@ -538,17 +549,20 @@ impl Ui<'_> {
         self.core.focused_interaction()
     }
 
+    #[doc(alias = "rememberScrollState")]
     #[track_caller]
     pub fn scroll_state(&mut self) -> ScrollState {
         let key = site(Location::caller());
         *self.slot(key, |_| ScrollState::new(0.0)).0
     }
 
+    #[doc(alias = "rememberTextFieldState")]
     #[track_caller]
     pub fn text_state(&mut self, init: impl Into<String>) -> TextState {
         *self.slot(site(Location::caller()), |_| TextState::new(init)).0
     }
 
+    #[doc(alias = "LaunchedEffect")]
     #[track_caller]
     pub fn effect<D: PartialEq + 'static>(&mut self, inputs: D, f: impl FnOnce() + 'static) {
         let key = site(Location::caller());
@@ -563,11 +577,14 @@ impl Ui<'_> {
         }
     }
 
+    #[doc(alias = "DisposableEffect")]
     #[track_caller]
     pub fn on_dispose(&mut self, f: impl FnOnce() + 'static) {
         self.slot(site(Location::caller()), |_| OnDispose(None)).0.0 = Some(Box::new(f));
     }
 
+    #[doc(alias = "BackHandler")]
+    #[doc(alias = "PredictiveBackHandler")]
     #[track_caller]
     pub fn on_back(&mut self, enabled: bool, f: impl Fn() + 'static) -> BackGesture {
         let key = site(Location::caller());
@@ -594,6 +611,8 @@ impl Ui<'_> {
         });
     }
 
+    #[doc(alias = "LaunchedEffect")]
+    #[doc(alias = "rememberCoroutineScope")]
     #[track_caller]
     pub fn launch<D, F>(&mut self, inputs: D, task: impl FnOnce() -> F)
     where
@@ -619,6 +638,7 @@ impl Ui<'_> {
         self.core.node_mut(node).slots[at].value = Box::new(Launched(inputs, id));
     }
 
+    #[doc(alias = "collectAsState")]
     #[track_caller]
     pub fn receiver<T: Send + 'static>(&mut self, f: impl Fn(T) + 'static) -> Sender<T> {
         let receive: Rc<dyn Fn(Box<dyn Any + Send>)> = Rc::new(move |value| {
@@ -634,6 +654,7 @@ impl Ui<'_> {
         self.core.tasks.sender(id)
     }
 
+    #[doc(alias = "produceState")]
     #[track_caller]
     pub fn load<D: PartialEq + 'static, T: Send + 'static>(
         &mut self,
@@ -666,6 +687,7 @@ impl Ui<'_> {
         })
     }
 
+    #[doc(alias = "CompositionLocalProvider")]
     #[track_caller]
     pub fn provide<T: PartialEq + 'static, R>(
         &mut self,
@@ -687,6 +709,7 @@ impl Ui<'_> {
         result
     }
 
+    #[doc(alias = "CompositionLocal")]
     pub fn local<T: 'static>(&self) -> Option<Rc<T>> {
         self.core.local()
     }
@@ -695,6 +718,7 @@ impl Ui<'_> {
         self.core.rtl
     }
 
+    #[doc(alias = "LocalLayoutDirection")]
     pub fn direction<R>(&mut self, rtl: bool, content: impl FnOnce(&mut Ui<'_>) -> R) -> R {
         let outer = std::mem::replace(&mut self.core.rtl, rtl);
         let result = content(self);
@@ -715,6 +739,7 @@ impl Ui<'_> {
         self.core.hinges.into()
     }
 
+    #[doc(alias = "WindowInsets")]
     pub fn safe_area(&self) -> Insets {
         if let Some(own) = self.local::<SafeArea>().and_then(|area| area.0) {
             return own;

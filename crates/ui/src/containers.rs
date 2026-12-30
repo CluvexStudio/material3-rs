@@ -119,6 +119,7 @@ impl Column {
     }
 }
 
+#[doc(alias = "Box")]
 #[derive(Clone)]
 #[must_use]
 pub struct Stack {
@@ -156,6 +157,8 @@ impl Stack {
     }
 }
 
+#[doc(alias = "FlowRow")]
+#[doc(alias = "FlowColumn")]
 #[derive(Clone)]
 #[must_use]
 pub struct Flow {
@@ -240,6 +243,7 @@ impl Ui<'_> {
         Stack::new().modifier(modifier).show(self, content)
     }
 
+    #[doc(alias = "Spacer")]
     #[track_caller]
     pub fn space(&mut self, modifier: Modifier) {
         self.node(modifier, Policy::Empty, |_| ());

@@ -9,6 +9,7 @@ use crate::ui::Ui;
 
 const FRAME: f64 = 1.0 / 60.0;
 
+#[doc(alias = "ComposeTestRule")]
 pub struct Tester {
     pub root: Root,
     now: f64,
@@ -77,6 +78,7 @@ impl Tester {
         found.into_iter().min_by_key(|e| (e.behind, !is_it(e)))
     }
 
+    #[doc(alias = "onNodeWithText")]
     pub fn find(&self, label: &str) -> Element {
         self.try_find(label).unwrap_or_else(|| {
             let all: Vec<_> = self.root.elements().iter().map(|e| e.label().to_owned()).collect();

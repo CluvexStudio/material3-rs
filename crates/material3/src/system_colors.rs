@@ -1,5 +1,7 @@
 use material3_components::ColorScheme;
 
+#[doc(alias = "dynamicLightColorScheme")]
+#[doc(alias = "dynamicDarkColorScheme")]
 pub fn system_colors(dark: bool) -> Option<ColorScheme> {
     #[cfg(target_os = "android")]
     {

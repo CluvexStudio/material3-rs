@@ -61,6 +61,7 @@ pub fn momentum(velocity: f32) -> f32 {
     start * (start.abs() / RESISTANCE).powf(1.0 / (rate - 1.0))
 }
 
+#[doc(alias = "AnimationSpec")]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Motion {
     Spring { damping: f32, stiffness: f32, delay: f32 },
@@ -396,6 +397,7 @@ pub(crate) fn frame_time() -> f64 {
     FRAME.get().0
 }
 
+#[doc(alias = "Animatable")]
 pub struct Anim<T: 'static> {
     value: State<T>,
     track: State<Rc<Track>>,

@@ -11,6 +11,7 @@ use crate::preferences::Preferences;
 use crate::state::State;
 use crate::text::{Fonts, TextLayout, TextSpec};
 
+#[doc(alias = "DrawScope")]
 pub struct Canvas<'a> {
     pub(crate) scene: &'a mut Scene,
     pub(crate) fonts: &'a mut Fonts,

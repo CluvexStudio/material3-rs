@@ -51,6 +51,10 @@ struct Info {
     seen_size: f32,
 }
 
+#[doc(alias = "LazyListState")]
+#[doc(alias = "LazyGridState")]
+#[doc(alias = "PagerState")]
+#[doc(alias = "rememberLazyListState")]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct LazyState {
     position: State<Position>,
@@ -350,6 +354,7 @@ impl Scrollable for Snapping {
     }
 }
 
+#[doc(alias = "GridCells")]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Cells {
     Count(usize),
@@ -397,6 +402,10 @@ impl<M: Measure> Measure for LazyLayout<M> {
     }
 }
 
+#[doc(alias = "LazyColumn")]
+#[doc(alias = "LazyRow")]
+#[doc(alias = "LazyVerticalGrid")]
+#[doc(alias = "LazyHorizontalGrid")]
 #[must_use]
 pub struct LazyList {
     axis: Axis,
@@ -485,6 +494,7 @@ impl LazyList {
         self
     }
 
+    #[doc(alias = "stickyHeader")]
     pub fn sticky(mut self, is_header: impl Fn(usize) -> bool + 'static) -> Self {
         self.sticky = Some(Rc::new(is_header));
         self
@@ -495,6 +505,8 @@ impl LazyList {
         self
     }
 
+    #[doc(alias = "HorizontalPager")]
+    #[doc(alias = "VerticalPager")]
     pub fn paged(mut self) -> Self {
         self.paged = true;
         self

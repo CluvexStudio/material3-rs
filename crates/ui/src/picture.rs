@@ -9,6 +9,7 @@ use crate::semantics::{Role, Semantics};
 use crate::state::Val;
 use crate::ui::Ui;
 
+#[doc(alias = "ContentScale")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Fit {
     #[default]
@@ -31,6 +32,7 @@ impl Fit {
     }
 }
 
+#[doc(alias = "Image")]
 #[must_use = "call `show` to add the picture"]
 pub struct Picture {
     image: Image,

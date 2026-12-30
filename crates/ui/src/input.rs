@@ -167,6 +167,8 @@ struct Flags {
     dragged: bool,
 }
 
+#[doc(alias = "InteractionSource")]
+#[doc(alias = "FocusRequester")]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Interaction {
     flags: State<Flags>,
@@ -277,6 +279,7 @@ impl Interaction {
     }
 }
 
+#[doc(alias = "FocusManager")]
 pub fn clear_focus() {
     Request::ClearFocus.send();
 }
@@ -294,6 +297,7 @@ pub enum FocusMove {
     Letter(char),
 }
 
+#[doc(alias = "FocusManager")]
 pub fn move_focus(to: FocusMove) {
     Request::MoveFocus(to).send();
 }

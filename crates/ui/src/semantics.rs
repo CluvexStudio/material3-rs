@@ -110,6 +110,7 @@ impl Semantics {
         Self { role: Some(role), ..Self::default() }
     }
 
+    #[doc(alias = "contentDescription")]
     pub fn label(mut self, label: impl Into<Rc<str>>) -> Self {
         self.label = Some(label.into());
         self

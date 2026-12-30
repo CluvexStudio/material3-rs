@@ -62,6 +62,7 @@ impl std::error::Error for Error {
     }
 }
 
+#[doc(alias = "setContent")]
 #[must_use = "call `run` to start the application"]
 pub struct App {
     pub(crate) title: String,

@@ -19,6 +19,7 @@ use crate::words::{self, FindWords};
 pub(crate) const OBJECT: char = '\u{fffc}';
 const MIDDLE: f32 = 0.355;
 
+#[doc(alias = "FontFamily")]
 #[derive(Clone, Debug, Default, PartialEq)]
 pub enum Family {
     #[default]
@@ -37,6 +38,7 @@ pub enum TextAlign {
     Justify,
 }
 
+#[doc(alias = "TextOverflow")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Overflow {
     #[default]
@@ -122,6 +124,7 @@ pub enum TextPart {
     Inside(usize, Size),
 }
 
+#[doc(alias = "TextAutoSize")]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct AutoSize {
     pub min: f32,

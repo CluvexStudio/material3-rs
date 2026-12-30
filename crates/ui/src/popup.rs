@@ -8,6 +8,7 @@ use crate::modifier::Modifier;
 use crate::tree::{Core, NodeId};
 use crate::ui::{Ui, site};
 
+#[doc(alias = "PopupPositionProvider")]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Placement {
     pub anchor: Rect,

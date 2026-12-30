@@ -3,6 +3,7 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use crate::geom::Size;
 
+#[doc(alias = "ImageBitmap")]
 #[derive(Clone)]
 pub struct Image(Arc<ImageData>);
 

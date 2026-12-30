@@ -41,6 +41,8 @@ thread_local! {
     static STORE: Store = Store::default();
 }
 
+#[doc(alias = "MutableState")]
+#[doc(alias = "mutableStateOf")]
 pub struct State<T: 'static> {
     index: u32,
     generation: u32,

@@ -240,6 +240,7 @@ impl Scroller {
     }
 }
 
+#[doc(alias = "NestedScrollConnection")]
 pub trait NestedScroll {
     fn pre_scroll(&self, axis: Axis, delta: f32, source: ScrollSource) -> f32 {
         let _ = (axis, delta, source);

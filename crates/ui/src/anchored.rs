@@ -41,6 +41,7 @@ impl<T: Copy + PartialEq> Data<T> {
     }
 }
 
+#[doc(alias = "AnchoredDraggableState")]
 pub struct Anchored<T: 'static> {
     offset: Anim<f32>,
     data: State<Data<T>>,
