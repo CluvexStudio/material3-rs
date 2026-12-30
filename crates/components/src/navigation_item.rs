@@ -303,11 +303,11 @@ impl NavigationItem {
             match kind {
                 _ if labels == NavigationLabels::Never => {}
                 Kind::Bar(IconPosition::Start) => {
-                    label(ui, LABEL_BESIDE, bar_beside::LABEL_TEXT_FONT, true, 1.0.into());
+                    label(ui, LABEL_BESIDE, bar_beside::LABEL_TEXT_FONT, true, fade);
                 }
                 Kind::FloatingBar(position) => {
                     let id = if position == IconPosition::Top { LABEL_BELOW } else { LABEL_BESIDE };
-                    label(ui, id, bar_below::LABEL_TEXT_FONT, true, 1.0.into());
+                    label(ui, id, bar_below::LABEL_TEXT_FONT, true, fade);
                 }
                 Kind::Rail(expansion) => {
                     let below = Val::new(move || fade.get() * crossfade(expansion.get())[0]);
@@ -356,8 +356,10 @@ impl Parts {
         });
         let has_icon = icon.is_some();
         let icon = icon.unwrap_or(Size::ZERO);
+        let may_wrap = shown >= 1.0 || matches!(kind, Kind::Rail(_));
         let mut measure = |id: u32, width: f32| {
-            let c = Constraints::new(0.0, width.max(0.0), 0.0, f32::INFINITY);
+            let width = if may_wrap { width.max(0.0) } else { f32::INFINITY };
+            let c = Constraints::new(0.0, width, 0.0, f32::INFINITY);
             cx.find(id).map(|part| cx.measure(part, c))
         };
         let mut beside = |taken: f32, space: f32| {
@@ -375,11 +377,14 @@ impl Parts {
                 };
                 let space = if has_icon { space } else { 0.0 };
                 let (label, space) = beside(2.0 * padding[0], space).unwrap_or_default();
-                let content =
-                    Size::new(icon.width + space + label.width, icon.height.max(label.height));
+                let content = Size::new(
+                    icon.width + (space + label.width) * shown,
+                    icon.height.max(label.height),
+                );
                 let parts = Self::inside(c, content, padding, |area| {
                     let y = |part: Size| area.center().y - part.height / 2.0;
-                    [Point::new(area.x0, y(icon)), Point::new(area.x1 - label.width, y(label))]
+                    let label_left = area.x0 + icon.width + space;
+                    [Point::new(area.x0, y(icon)), Point::new(label_left, y(label))]
                 });
                 if is_floating { parts.filled() } else { parts }
             }
@@ -390,7 +395,8 @@ impl Parts {
                 let content = Size::new(icon.width.max(label.width), icon.height + label.height);
                 let parts = Self::inside(c, content, padding, |area| {
                     let x = |part: Size| area.center().x - part.width / 2.0;
-                    [Point::new(x(icon), area.y0), Point::new(x(label), area.y1 - label.height)]
+                    let icon_top = lerp(area.center().y - icon.height / 2.0, area.y0, shown);
+                    [Point::new(x(icon), icon_top), Point::new(x(label), area.y1 - label.height)]
                 });
                 parts.filled()
             }
