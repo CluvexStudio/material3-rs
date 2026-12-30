@@ -60,6 +60,12 @@ macro_rules! setter {
             self.on_long_click = Some(std::rc::Rc::new(f));
             self
         }
+
+        #[doc(alias = "onLongClickLabel")]
+        pub fn long_click_label(mut self, label: impl Into<std::rc::Rc<str>>) -> Self {
+            self.long_click_label = Some(label.into());
+            self
+        }
     };
 }
 

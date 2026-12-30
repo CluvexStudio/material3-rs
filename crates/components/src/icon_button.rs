@@ -138,6 +138,7 @@ pub struct IconButton {
     pub(crate) enabled: bool,
     pub(crate) on_click: Option<Rc<dyn Fn()>>,
     on_long_click: Option<Rc<dyn Fn()>>,
+    long_click_label: Option<Rc<str>>,
     pub(crate) interaction: Option<Interaction>,
     pub(crate) toggle: Option<Toggling>,
     pub(crate) selected: Option<bool>,
@@ -161,6 +162,7 @@ impl IconButton {
             enabled: true,
             on_click: None,
             on_long_click: None,
+            long_click_label: None,
             interaction: None,
             toggle: None,
             selected: None,
@@ -311,7 +313,7 @@ impl IconButton {
             .interaction(interaction)
             .semantics(semantics.label(self.label))
             .click(toggling_click(self.toggle, self.on_click))
-            .long_click(self.on_long_click);
+            .long_click(self.on_long_click, self.long_click_label);
         if self.style == IconButtonStyle::Outlined {
             let color = theme.color(outlined_icon_button::OUTLINE_COLOR);
             let faded = color.with_alpha(outlined_icon_button::DISABLED_OPACITY);

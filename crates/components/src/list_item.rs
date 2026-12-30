@@ -149,6 +149,7 @@ pub struct ListItem<'a> {
     selected: Option<bool>,
     on_click: Option<Rc<dyn Fn()>>,
     on_long_click: Option<Rc<dyn Fn()>>,
+    long_click_label: Option<Rc<str>>,
     enabled: bool,
     modifier: Modifier,
     interaction: Option<Interaction>,
@@ -175,6 +176,7 @@ impl<'a> ListItem<'a> {
             selected: None,
             on_click: None,
             on_long_click: None,
+            long_click_label: None,
             enabled: true,
             modifier: Modifier::new(),
             interaction: None,
@@ -348,7 +350,7 @@ impl<'a> ListItem<'a> {
                 .elevation(elevation)
                 .interaction(interaction)
                 .click(on_click)
-                .long_click(self.on_long_click);
+                .long_click(self.on_long_click, self.long_click_label);
         } else {
             let shape = if selected { shapes.selected } else { shapes.rest };
             surface = surface.shape(Shape::Corners(shape)).elevation(self.elevation.rest);

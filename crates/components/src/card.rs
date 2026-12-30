@@ -90,6 +90,7 @@ pub struct Card {
     enabled: bool,
     on_click: Option<Rc<dyn Fn()>>,
     on_long_click: Option<Rc<dyn Fn()>>,
+    long_click_label: Option<Rc<str>>,
     interaction: Option<Interaction>,
 }
 
@@ -117,6 +118,7 @@ impl Card {
             enabled: true,
             on_click: None,
             on_long_click: None,
+            long_click_label: None,
             interaction: None,
         }
     }
@@ -190,7 +192,9 @@ impl Card {
                 surface = surface.elevation(elevation);
             }
             if clickable {
-                surface = surface.click(self.on_click).long_click(self.on_long_click);
+                surface = surface
+                    .click(self.on_click)
+                    .long_click(self.on_long_click, self.long_click_label);
             }
             let (modifier, color) = surface.decorate(ui);
             Column::new().modifier(modifier).show(ui, |ui| ui.with_color(color, content))

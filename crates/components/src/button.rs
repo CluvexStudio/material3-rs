@@ -261,6 +261,7 @@ pub struct Button {
     pub(crate) enabled: bool,
     pub(crate) on_click: Option<Rc<dyn Fn()>>,
     on_long_click: Option<Rc<dyn Fn()>>,
+    long_click_label: Option<Rc<str>>,
     pub(crate) interaction: Option<Interaction>,
     pub(crate) toggle: Option<Toggling>,
     pub(crate) selected: Option<bool>,
@@ -285,6 +286,7 @@ impl Button {
             enabled: true,
             on_click: None,
             on_long_click: None,
+            long_click_label: None,
             interaction: None,
             toggle: None,
             selected: None,
@@ -446,7 +448,7 @@ impl Button {
             .interaction(interaction)
             .semantics(semantics)
             .click(toggling_click(self.toggle, self.on_click))
-            .long_click(self.on_long_click);
+            .long_click(self.on_long_click, self.long_click_label);
         if self.style == ButtonStyle::Outlined {
             let color = theme.color(outlined_button::OUTLINE_COLOR);
             let width = button_outline(ui, &theme, m.outline, checked);

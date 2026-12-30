@@ -200,6 +200,7 @@ pub struct Element {
     pub focused: bool,
     pub(crate) interaction: Option<Interaction>,
     pub(crate) click: Option<Rc<dyn Fn()>>,
+    pub(crate) long_click: Option<(Rc<dyn Fn()>, Option<Rc<str>>)>,
     pub(crate) input: Option<Rc<TextInput>>,
     pub(crate) scrollers: SmallVec<[Rc<Scroller>; 1]>,
 }
@@ -218,6 +219,14 @@ impl Element {
 
     pub fn can_click(&self) -> bool {
         self.click.is_some()
+    }
+
+    pub fn can_long_click(&self) -> bool {
+        self.long_click.is_some()
+    }
+
+    pub fn long_click_label(&self) -> Option<&str> {
+        self.long_click.as_ref()?.1.as_deref()
     }
 
     pub fn can_focus(&self) -> bool {
@@ -278,7 +287,8 @@ impl Core {
         }
         let mut semantics = Semantics::default();
         let (mut interesting, mut merges) = (false, false);
-        let (mut interaction, mut click, mut editor, mut focus) = (None, None, None, None);
+        let (mut interaction, mut click, mut long_click) = (None, None, None);
+        let (mut editor, mut focus) = (None, None);
         let mut scrollers = SmallVec::new();
         let mut level = 0;
         for (i, m) in node.mods.iter().enumerate() {
@@ -299,6 +309,8 @@ impl Core {
                     semantics.disabled |= !c.enabled;
                     interaction = Some(c.interaction);
                     click = c.enabled.then(|| c.on_click.clone());
+                    let held = c.on_long_click.clone().filter(|_| c.enabled);
+                    long_click = held.map(|f| (f, c.long_click_label.clone()));
                     level = i;
                 }
                 Mod::Focus(own) => focus = Some(*own),
@@ -374,6 +386,7 @@ impl Core {
                 semantics,
                 interaction,
                 click,
+                long_click,
                 input: editor,
                 scrollers,
             });

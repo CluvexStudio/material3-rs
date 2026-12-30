@@ -5,6 +5,7 @@ use material3_ui::{
 };
 
 use crate::ripple::{Area, feedback, focus_ring};
+use crate::setters::setters;
 use crate::theme::Material;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -90,6 +91,7 @@ pub struct Surface {
     enabled: bool,
     on_click: Option<Rc<dyn Fn()>>,
     on_long_click: Option<Rc<dyn Fn()>>,
+    long_click_label: Option<Rc<str>>,
     interaction: Option<Interaction>,
     semantics: Option<Semantics>,
 }
@@ -113,6 +115,7 @@ impl Surface {
             enabled: true,
             on_click: None,
             on_long_click: None,
+            long_click_label: None,
             interaction: None,
             semantics: None,
         }
@@ -158,18 +161,15 @@ impl Surface {
         self
     }
 
-    pub fn on_long_click(mut self, f: impl Fn() + 'static) -> Self {
-        self.on_long_click = Some(Rc::new(f));
-        self
-    }
+    setters!(on_long_click);
 
     pub(crate) fn click(mut self, f: Option<Rc<dyn Fn()>>) -> Self {
         self.on_click = Some(f.unwrap_or_else(|| Rc::new(|| ())));
         self
     }
 
-    pub(crate) fn long_click(mut self, f: Option<Rc<dyn Fn()>>) -> Self {
-        self.on_long_click = f;
+    pub(crate) fn long_click(mut self, f: Option<Rc<dyn Fn()>>, label: Option<Rc<str>>) -> Self {
+        (self.on_long_click, self.long_click_label) = (f, label);
         self
     }
 
@@ -188,8 +188,11 @@ impl Surface {
         self
     }
 
-    pub(crate) fn decorate(self, ui: &mut Ui<'_>) -> (Modifier, Val<Color>) {
+    pub(crate) fn decorate(mut self, ui: &mut Ui<'_>) -> (Modifier, Val<Color>) {
         let theme = ui.theme();
+        if self.on_long_click.is_some() && self.on_click.is_none() {
+            self.on_click = Some(Rc::new(|| ()));
+        }
         let color = match self.color {
             Some(color) => color,
             None => theme.colors.surface.into(),
@@ -241,6 +244,9 @@ impl Surface {
                 let mut click = Click::shared(interaction, on_click).enabled(self.enabled);
                 if let Some(f) = self.on_long_click {
                     click = click.on_long_click(move || f());
+                }
+                if let Some(label) = self.long_click_label {
+                    click = click.long_click_label(label);
                 }
                 modifier = modifier.click(click);
                 modifier = feedback(modifier, &theme, interaction, content.clone(), Area::Bounds);

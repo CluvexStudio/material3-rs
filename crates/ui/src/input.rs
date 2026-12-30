@@ -302,6 +302,7 @@ pub struct Click {
     pub(crate) interaction: Interaction,
     pub(crate) on_click: Rc<dyn Fn()>,
     pub(crate) on_long_click: Option<Rc<dyn Fn()>>,
+    pub(crate) long_click_label: Option<Rc<str>>,
     pub(crate) enabled: bool,
     pub(crate) focusable: bool,
 }
@@ -312,7 +313,14 @@ impl Click {
     }
 
     pub fn shared(interaction: Interaction, on_click: Rc<dyn Fn()>) -> Self {
-        Self { interaction, on_click, on_long_click: None, enabled: true, focusable: true }
+        Self {
+            interaction,
+            on_click,
+            on_long_click: None,
+            long_click_label: None,
+            enabled: true,
+            focusable: true,
+        }
     }
 
     pub fn enabled(mut self, enabled: bool) -> Self {
@@ -322,6 +330,12 @@ impl Click {
 
     pub fn on_long_click(mut self, f: impl Fn() + 'static) -> Self {
         self.on_long_click = Some(Rc::new(f));
+        self
+    }
+
+    #[doc(alias = "onLongClickLabel")]
+    pub fn long_click_label(mut self, label: impl Into<Rc<str>>) -> Self {
+        self.long_click_label = Some(label.into());
         self
     }
 

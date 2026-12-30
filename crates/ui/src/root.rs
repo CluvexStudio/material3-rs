@@ -231,6 +231,12 @@ impl Root {
         }
     }
 
+    pub fn long_click(&mut self, element: &Element) {
+        if let Some((long_click, _)) = self.current(element).and_then(|now| now.long_click) {
+            long_click();
+        }
+    }
+
     pub fn focus(&mut self, element: &Element) {
         if let Some(interaction) = self.current(element).and_then(|now| now.interaction) {
             interaction.request_focus();
