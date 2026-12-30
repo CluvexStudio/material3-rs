@@ -155,21 +155,27 @@ impl<'a> Dialog<'a> {
             None => (Align::TOP_START, TextAlign::Start),
         };
         let above = |space| Modifier::new().padding(Insets::new(0.0, 0.0, 0.0, space));
+        let mut headline = ui.theme().style(dialog::HEADLINE_FONT);
+        let (mut padding, mut text_space) = (PADDING, TEXT_SPACE);
+        if ui.theme().precise_pointer {
+            (padding, text_space) = (20.0, 16.0);
+            (headline.size, headline.line_height) = (20.0, Some(26.0));
+        }
         self.show_with(ui, |ui| {
-            Column::new().modifier(Modifier::new().padding_all(PADDING)).show(ui, |ui| {
+            Column::new().modifier(Modifier::new().padding_all(padding)).show(ui, |ui| {
                 if let Some(icon) = icon {
                     let modifier = above(ICON_SPACE).align(align);
                     Icon::new(icon).tint(colors.icon).modifier(modifier).show(ui);
                 }
                 if let Some(title) = title {
                     Text::new(title)
-                        .style(dialog::HEADLINE_FONT)
+                        .style(headline)
                         .color(colors.title)
                         .align(text_align)
                         .modifier(above(TITLE_SPACE).align(align))
                         .show(ui);
                 }
-                let space = if has_buttons { TEXT_SPACE } else { 0.0 };
+                let space = if has_buttons { text_space } else { 0.0 };
                 if let Some(text) = text {
                     let space = if content.is_some() { TITLE_SPACE } else { space };
                     let scroll = ui.scroll_state();

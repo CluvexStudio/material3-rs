@@ -200,7 +200,7 @@ impl<'a> SplitButton<'a> {
             .shapes(shapes)
             .padding(Insets::new(m.leading[0], vertical, m.leading[1], vertical));
         (leading.icon, leading.interaction) = (self.icon.clone(), self.interaction);
-        leading.on_click = self.on_click;
+        (leading.on_click, leading.is_part) = (self.on_click, true);
 
         let trailing = Trailing {
             style: self.style,
@@ -274,6 +274,7 @@ impl Trailing {
             .padding(Insets::new(m.trailing[0], 0.0, m.trailing[1], 0.0));
         button.shape = Some(corners.into());
         button.on_click = toggling_click(self.toggle, self.on_click);
+        button.is_part = true;
 
         let turn = ui.animate(if is_open { PI } else { 0.0 }, motion.fast_spatial);
         let (rtl, scale) = (ui.is_rtl(), ui.scale());

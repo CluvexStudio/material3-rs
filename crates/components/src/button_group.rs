@@ -13,7 +13,7 @@ use crate::icon_button::{IconButton, IconButtonStyle};
 use crate::menu::MenuItem;
 use crate::overflow::overflow;
 use crate::setters::setters;
-use crate::theme::Material;
+use crate::theme::{Material, Theme};
 
 #[derive(Clone)]
 #[allow(clippy::large_enum_variant)]
@@ -49,12 +49,9 @@ impl GroupItem {
         }
     }
 
-    fn slack(&self) -> f32 {
+    fn slack(&self, theme: &Theme) -> f32 {
         match self {
-            Self::Button(button) => match button.padding {
-                Some(padding) => padding.end,
-                None => button.size.metrics().trailing,
-            },
+            Self::Button(button) => button.insets(theme).end,
             Self::IconButton(button) => button.padding(),
         }
     }
@@ -214,7 +211,7 @@ impl ButtonGroup {
             let motion = theme.motion.fast_spatial;
             let grown = (self.growth > 0.0).then(|| grow_on_press(ui, interaction, motion));
             interactions.push(interaction);
-            parts.push(Part { grown, slack: item.slack() });
+            parts.push(Part { grown, slack: item.slack(&theme) });
         }
         let mut semantics = Semantics::default();
         if self.items.iter().any(GroupItem::is_choice) {

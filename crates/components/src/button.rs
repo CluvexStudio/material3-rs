@@ -271,6 +271,7 @@ pub struct Button {
     elevation: Option<Elevation>,
     pub(crate) padding: Option<Insets>,
     pub(crate) one_line: bool,
+    pub(crate) is_part: bool,
 }
 
 impl Button {
@@ -296,6 +297,7 @@ impl Button {
             elevation: None,
             padding: None,
             one_line: false,
+            is_part: false,
         }
     }
 
@@ -412,9 +414,29 @@ impl Button {
         ui.component(|ui| self.build(ui, label, content));
     }
 
+    fn is_compact(&self, theme: &Theme) -> bool {
+        theme.precise_pointer && self.size == ButtonSize::Small && !self.is_part
+    }
+
+    pub(crate) fn insets(&self, theme: &Theme) -> Insets {
+        let ButtonMetrics { leading, trailing, vertical, .. } = self.size.metrics();
+        let is_compact = self.is_compact(theme);
+        let beside = |icon: &Option<IconSource>, space: f32| {
+            if is_compact && icon.is_some() { COMPACT_ICON_MARGIN } else { space }
+        };
+        self.padding.unwrap_or_else(|| {
+            let vertical = if is_compact { COMPACT_MARGIN } else { vertical };
+            let start = beside(&self.icon, leading);
+            Insets::new(start, vertical, beside(&self.trailing_icon, trailing), vertical)
+        })
+    }
+
     fn build(self, ui: &mut Ui<'_>, name: Option<Rc<str>>, content: impl FnOnce(&mut Ui<'_>)) {
         let theme = ui.theme();
         let m = self.size.metrics();
+        let padding = self.insets(&theme);
+        let is_low = self.is_compact(&theme) && self.is_on().is_none();
+        let height = if is_low { COMPACT_HEIGHT } else { m.height };
         let enabled = self.enabled;
         let on = self.is_on();
         let checked = on == Some(true);
@@ -455,10 +477,8 @@ impl Button {
             let faded = color.with_alpha(outlined_button::DISABLED_CONTAINER_OPACITY);
             surface = surface.border(width, if enabled { color } else { faded });
         }
-        let padding =
-            self.padding.unwrap_or(Insets::new(m.leading, m.vertical, m.trailing, m.vertical));
         let (modifier, color) = surface.decorate(ui);
-        let modifier = modifier.default_min_size(MIN_WIDTH, m.height).padding(padding);
+        let modifier = modifier.default_min_size(MIN_WIDTH, height).padding(padding);
         Row::new().modifier(modifier).arrange(Arrange::Spaced(m.icon_space, 0.0)).show(ui, |ui| {
             let ambient = Content { color, style: theme.style(m.label), icon_size: m.icon_size };
             ui.provide(ambient, content);
@@ -467,6 +487,10 @@ impl Button {
 }
 
 const MIN_WIDTH: f32 = 58.0;
+
+const COMPACT_HEIGHT: f32 = 36.0;
+const COMPACT_MARGIN: f32 = 8.0;
+const COMPACT_ICON_MARGIN: f32 = 12.0;
 
 pub(crate) fn button_semantics(toggle: &Option<Toggling>, selected: Option<bool>) -> Semantics {
     match (toggle, selected) {

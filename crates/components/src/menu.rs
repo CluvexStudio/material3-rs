@@ -610,6 +610,7 @@ struct ItemMetrics {
     gap: f32,
     leading_icon: f32,
     trailing_icon: f32,
+    shortcut_margin: f32,
 }
 
 const PLAIN: ItemMetrics = ItemMetrics {
@@ -618,6 +619,7 @@ const PLAIN: ItemMetrics = ItemMetrics {
     gap: 12.0,
     leading_icon: list::ITEM_LEADING_ICON_SIZE,
     trailing_icon: list::ITEM_TRAILING_ICON_SIZE,
+    shortcut_margin: 0.0,
 };
 
 const EXPRESSIVE: ItemMetrics = ItemMetrics {
@@ -626,6 +628,15 @@ const EXPRESSIVE: ItemMetrics = ItemMetrics {
     gap: 8.0,
     leading_icon: segmented_menu::ITEM_LEADING_ICON_SIZE,
     trailing_icon: segmented_menu::ITEM_TRAILING_ICON_SIZE,
+    shortcut_margin: 0.0,
+};
+
+const PRECISE: ItemMetrics = ItemMetrics {
+    padding: Insets::new(16.0, 12.0, 10.0, 12.0),
+    gap: 12.0,
+    trailing_icon: 24.0,
+    shortcut_margin: 6.0,
+    ..EXPRESSIVE
 };
 
 #[doc(alias = "DropdownMenuItem")]
@@ -781,7 +792,11 @@ impl<'a> MenuItem<'a> {
         let on = self.toggle.as_ref().map(|toggle| toggle.0).or(self.selected);
         let (enabled, is_on) = (self.enabled, on == Some(true));
         let expressive = group.is_some() || on.is_some();
-        let m = if expressive { &EXPRESSIVE } else { &PLAIN };
+        let m = match (expressive, theme.precise_pointer) {
+            (true, true) => &PRECISE,
+            (true, false) => &EXPRESSIVE,
+            (false, _) => &PLAIN,
+        };
 
         let colors = self.colors.unwrap_or_else(|| {
             if menu.as_ref().is_some_and(|menu| menu.vibrant) {
@@ -881,7 +896,8 @@ impl<'a> MenuItem<'a> {
             ui.provide(part(label_color, m.leading_icon), content);
             ui.provide(part(trailing_color, m.trailing_icon), |ui| {
                 if let Some(shortcut) = self.shortcut {
-                    let modifier = Modifier::new().min_size(m.trailing_icon, 0.0);
+                    let margin = Insets { end: m.shortcut_margin, ..Insets::ZERO };
+                    let modifier = Modifier::new().min_size(m.trailing_icon, 0.0).padding(margin);
                     Text::new(shortcut).modifier(modifier).show(ui);
                 }
                 ui.icon(self.trailing_icon);

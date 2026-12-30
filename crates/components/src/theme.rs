@@ -138,6 +138,7 @@ pub struct Theme {
     pub shapes: Rc<Shapes>,
     pub motion: MotionScheme,
     pub feedback: Feedback,
+    pub precise_pointer: bool,
 }
 
 impl Default for Theme {
@@ -162,6 +163,7 @@ impl Theme {
             shapes: Rc::default(),
             motion: MotionScheme::expressive(),
             feedback: Feedback::default(),
+            precise_pointer: false,
         }
     }
 
@@ -192,6 +194,12 @@ impl Theme {
 
     pub fn focus_ring(mut self, ring: FocusRing) -> Self {
         self.feedback.ring = Some(ring);
+        self
+    }
+
+    #[doc(alias = "isPrecisionPointerComponentSizingEnabled")]
+    pub fn precise_pointer(mut self, precise_pointer: bool) -> Self {
+        self.precise_pointer = precise_pointer;
         self
     }
 

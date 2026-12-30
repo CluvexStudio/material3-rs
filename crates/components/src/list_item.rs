@@ -159,7 +159,7 @@ pub struct ListItem<'a> {
     shapes: Option<ListItemShapes>,
     elevation: Elevation,
     align: Option<Cross>,
-    padding: Insets,
+    padding: Option<Insets>,
 }
 
 impl<'a> ListItem<'a> {
@@ -189,7 +189,7 @@ impl<'a> ListItem<'a> {
                 ..Elevation::flat(list::ITEM_CONTAINER_ELEVATION)
             },
             align: None,
-            padding: PADDING,
+            padding: None,
         }
     }
 
@@ -261,7 +261,7 @@ impl<'a> ListItem<'a> {
     }
 
     pub fn padding(mut self, padding: impl Into<Insets>) -> Self {
-        self.padding = padding.into();
+        self.padding = Some(padding.into());
         self
     }
 
@@ -388,7 +388,9 @@ impl<'a> ListItem<'a> {
 
         const GAP: f32 = list::ITEM_BETWEEN_SPACE;
         let part = |id: u32| Modifier::new().layout_id(id);
-        let (padding, align) = (self.padding, self.align);
+        let side = |space: f32| if theme.precise_pointer { 12.0 } else { space };
+        let usual = Insets { top: side(PADDING.top), bottom: side(PADDING.bottom), ..PADDING };
+        let (padding, align) = (self.padding.unwrap_or(usual), self.align);
         let measure = move |cx: &mut MeasureCx<'_>, c: Constraints| arrange(cx, c, padding, align);
         ui.layout(modifier, measure, |ui| {
             if let Some(leading) = self.leading {

@@ -6,11 +6,18 @@ pub struct Preferences {
     pub reveals_typing: bool,
     pub reading_time: f64,
     pub reaction_time: f64,
+    pub precise_pointer: bool,
 }
 
 impl Default for Preferences {
     fn default() -> Self {
-        Self { motion: 1.0, reveals_typing: true, reading_time: 0.0, reaction_time: 0.0 }
+        Self {
+            motion: 1.0,
+            reveals_typing: true,
+            reading_time: 0.0,
+            reaction_time: 0.0,
+            precise_pointer: cfg!(not(any(target_os = "android", target_os = "ios"))),
+        }
     }
 }
 
