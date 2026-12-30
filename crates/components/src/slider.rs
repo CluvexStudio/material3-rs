@@ -135,7 +135,7 @@ impl Scale {
             (Key::Right, Right) | (Key::Left, Left) | (Key::Down, Down) | (Key::Up, Up) => 1.0,
             (Key::Left, Right) | (Key::Right, Left) | (Key::Up, Down) | (Key::Down, Up) => -1.0,
             (Key::PageUp, Down) | (Key::PageDown, Right | Left | Up) => -page,
-            (Key::PageUp, _) | (Key::PageDown, _) => page,
+            (Key::PageUp | Key::PageDown, _) => page,
             _ => return None,
         };
         Some(value + intervals * self.interval())

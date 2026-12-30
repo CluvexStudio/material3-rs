@@ -34,9 +34,9 @@ impl Easing {
                 break;
             }
             if error > 0.0 {
-                high = t
+                high = t;
             } else {
-                low = t
+                low = t;
             }
             let s = 1.0 - t;
             let slope = 3.0 * s * s * x1 + 6.0 * s * t * (x2 - x1) + 3.0 * t * t * (1.0 - x2);
@@ -163,13 +163,14 @@ fn spring(
 
 pub trait Animate: Clone + PartialEq + 'static {
     const THRESHOLD: f32;
-    fn to_lanes(&self) -> [f32; LANES];
-    fn from_lanes(lanes: [f32; LANES]) -> Self;
+    fn to_lanes(&self) -> Lanes;
+    fn from_lanes(lanes: Lanes) -> Self;
 }
 
-pub const LANES: usize = 8;
+const LANES: usize = 8;
+pub type Lanes = [f32; LANES];
 
-fn lanes<const N: usize>(values: [f32; N]) -> [f32; LANES] {
+fn lanes<const N: usize>(values: [f32; N]) -> Lanes {
     let mut out = [0.0; LANES];
     out[..N].copy_from_slice(&values);
     out
@@ -177,50 +178,50 @@ fn lanes<const N: usize>(values: [f32; N]) -> [f32; LANES] {
 
 impl Animate for f32 {
     const THRESHOLD: f32 = 0.001;
-    fn to_lanes(&self) -> [f32; LANES] {
+    fn to_lanes(&self) -> Lanes {
         lanes([*self])
     }
-    fn from_lanes(l: [f32; LANES]) -> Self {
+    fn from_lanes(l: Lanes) -> Self {
         l[0]
     }
 }
 
 impl Animate for Point {
     const THRESHOLD: f32 = 0.1;
-    fn to_lanes(&self) -> [f32; LANES] {
+    fn to_lanes(&self) -> Lanes {
         lanes([self.x, self.y])
     }
-    fn from_lanes(l: [f32; LANES]) -> Self {
+    fn from_lanes(l: Lanes) -> Self {
         Self::new(l[0], l[1])
     }
 }
 
 impl Animate for Size {
     const THRESHOLD: f32 = 0.1;
-    fn to_lanes(&self) -> [f32; LANES] {
+    fn to_lanes(&self) -> Lanes {
         lanes([self.width, self.height])
     }
-    fn from_lanes(l: [f32; LANES]) -> Self {
+    fn from_lanes(l: Lanes) -> Self {
         Self::new(l[0], l[1])
     }
 }
 
 impl Animate for Rect {
     const THRESHOLD: f32 = 0.1;
-    fn to_lanes(&self) -> [f32; LANES] {
+    fn to_lanes(&self) -> Lanes {
         lanes([self.x0, self.y0, self.x1, self.y1])
     }
-    fn from_lanes(l: [f32; LANES]) -> Self {
+    fn from_lanes(l: Lanes) -> Self {
         Self::new(l[0], l[1], l[2], l[3])
     }
 }
 
 impl Animate for Color {
     const THRESHOLD: f32 = 0.002;
-    fn to_lanes(&self) -> [f32; LANES] {
+    fn to_lanes(&self) -> Lanes {
         lanes(self.to_oklab())
     }
-    fn from_lanes(l: [f32; LANES]) -> Self {
+    fn from_lanes(l: Lanes) -> Self {
         Self::from_oklab([l[0], l[1], l[2], l[3]])
     }
 }
@@ -283,11 +284,11 @@ impl From<f32> for Corners {
 
 impl Animate for Corners {
     const THRESHOLD: f32 = 0.01;
-    fn to_lanes(&self) -> [f32; LANES] {
+    fn to_lanes(&self) -> Lanes {
         let ([a, b, c, d], [e, f, g, h]) = (self.dp, self.full);
         [a, b, c, d, e, f, g, h]
     }
-    fn from_lanes([a, b, c, d, e, f, g, h]: [f32; LANES]) -> Self {
+    fn from_lanes([a, b, c, d, e, f, g, h]: Lanes) -> Self {
         Self { dp: [a, b, c, d], full: [e, f, g, h] }
     }
 }
@@ -300,21 +301,21 @@ enum Drive {
 
 struct Running {
     drive: Drive,
-    from: [f32; LANES],
-    to: [f32; LANES],
-    velocity: [f32; LANES],
+    from: Lanes,
+    to: Lanes,
+    velocity: Lanes,
     start: Option<f64>,
     on_end: Option<Box<dyn FnOnce()>>,
 }
 
 struct Track {
     bounds: Cell<(f32, f32)>,
-    lanes: Cell<[f32; LANES]>,
-    velocity: Cell<[f32; LANES]>,
+    lanes: Cell<Lanes>,
+    velocity: Cell<Lanes>,
     running: RefCell<Option<Running>>,
     is_scrolling: bool,
     threshold: f32,
-    publish: Box<dyn Fn([f32; LANES])>,
+    publish: Box<dyn Fn(Lanes)>,
 }
 
 thread_local! {
@@ -526,9 +527,9 @@ impl<T: Animate> Anim<T> {
 
     fn start(
         self,
-        to: [f32; LANES],
+        to: Lanes,
         drive: Drive,
-        velocity: Option<[f32; LANES]>,
+        velocity: Option<Lanes>,
         on_end: Option<Box<dyn FnOnce()>>,
     ) {
         if !self.track.is_alive() {
@@ -565,7 +566,7 @@ impl<T: Animate> Anim<T> {
         }
     }
 
-    fn settle(self, lanes: [f32; LANES]) {
+    fn settle(self, lanes: Lanes) {
         let track = self.track.peek();
         track.running.take();
         track.lanes.set(lanes);

@@ -394,7 +394,7 @@ impl<'a> Chip<'a> {
             }),
         };
         let measure = move |cx: &mut MeasureCx<'_>, c: Constraints| {
-            layout.measure(cx, c, shown.map(|shown| shown.get()))
+            layout.measure(cx, c, shown.map(material3_ui::Anim::get))
         };
         ui.layout(modifier, measure, |ui| {
             ui.provide(text, |ui| {

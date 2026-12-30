@@ -370,7 +370,7 @@ impl Core {
                 rtl: node.rtl,
                 value: semantics.value.clone(),
                 texts,
-                focused: interaction.is_some_and(|i| i.is_focused()),
+                focused: interaction.is_some_and(super::input::Interaction::is_focused),
                 semantics,
                 interaction,
                 click,

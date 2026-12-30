@@ -40,10 +40,6 @@ macro_rules! android_main {
     };
 }
 
-#[cfg(doctest)]
-#[doc = include_str!("../../../README.md")]
-struct Readme;
-
 pub mod prelude {
     pub use crate::app::{App, Error, ThemeMode};
     pub use crate::open_url;

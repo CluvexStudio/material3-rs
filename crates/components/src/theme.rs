@@ -2,7 +2,9 @@ use std::rc::Rc;
 
 use material3_icons::IconData;
 use material3_locale::{EN, Label, Locale};
-use material3_tokens::{ColorKey, MotionKey, ShapeKey, TypeKey, expressive_motion, standard_motion};
+use material3_tokens::{
+    ColorKey, MotionKey, ShapeKey, TypeKey, expressive_motion, standard_motion,
+};
 use material3_ui::{Color, Corners, Motion, TextMenu, TextStyle, Ui, Val};
 
 use crate::color::ColorScheme;

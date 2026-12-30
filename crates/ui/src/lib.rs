@@ -1,3 +1,5 @@
+#![doc = include_str!("../README.md")]
+
 mod anchored;
 mod back;
 mod canvas;
@@ -38,7 +40,7 @@ pub use input::{
 pub use layout::{Align, Arrange, Axis, Constraints, Cross, Intrinsic, Measure, MeasureCx};
 pub use lazy::{Cells, LazyList, LazyState, VisibleItem};
 pub use modifier::{Insets, Layer, Modifier, Shape};
-pub use motion::{Anim, Animate, Corners, Easing, LANES, Motion, Sample, momentum};
+pub use motion::{Anim, Animate, Corners, Easing, Lanes, Motion, Sample, momentum};
 pub use picture::{Fit, Picture};
 pub use popup::{Placement, Popup};
 pub use preferences::Preferences;

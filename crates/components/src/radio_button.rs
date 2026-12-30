@@ -1,7 +1,9 @@
 use std::rc::Rc;
 
 use material3_tokens::radio_button as t;
-use material3_ui::{Align, Brush, Color, Interaction, Modifier, Radii, Role, Semantics, Shape, Ui, Val};
+use material3_ui::{
+    Align, Brush, Color, Interaction, Modifier, Radii, Role, Semantics, Shape, Ui, Val,
+};
 
 use crate::checkbox::control;
 use crate::color::ColorScheme;

@@ -346,7 +346,7 @@ impl Picker {
         };
         match axis {
             Axis::Horizontal => {
-                Row::new().modifier(group).spaced(gap).show(ui, |ui| ui.scope(buttons))
+                Row::new().modifier(group).spaced(gap).show(ui, |ui| ui.scope(buttons));
             }
             Axis::Vertical => {
                 Column::new().modifier(group).spaced(gap).show(ui, |ui| ui.scope(buttons));

@@ -269,7 +269,7 @@ fn line(ui: &mut Ui<'_>, axis: Axis, modifier: Modifier, content: impl FnOnce(&m
     match axis {
         Axis::Horizontal => Row::new().modifier(modifier).arrange(arrange).show(ui, content),
         Axis::Vertical => {
-            Column::new().modifier(modifier).arrange(arrange).align(align).show(ui, content)
+            Column::new().modifier(modifier).arrange(arrange).align(align).show(ui, content);
         }
     }
 }

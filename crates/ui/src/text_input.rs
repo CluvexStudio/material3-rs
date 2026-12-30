@@ -930,9 +930,9 @@ impl TextInput {
             self.state.text.peek_with(|t| self.to_text(t, editor.selection.focus().index()));
         let current = (self.state.text.peek(), caret_now);
         if forward {
-            editor.undo.push(current)
+            editor.undo.push(current);
         } else {
-            editor.redo.push(current)
+            editor.redo.push(current);
         }
         editor.typing = false;
         editor.compose = None;

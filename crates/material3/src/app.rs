@@ -165,7 +165,7 @@ impl App {
             }
             let locale = locale.as_ref().map_or_else(|| system.locale.get(), Val::get);
             ui.with_locale(locale, |ui| {
-                let rtl = rtl.as_ref().map_or(ui.is_rtl(), |rtl| rtl.get());
+                let rtl = rtl.as_ref().map_or(ui.is_rtl(), material3_ui::Val::get);
                 ui.direction(rtl, |ui| {
                     theme.show(ui, |ui| {
                         let window = Surface::new().modifier(Modifier::new().fill());

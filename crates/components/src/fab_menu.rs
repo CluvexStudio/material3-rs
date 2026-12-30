@@ -224,7 +224,7 @@ impl FabMenu {
                         let shown = move || i + shown() >= count;
                         ui.with_touch_space(f32::INFINITY, |ui| {
                             ui.key(i, |ui| {
-                                self.show_item(ui, item, surface, progress.peek(), shown)
+                                self.show_item(ui, item, surface, progress.peek(), shown);
                             });
                         });
                     }
