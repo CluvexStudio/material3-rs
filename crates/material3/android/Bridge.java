@@ -13,6 +13,7 @@ import android.content.res.Resources;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
+import android.hardware.input.InputManager;
 import android.icu.text.BreakIterator;
 import android.net.Uri;
 import android.os.Build;
@@ -21,6 +22,7 @@ import android.provider.Settings;
 import android.text.Editable;
 import android.text.Selection;
 import android.text.SpannableStringBuilder;
+import android.view.InputDevice;
 import android.view.KeyCharacterMap;
 import android.view.KeyEvent;
 import android.view.MotionEvent;
@@ -65,6 +67,7 @@ public final class Bridge extends View {
     private final InputMethodManager keyboard;
     private final ClipboardManager clipboard;
     private final AccessibilityManager accessibility;
+    private final InputManager input;
     private float density;
 
     private Editable text;
@@ -85,8 +88,8 @@ public final class Bridge extends View {
 
     private static native void configured(boolean dark, float fontScale, String locale);
 
-    private static native void preferences(
-            float motion, boolean revealsTyping, float readingTime, float reactionTime);
+    private static native void preferences(float motion, boolean revealsTyping, float readingTime,
+            float reactionTime, boolean precisePointer);
 
     private static native void pointer(
             int action, int id, int tool, int buttons, float x, float y, float age);
@@ -112,6 +115,8 @@ public final class Bridge extends View {
         accessibility = (AccessibilityManager)
                 activity.getSystemService(Context.ACCESSIBILITY_SERVICE);
         accessibility.addTouchExplorationStateChangeListener(enabled -> outline(null));
+        input = (InputManager) activity.getSystemService(Context.INPUT_SERVICE);
+        input.registerInputDeviceListener(new Devices(), null);
         setWillNotDraw(true);
         setFocusable(true);
         setFocusableInTouchMode(true);
@@ -229,7 +234,41 @@ public final class Bridge extends View {
         } else if (accessibility.isTouchExplorationEnabled()) {
             reaction = Integer.MAX_VALUE;
         }
-        preferences(motion, reveals != 0, reading / 1000f, reaction / 1000f);
+        preferences(
+                motion, reveals != 0, reading / 1000f, reaction / 1000f, hasPrecisePointer());
+    }
+
+    private boolean hasPrecisePointer() {
+        boolean keyboard = false;
+        boolean mouse = false;
+        for (int id : input.getInputDeviceIds()) {
+            InputDevice device = input.getInputDevice(id);
+            if (device == null || device.isVirtual()) {
+                continue;
+            }
+            keyboard |= device.supportsSource(InputDevice.SOURCE_KEYBOARD)
+                    && device.getKeyboardType() == InputDevice.KEYBOARD_TYPE_ALPHABETIC;
+            mouse |= device.supportsSource(InputDevice.SOURCE_MOUSE)
+                    && !device.supportsSource(InputDevice.SOURCE_STYLUS);
+        }
+        return keyboard && mouse;
+    }
+
+    private final class Devices implements InputManager.InputDeviceListener {
+        @Override
+        public void onInputDeviceAdded(int id) {
+            readSettings();
+        }
+
+        @Override
+        public void onInputDeviceRemoved(int id) {
+            readSettings();
+        }
+
+        @Override
+        public void onInputDeviceChanged(int id) {
+            readSettings();
+        }
     }
 
     @Override

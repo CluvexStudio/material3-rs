@@ -327,6 +327,7 @@ const METHODS: &[NativeMethod<'static>] = &[
     native_method! {
         static fn preferences(
             motion: jfloat, reveals_typing: jboolean, reading_time: jfloat, reaction_time: jfloat,
+            precise_pointer: jboolean,
         )
     },
     native_method! {
@@ -396,9 +397,11 @@ fn preferences<'a>(
     reveals_typing: jboolean,
     reading_time: jfloat,
     reaction_time: jfloat,
+    precise_pointer: jboolean,
 ) -> Result<()> {
     let [reading_time, reaction_time] = [reading_time, reaction_time].map(f64::from);
-    let preferences = Preferences { motion, reveals_typing, reading_time, reaction_time };
+    let preferences =
+        Preferences { motion, reveals_typing, reading_time, reaction_time, precise_pointer };
     notify(Notice::Preferences(preferences))
 }
 
