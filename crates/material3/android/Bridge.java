@@ -55,7 +55,13 @@ public final class Bridge extends View {
     private static final int CANCEL = 3;
     private static final int LEAVE = 4;
 
+    private static final int LIGHT_STATUS_BAR =
+            WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS;
+    private static final int LIGHT_NAVIGATION_BAR =
+            WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+
     private final Activity activity;
+    private int lightBars;
     private final InputMethodManager keyboard;
     private final ClipboardManager clipboard;
     private final AccessibilityManager accessibility;
@@ -199,6 +205,9 @@ public final class Bridge extends View {
         super.onWindowFocusChanged(focused);
         if (focused) {
             readSettings();
+            if (Build.VERSION.SDK_INT >= 30) {
+                resendLightBars();
+            }
         }
     }
 
@@ -270,17 +279,24 @@ public final class Bridge extends View {
 
     public void setDark(boolean status, boolean navigation) {
         if (Build.VERSION.SDK_INT >= 30) {
-            int top = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS;
-            int bottom = WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
-            WindowInsetsController bars = activity.getWindow().getInsetsController();
-            if (bars != null) {
-                int light = (status ? 0 : top) | (navigation ? 0 : bottom);
-                bars.setSystemBarsAppearance(light, top | bottom);
-            }
+            lightBars = (status ? 0 : LIGHT_STATUS_BAR) | (navigation ? 0 : LIGHT_NAVIGATION_BAR);
+            setLightBars(lightBars);
         } else {
             setBars((status ? 0 : SYSTEM_UI_FLAG_LIGHT_STATUS_BAR)
                     | (navigation ? 0 : SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR));
         }
+    }
+
+    private void setLightBars(int light) {
+        WindowInsetsController bars = activity.getWindow().getInsetsController();
+        if (bars != null) {
+            bars.setSystemBarsAppearance(light, LIGHT_STATUS_BAR | LIGHT_NAVIGATION_BAR);
+        }
+    }
+
+    private void resendLightBars() {
+        setLightBars(0);
+        setLightBars(lightBars);
     }
 
     private void setBars(int flags) {
