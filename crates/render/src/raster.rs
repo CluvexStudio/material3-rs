@@ -7,6 +7,7 @@ const SINGLE_MASK: usize = 48;
 const MAX_RUN: usize = 64;
 const SLICES: usize = 16;
 const LEAST: f32 = 1.0 / 255.0;
+const TWICE: f32 = 1.1;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct Tile {
@@ -41,6 +42,7 @@ struct Edge {
     bottom: f32,
     slope: f32,
     direction: f32,
+    turns: [bool; 2],
 }
 
 impl Edge {
@@ -71,7 +73,8 @@ pub(crate) struct Rasterizer {
     near: Vec<Edge>,
     cover: Vec<Column>,
     active: Vec<bool>,
-    before: (f32, f32),
+    signs: [bool; 2],
+    above: Vec<f32>,
     cuts: Vec<f32>,
     crossings: Vec<Crossing>,
 }
@@ -87,6 +90,7 @@ impl Rasterizer {
         let Some(&last) = points.last() else { return };
         let mut previous = last;
         let mut area = 0.0;
+        let first = self.edges.len();
         for &p in points {
             area += (previous.x - last.x) * (p.y - last.y) - (p.x - last.x) * (previous.y - last.y);
             let (a, b, direction) =
@@ -95,13 +99,23 @@ impl Rasterizer {
             let height = b.y - a.y;
             let slope = (b.x - a.x) / height;
             if height > 0.0 && height.is_finite() && slope.is_finite() {
-                self.edges.push(Edge { x: a.x, top: a.y, bottom: b.y, slope, direction });
+                let (x, top, bottom, turns) = (a.x, a.y, b.y, [false; 2]);
+                self.edges.push(Edge { x, top, bottom, slope, direction, turns });
                 let area = Rect::new(a.x.min(b.x), a.y, a.x.max(b.x), b.y);
                 self.bounds = Some(self.bounds.map_or(area, |bounds| bounds.union(&area)));
             }
         }
         self.is_left |= area < 0.0;
         self.is_right |= area > 0.0;
+
+        let edges = &mut self.edges[first..];
+        for i in 0..edges.len() {
+            let pair = [i, (i + 1) % edges.len()];
+            let [here, next] = pair.map(|i| edges[i].direction);
+            if here != next {
+                pair.into_iter().for_each(|i| edges[i].turns[(here > next) as usize] = true);
+            }
+        }
     }
 
     pub fn finish(&mut self, clip: Option<Rect>) -> Mask {
@@ -122,7 +136,9 @@ impl Rasterizer {
             self.edges.sort_unstable_by(|a, b| b.top.total_cmp(&a.top));
         }
         self.near.clear();
-        self.before = (0.0, 0.0);
+        self.signs = [false; 2];
+        self.above.clear();
+        self.above.resize(w, 0.0);
         self.cover.clear();
         self.cover.resize(w + 3, [0.0; CELL]);
         let mut mask = Mask { origin: (x0 as i32, y0 as i32), ..Mask::default() };
@@ -228,14 +244,14 @@ impl Rasterizer {
             }
         }
         let last_cell = self.active.len() - 1;
-        let mut cut = [false; CELL + 1];
+        let mut turning_edges = 0;
         for edge in &self.near {
             let (left, right) = accumulate(&mut self.cover, w, from, to, edge);
             let first = (left.max(0.0) as usize / CELL).min(last_cell);
             let last = ((right.max(0.0) + 1.0) as usize / CELL).min(last_cell);
             self.active[first..=last].fill(true);
-            for y in [edge.top.max(from) - from, edge.bottom.min(to) - from] {
-                cut[y as usize] |= y != (y as usize) as f32;
+            for (y, turns) in [edge.top, edge.bottom].into_iter().zip(edge.turns) {
+                turning_edges += (turns && y > to - 1.0 && y < to) as usize;
             }
         }
 
@@ -250,16 +266,18 @@ impl Rasterizer {
             }
         }
 
-        let before = std::mem::replace(&mut self.before, (low[rows - 1], high[rows - 1]));
-        let is_unclear = |row: usize| {
-            let above = if row > 0 { (low[row - 1], high[row - 1]) } else { before };
-            let next = (row + 1).min(rows - 1);
-            let is_mixed = low[row].min(low[next]).min(above.0) < -LEAST
-                && high[row].max(high[next]).max(above.1) > LEAST;
-            is_mixed || row == next && cut[row] && self.is_left && self.is_right
-        };
+        let is_any = |values: [f32; CELL], limit: f32| values.iter().any(|v| v.abs() > limit);
+        let signs = [is_any(low, LEAST), is_any(high, LEAST)];
+        let is_mixed = [0, 1].iter().all(|i| signs[*i] || self.signs[*i]);
+        let is_mixed = is_mixed || is_any(low, TWICE) || is_any(high, TWICE);
+        let mut unclear = if is_mixed { self.meetings(w) } else { 0 };
+        if self.is_left && self.is_right && turning_edges > 2 {
+            unclear |= 1 << (rows - 1);
+        }
+        self.signs = signs;
+        self.remember(w, rows);
         let mut again = [0.0; CELL];
-        (0..rows).filter(|row| is_unclear(*row)).for_each(|row| again[row] = 1.0);
+        (0..rows).filter(|row| unclear >> row & 1 == 1).for_each(|row| again[row] = 1.0);
         if again == [0.0; CELL] {
             return;
         }
@@ -274,6 +292,36 @@ impl Rasterizer {
             for row in 0..CELL {
                 sum[row] += column[row] * again[row];
                 column[row] = column[row] * (1.0 - again[row]) + sum[row];
+            }
+        }
+    }
+
+    fn meetings(&self, w: usize) -> u32 {
+        let cells = self.above.chunks(CELL).zip(self.cover[..w].chunks(CELL)).zip(&self.active);
+        let cells = cells.filter(|(_, is_active)| **is_active);
+        let columns = cells.flat_map(|((above, cover), _)| above.iter().zip(cover));
+        let (mut meetings, mut before) = (0, [[0; 4]; 2]);
+        for (above, column) in columns {
+            let here = [
+                around(*above, column, |v| v < -LEAST),
+                around(*above, column, |v| v > LEAST),
+                around(*above, column, |v| v.abs() < 2.0 - TWICE),
+                around(*above, column, |v| v.abs() > TWICE),
+            ];
+            let near: [u32; 4] = std::array::from_fn(|i| before[0][i] | before[1][i] | here[i]);
+            meetings |= near[0] & near[1] | near[2] & near[3];
+            before = [before[1], here];
+        }
+        meetings >> 1
+    }
+
+    fn remember(&mut self, w: usize, rows: usize) {
+        let mut last = 0.0;
+        let cells = self.above.chunks_mut(CELL).zip(self.cover[..w].chunks(CELL));
+        for ((above, cover), is_active) in cells.zip(&self.active) {
+            for (above, column) in above.iter_mut().zip(cover) {
+                last = if *is_active { column[rows - 1] } else { last };
+                *above = last;
             }
         }
     }
@@ -355,6 +403,12 @@ impl Rasterizer {
             }
         }
     }
+}
+
+fn around(above: f32, column: &Column, is_it: impl Fn(f32) -> bool) -> u32 {
+    let rows = (0..CELL).fold(0, |rows, row| rows | (is_it(column[row]) as u32) << row);
+    let rows = rows << 1 | is_it(above) as u32;
+    rows | rows << 1 | rows >> 1
 }
 
 fn transpose(mut bytes: [u8; CELL * CELL]) -> [u8; CELL * CELL] {
