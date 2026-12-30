@@ -9,6 +9,7 @@ use crate::input::{FocusMove, ImeEvent, Interaction, Key, KeyEvent, move_focus};
 use crate::layout::{Axis, Constraints};
 use crate::preferences::Preferences;
 use crate::scroll::ScrollState;
+use crate::shown_text::{ShownText, Side as Beside};
 use crate::state::{State, Val, untracked};
 use crate::text::{
     self, Fonts, Ink, OBJECT, SpanStyle, TextAlign, TextLayout, TextPart, TextSpec, TextStyle,
@@ -72,9 +73,9 @@ pub struct TextState {
 
 #[derive(Default)]
 struct Editor {
-    shown: String,
+    text: String,
+    shown: ShownText,
     version: u32,
-    mask: Option<(Option<char>, Option<usize>)>,
     view: View,
     others: Vec<View>,
     selection: Selection,
@@ -301,6 +302,7 @@ pub struct TextInput {
     pub max_lines: usize,
     pub mask: Option<char>,
     pub pattern: Option<Rc<str>>,
+    pub display: Option<Rc<dyn Fn(&mut ShownText)>>,
     pub revise: Option<Rc<dyn Fn(&mut Edit)>>,
     pub accept: Option<Rc<dyn Fn(&str) -> bool>>,
     pub on_submit: Option<Rc<dyn Fn()>>,
@@ -334,6 +336,7 @@ impl TextInput {
             max_lines: usize::MAX,
             mask: None,
             pattern: None,
+            display: None,
             revise: None,
             accept: None,
             on_submit: None,
@@ -352,6 +355,10 @@ impl TextInput {
             && self.single_line == other.single_line
             && (self.min_lines, self.max_lines) == (other.min_lines, other.max_lines)
             && (self.mask, &self.pattern) == (other.mask, &other.pattern)
+            && match (&self.display, &other.display) {
+                (Some(a), Some(b)) => Rc::ptr_eq(a, b),
+                (a, b) => a.is_none() && b.is_none(),
+            }
             && (self.is_label, &self.spans) == (other.is_label, &other.spans)
             && self.parts == other.parts
     }
@@ -370,43 +377,18 @@ impl TextInput {
         self.editor().borrow().view.scroll
     }
 
-    pub(crate) fn show(&self, text: &str) -> String {
-        if text.is_empty() { String::new() } else { self.show_start(text) }
-    }
-
-    fn show_start(&self, start: &str) -> String {
+    pub(crate) fn show(&self, text: &str) -> ShownText {
         if let Some(mask) = self.mask {
-            let unmasked = self.state.unmasked.get();
-            let show = |(i, c)| if Some(i) == unmasked { c } else { mask };
-            return start.char_indices().map(show).collect();
+            return ShownText::masked(text, mask, self.state.unmasked.get());
         }
-        let Some(pattern) = &self.pattern else { return start.to_owned() };
-        let mut chars = start.chars();
-        let mut shown = String::new();
-        for c in pattern.chars() {
-            match (c, chars.as_str()) {
-                ('#', "") => return shown,
-                ('#', _) => shown.extend(chars.next()),
-                _ => shown.push(c),
-            }
+        let mut shown = match &self.pattern {
+            Some(pattern) => ShownText::patterned(text, pattern),
+            None => ShownText::new(text),
+        };
+        if let Some(display) = &self.display {
+            display(&mut shown);
         }
-        shown + chars.as_str()
-    }
-
-    fn to_shown(&self, text: &str, index: usize) -> usize {
-        let index = text.floor_char_boundary(index);
-        if text.is_empty() || (self.mask.is_none() && self.pattern.is_none()) {
-            return index;
-        }
-        self.show_start(&text[..index]).len()
-    }
-
-    fn to_text(&self, text: &str, shown: usize) -> usize {
-        if self.mask.is_none() && self.pattern.is_none() {
-            return shown.min(text.len());
-        }
-        let mut places = text.char_indices().map(|(i, _)| i);
-        places.find(|&i| self.to_shown(text, i) >= shown).unwrap_or(text.len())
+        shown
     }
 
     fn setup(&self, width: f32, compose: Option<Range<usize>>) -> Setup {
@@ -415,10 +397,10 @@ impl TextInput {
         Setup { style, spans, align, rtl, single_line, width, compose }
     }
 
-    fn spec(&self, shown: &str, setup: &Setup) -> TextSpec {
+    fn spec(&self, shown: &ShownText, setup: &Setup) -> TextSpec {
         let at = |range: &Range<usize>| {
-            let at = |i| self.state.text.with(|text| self.to_shown(text, i));
-            at(range.start)..at(range.end)
+            let start = shown.place_of(range.start);
+            start..shown.place_of(range.end).max(start)
         };
         let underline = SpanStyle { underline: true, ..Default::default() };
         let composed = setup.compose.as_ref().map(|range| (at(range), underline));
@@ -426,13 +408,13 @@ impl TextInput {
         TextSpec {
             align: setup.align,
             rtl: setup.rtl,
-            spans: spans.chain(composed).collect(),
+            spans: spans.chain(shown.spans().iter().cloned()).chain(composed).collect(),
             parts: self.parts.clone(),
-            ..TextSpec::new(shown, setup.style.clone())
+            ..TextSpec::new(&**shown, setup.style.clone())
         }
     }
 
-    fn lay_out(&self, fonts: &mut Fonts, shown: &str, setup: &Setup) -> Layout<Ink> {
+    fn lay_out(&self, fonts: &mut Fonts, shown: &ShownText, setup: &Setup) -> Layout<Ink> {
         fonts.layout_editor(&self.spec(shown, setup), setup.single_line, setup.width)
     }
 
@@ -473,11 +455,9 @@ impl TextInput {
     }
 
     fn refresh(&self, fonts: &mut Fonts, editor: &mut Editor, width: Option<f32>) -> bool {
-        let mask = Some((self.mask, self.state.unmasked.get()));
-        let old_mask = std::mem::replace(&mut editor.mask, mask);
-        let revealed = old_mask.is_some() && old_mask != mask;
         let shown = self.state.text.with(|text| self.show(text));
-        let edited = shown != editor.shown;
+        let edited = *shown != *editor.shown;
+        let restyled = shown.spans() != editor.shown.spans();
         let is_new = edited || editor.view.version != editor.version;
         let goes_on = |c: &Composition| self.state.text.with(|text| *text == c.text);
         if !editor.compose.as_ref().is_none_or(goes_on) {
@@ -487,7 +467,7 @@ impl TextInput {
         let old = editor.view.setup.as_ref();
         let width = width.or(old.map(|setup| setup.width)).unwrap_or(f32::INFINITY);
         let setup = self.setup(width, editor.composed());
-        if !is_new && old == Some(&setup) {
+        if !is_new && !restyled && old == Some(&setup) {
             return false;
         }
         editor.view.layout = self.lay_out(fonts, &shown, &setup);
@@ -495,29 +475,35 @@ impl TextInput {
         editor.view.setup = Some(setup);
         if !edited {
             editor.view.version = editor.version;
+            editor.shown = shown;
             editor.selection = editor.selection.refresh(&editor.view.layout);
             return is_new;
         }
-        let after = |cursor: Cursor| {
-            let chars = editor.shown[..cursor.index()].chars().count();
-            let at = shown.char_indices().nth(chars).filter(|_| revealed);
-            at.map_or(shown.len(), |(i, _)| i)
+        let is_same_text = self.state.text.with(|text| *text == editor.text);
+        let after = |cursor: Cursor| match is_same_text {
+            true => shown.place_of(editor.shown.own_place(cursor.index(), Beside::Before)),
+            false => shown.len(),
         };
         let (anchor, focus) = (after(editor.selection.anchor()), after(editor.selection.focus()));
         editor.shown = shown;
+        self.state.text.with(|text| editor.text.clone_from(text));
         editor.first_word = None;
         editor.version = editor.version.wrapping_add(1);
         editor.view.version = editor.version;
         self.place(editor, anchor, focus);
         self.put_tools_away();
-        !revealed
+        !is_same_text
     }
 
     fn apply_selection(&self, editor: &mut Editor) {
         if let Some(range) = editor.select.take() {
-            let at = |i| self.state.text.peek_with(|text| self.to_shown(text, i));
+            let at = |i| self.state.text.peek_with(|text| self.place_in(text, i));
             self.place(editor, at(range.start), at(range.end));
         }
+    }
+
+    fn place_in(&self, text: &str, own: usize) -> usize {
+        untracked(|| self.show(text)).place_of(text.floor_char_boundary(own))
     }
 
     fn height_of(&self, layout: &Layout<Ink>) -> f32 {
@@ -710,7 +696,7 @@ impl TextInput {
     }
 
     fn apply(&self, fonts: &mut Fonts, editor: &mut Editor, text: String, caret: usize) {
-        let caret = self.to_shown(&text, caret);
+        let caret = self.place_in(&text, caret);
         self.state.text.set(text);
         untracked(|| self.refresh(fonts, editor, None));
         self.place(editor, caret, caret);
@@ -729,6 +715,16 @@ impl TextInput {
         Selection::new(at(anchor), at(focus))
     }
 
+    fn leave_additions(&self, editor: &mut Editor, from: Option<usize>) {
+        let [anchor, focus] =
+            [editor.selection.anchor(), editor.selection.focus()].map(|cursor| cursor.index());
+        let new_anchor = editor.shown.beside_additions(anchor, from);
+        let new_focus = editor.shown.beside_additions(focus, from);
+        if (new_anchor, new_focus) != (anchor, focus) {
+            self.place(editor, new_anchor, new_focus);
+        }
+    }
+
     fn next_word(&self, editor: &Editor, right: bool, extend: bool) -> Selection {
         let (layout, s) = (&editor.view.layout, editor.selection);
         match words::step(&editor.shown, s.focus().index(), right) {
@@ -740,7 +736,9 @@ impl TextInput {
 
     fn selected(&self, editor: &Editor) -> Range<usize> {
         let range = editor.selection.text_range();
-        self.state.text.peek_with(|t| self.to_text(t, range.start)..self.to_text(t, range.end))
+        let side = if range.is_empty() { Beside::Before } else { Beside::After };
+        let start = editor.shown.own_place(range.start, side);
+        start..editor.shown.own_place(range.end, Beside::Before).max(start)
     }
 
     pub(crate) fn enter(&self, fonts: &mut Fonts, text: &str) {
@@ -775,8 +773,8 @@ impl TextInput {
         reach: impl FnOnce(&Editor, &str, &dyn Fn(usize) -> usize) -> Range<usize>,
     ) {
         let range = if editor.selection.is_collapsed() {
-            let text = self.state.text.peek();
-            reach(editor, &text, &|shown| self.to_text(&text, shown))
+            let own = |shown| editor.shown.own_place(shown, Beside::Before);
+            reach(editor, &self.state.text.peek(), &own)
         } else {
             self.selected(editor)
         };
@@ -822,7 +820,9 @@ impl TextInput {
                 _ => None,
             };
             if let Some(selection) = moved {
+                let from = s.focus().index();
                 editor.selection = selection;
+                self.leave_additions(editor, Some(from));
                 editor.typing = false;
                 return true;
             }
@@ -910,6 +910,7 @@ impl TextInput {
                 Key::Delete if editable => self.delete_forward(fonts, editor, true),
                 _ => return false,
             }
+            self.leave_additions(editor, Some(s.focus().index()));
             true
         })
     }
@@ -940,8 +941,7 @@ impl TextInput {
     fn history(&self, fonts: &mut Fonts, editor: &mut Editor, forward: bool) {
         let step = if forward { editor.redo.pop() } else { editor.undo.pop() };
         let Some((text, caret)) = step else { return };
-        let caret_now =
-            self.state.text.peek_with(|t| self.to_text(t, editor.selection.focus().index()));
+        let caret_now = editor.shown.own_place(editor.selection.focus().index(), Beside::Before);
         let current = (self.state.text.peek(), caret_now);
         if forward {
             editor.undo.push(current);
@@ -957,7 +957,9 @@ impl TextInput {
         let editor = self.state.editor();
         let editor = editor.borrow();
         let text = self.state.text.peek();
-        let at = |cursor: Cursor| self.to_text(&text, cursor.index());
+        let at = |cursor: Cursor| {
+            text.floor_char_boundary(editor.shown.own_place(cursor.index(), Beside::Before))
+        };
         let content = TextContent {
             selection: (at(editor.selection.anchor()), at(editor.selection.focus())),
             compose: editor.composed().map(|range| (range.start, range.end)),
@@ -998,7 +1000,7 @@ impl TextInput {
                 editor.compose = compose(composed);
                 editor.hide_caret = false;
                 untracked(|| self.refresh(fonts, editor, None));
-                let shown = |i| self.to_shown(&content.text, i);
+                let shown = |i| editor.shown.place_of(content.text.floor_char_boundary(i));
                 let (anchor, focus) = content.selection;
                 self.place(editor, shown(anchor), shown(focus));
             }
@@ -1033,7 +1035,7 @@ impl TextInput {
                 editor.hide_caret = !text.is_empty() && cursor.is_none();
                 untracked(|| self.refresh(fonts, editor, None));
                 if let Some((from, to)) = cursor {
-                    let at = |i: usize| self.state.text.peek_with(|t| self.to_shown(t, start + i));
+                    let at = |i: usize| editor.shown.place_of(start + i);
                     let (from, to) = (at(from), at(to));
                     self.place(editor, from, to);
                 }
@@ -1042,7 +1044,7 @@ impl TextInput {
     }
 
     fn place_text(&self, editor: &mut Editor, index: usize) {
-        let at = self.state.text.peek_with(|text| self.to_shown(text, index));
+        let at = editor.shown.place_of(index);
         self.place(editor, at, at);
     }
 
@@ -1061,6 +1063,7 @@ impl TextInput {
                 }
                 _ => Selection::line_from_point(layout, p.x, p.y),
             };
+            self.leave_additions(editor, None);
         });
     }
 
@@ -1074,6 +1077,7 @@ impl TextInput {
                 },
                 None => editor.selection.extend_to_point(&editor.view.layout, p.x, p.y),
             };
+            self.leave_additions(editor, None);
         });
     }
 
@@ -1266,6 +1270,7 @@ impl TextInput {
                     self.place(editor, anchor, focus);
                 }
             }
+            self.leave_additions(editor, None);
             editor.grip = Some(Grip { index: cursor.index(), ..grip });
         });
     }

@@ -17,6 +17,7 @@ mod preferences;
 mod root;
 mod scroll;
 mod semantics;
+mod shown_text;
 mod state;
 mod tasks;
 pub mod testing;
@@ -47,6 +48,7 @@ pub use preferences::Preferences;
 pub use root::Root;
 pub use scroll::{NestedScroll, ScrollSource, ScrollState, Scrollable, Scroller, resting_place};
 pub use semantics::{Element, RangeInfo, Role, Semantics, SetValue, Toggle};
+pub use shown_text::ShownText;
 pub use state::{State, Val, untracked};
 pub use tasks::{Sender, Sleep, sleep};
 pub use text::{

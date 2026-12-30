@@ -325,7 +325,7 @@ impl Core {
                     semantics.role.get_or_insert(Role::TextField);
                     semantics.disabled |= !input.enabled;
                     interaction = Some(input.interaction);
-                    semantics.value = Some(input.state.with(|text| input.show(text)).into());
+                    semantics.value = Some((*input.state.with(|text| input.show(text))).into());
                     editor = Some(input);
                 }
                 _ => {}
