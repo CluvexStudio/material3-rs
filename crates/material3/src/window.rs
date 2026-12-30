@@ -44,7 +44,6 @@ struct Android {
     editing: (i32, Option<Editing>),
     back: bool,
     dark: Option<[bool; 2]>,
-    suspended: bool,
     awaited: u32,
 }
 
@@ -117,14 +116,7 @@ impl Shell {
             #[cfg(feature = "accessibility")]
             proxy,
             #[cfg(target_os = "android")]
-            android: Android {
-                bridge,
-                editing: (0, None),
-                back: false,
-                dark: None,
-                suspended: false,
-                awaited: 0,
-            },
+            android: Android { bridge, editing: (0, None), back: false, dark: None, awaited: 0 },
             #[cfg(feature = "accessibility")]
             access: None,
             window: None,
@@ -444,10 +436,6 @@ impl ApplicationHandler<Message> for Shell {
     fn suspended(&mut self, _: &ActiveEventLoop) {
         self.gpu.iter_mut().for_each(Gpu::suspend);
         memory::tidy();
-        #[cfg(target_os = "android")]
-        {
-            self.android.suspended = true;
-        }
     }
 
     fn memory_warning(&mut self, _: &ActiveEventLoop) {
@@ -456,7 +444,7 @@ impl ApplicationHandler<Message> for Shell {
 
     fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
         #[cfg(target_os = "android")]
-        if self.android.suspended && self.android.bridge.is_closed() {
+        if !self.can_draw() && self.android.bridge.is_closed() {
             event_loop.exit();
         }
         let next = [self.deadline(), self.tidy].into_iter().flatten().min();
