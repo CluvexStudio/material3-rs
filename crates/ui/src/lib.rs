@@ -5,6 +5,7 @@ mod back;
 mod canvas;
 mod containers;
 mod fonts;
+mod hinge;
 mod input;
 mod layout;
 mod lazy;
@@ -33,6 +34,7 @@ pub use back::{BackEvent, BackGesture};
 pub use canvas::{Canvas, Drawing};
 pub use containers::{Column, Flow, Row, Stack};
 pub use fonts::{FindFont, FontWish, SystemFont};
+pub use hinge::Hinge;
 pub use input::{
     Click, CursorIcon, Drag, DragEvent, Event, FocusMove, ImeEvent, Interaction, Key, KeyEvent,
     Modifiers, PointerButton, PointerEvent, PointerKind, PointerType, Press, clear_focus,

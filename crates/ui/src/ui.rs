@@ -9,6 +9,7 @@ use material3_render::Color;
 
 use crate::anchored::Anchored;
 use crate::back::{BackGesture, BackHandler};
+use crate::hinge::Hinge;
 use crate::input::Interaction;
 use crate::layout::{Measure, Policy};
 use crate::lazy::Items;
@@ -707,6 +708,11 @@ impl Ui<'_> {
 
     pub fn window(&self) -> Val<material3_render::Size> {
         self.core.window.into()
+    }
+
+    #[doc(alias = "collectFoldingFeaturesAsState")]
+    pub fn hinges(&self) -> Val<Rc<[Hinge]>> {
+        self.core.hinges.into()
     }
 
     pub fn safe_area(&self) -> Insets {

@@ -7,6 +7,7 @@ use material3_render::{Affine, Color, Point, Recording, Rect, Size};
 use smallvec::SmallVec;
 
 use crate::back::BackHandler;
+use crate::hinge::Hinge;
 use crate::input::Input;
 use crate::layout::{
     Align, Axis, Constraints, Intrinsic, MeasureCx, Policy, intrinsic_box, intrinsic_linear,
@@ -219,6 +220,7 @@ pub(crate) struct Core {
     pub scale: f32,
     pub window: State<Size>,
     pub covered: State<[f32; 4]>,
+    pub hinges: State<Rc<[Hinge]>>,
     pub needs_draw: bool,
     pub redraw_at: Option<f64>,
     pub has_recordings: bool,
@@ -255,6 +257,7 @@ impl Core {
             scale: 1.0,
             window: State::new(Size::ZERO),
             covered: State::new([0.0; 4]),
+            hinges: State::new(Rc::new([])),
             needs_draw: true,
             redraw_at: None,
             has_recordings: false,

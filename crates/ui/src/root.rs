@@ -3,6 +3,7 @@ use std::sync::atomic::{AtomicU32, Ordering};
 
 use material3_render::{Color, Point, Radii, Rect, Scene, Size};
 
+use crate::hinge::Hinge;
 use crate::input::{CursorIcon, Event};
 use crate::layout::{Axis, Constraints};
 use crate::modifier::Mod;
@@ -66,6 +67,10 @@ impl Root {
             self.core.needs_draw = true;
             self.core.input.squeezed = true;
         }
+    }
+
+    pub fn set_hinges(&mut self, hinges: impl Into<Rc<[Hinge]>>) {
+        self.core.hinges.set(hinges.into());
     }
 
     pub fn set_rtl(&mut self, rtl: bool) {
