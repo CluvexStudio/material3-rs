@@ -5,8 +5,8 @@ use material3_tokens::{ColorKey, ShapeKey, filled_text_field, motion, outlined_t
 use material3_ui::{
     Align, Anim, Axis, Brush, Canvas, Click, Color, Constraints, Cross, Easing, Edit, EnterKey,
     Insets, Interaction, Intrinsic, Keyboard, Measure, MeasureCx, Modifier, Motion, Overflow,
-    Point, Rect, Role, Semantics, Shape, Size, Stack, State, TextAlign, TextInput, TextSpec,
-    TextState, Ui, Val, untracked,
+    Point, Rect, Role, Semantics, Shape, Size, Stack, State, TextAlign, TextInput, TextLayout,
+    TextSpec, TextState, Ui, Val, untracked,
 };
 
 use crate::Label;
@@ -285,6 +285,7 @@ pub struct TextField<'a> {
     pub(crate) revise: Option<Rc<dyn Fn(&mut Edit)>>,
     accept: Option<Rc<dyn Fn(&str) -> bool>>,
     on_submit: Option<Rc<dyn Fn()>>,
+    on_layout: Option<Rc<dyn Fn(&TextLayout)>>,
     style: Option<Style>,
     align: TextAlign,
     colors: Option<TextFieldColors>,
@@ -326,6 +327,7 @@ impl<'a> TextField<'a> {
             revise: None,
             accept: None,
             on_submit: None,
+            on_layout: None,
             style: None,
             align: TextAlign::Start,
             colors: None,
@@ -479,6 +481,12 @@ impl<'a> TextField<'a> {
 
     pub fn on_submit(mut self, f: impl Fn() + 'static) -> Self {
         self.on_submit = Some(Rc::new(f));
+        self
+    }
+
+    #[doc(alias = "onTextLayout")]
+    pub fn on_layout(mut self, f: impl Fn(&TextLayout) + 'static) -> Self {
+        self.on_layout = Some(Rc::new(f));
         self
     }
 
@@ -700,7 +708,11 @@ impl<'a> TextField<'a> {
                     input.revise = self.revise;
                     input.accept = self.accept;
                     input.on_submit = self.on_submit;
-                    ui.text_input(part(TEXT), input);
+                    let mut modifier = part(TEXT);
+                    if let Some(on_layout) = self.on_layout {
+                        modifier = modifier.on_text_layout(move |layout| on_layout(layout));
+                    }
+                    ui.text_input(modifier, input);
                 }
                 Content::Choice(text) => {
                     let mut spec = TextSpec::new(text, style);

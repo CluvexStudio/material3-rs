@@ -4,7 +4,7 @@ use std::rc::Rc;
 use material3_tokens::TypeKey;
 use material3_ui::{
     AutoSize, Color, Modifier, Overflow, Rect, Semantics, Size, SpanStyle, TextAlign, TextInput,
-    TextPart, TextSpec, TextStyle, Ui, Val,
+    TextLayout, TextPart, TextSpec, TextStyle, Ui, Val,
 };
 
 use crate::text_parts::{Inline, Link, Mixed, Part, link, link_style};
@@ -53,6 +53,7 @@ pub struct Text {
     inlines: Vec<Inline>,
     auto_size: Option<AutoSize>,
     selectable: bool,
+    on_layout: Option<Rc<dyn Fn(&TextLayout)>>,
 }
 
 impl<T: Into<Rc<str>>> From<T> for Text {
@@ -83,6 +84,7 @@ impl Text {
             inlines: Vec::new(),
             auto_size: None,
             selectable: false,
+            on_layout: None,
         }
     }
 
@@ -199,6 +201,12 @@ impl Text {
         self
     }
 
+    #[doc(alias = "onTextLayout")]
+    pub fn on_layout(mut self, f: impl Fn(&TextLayout) + 'static) -> Self {
+        self.on_layout = Some(Rc::new(f));
+        self
+    }
+
     #[doc(alias = "SelectionContainer")]
     pub fn selectable(mut self) -> Self {
         self.selectable = true;
@@ -231,12 +239,16 @@ impl Text {
             ..TextSpec::new(self.text.clone(), style)
         };
         let color = self.color.unwrap_or_else(|| ui.content_color());
+        let mut modifier = self.modifier;
+        if let Some(on_layout) = self.on_layout {
+            modifier = modifier.on_text_layout(move |layout| on_layout(layout));
+        }
         if self.links.is_empty() && self.inlines.is_empty() && !self.selectable {
             let spec = TextSpec { spans: self.spans.into(), ..spec };
-            return ui.text_node(self.modifier, spec, color);
+            return ui.text_node(modifier, spec, color);
         }
 
-        let Self { text, mut modifier, mut spans, links, mut inlines, .. } = self;
+        let Self { text, mut spans, links, mut inlines, .. } = self;
         ui.component(|ui| {
             let mixed = Mixed::new(&text, &mut inlines);
             let theme = ui.theme();
