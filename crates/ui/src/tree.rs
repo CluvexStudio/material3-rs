@@ -96,6 +96,12 @@ impl TextNode {
     }
 }
 
+#[derive(Clone, Copy, PartialEq)]
+pub(crate) enum Reported {
+    Place(Rect),
+    Text(u64),
+}
+
 #[derive(Clone, Copy, Debug, Default)]
 pub(crate) struct Level {
     pub size: Size,
@@ -124,7 +130,7 @@ pub(crate) struct Node {
     pub size: Size,
     pub position: Point,
     pub levels: SmallVec<[Level; 3]>,
-    pub reported: Vec<Option<Rect>>,
+    pub reported: Vec<Option<Reported>>,
     pub recording: Option<Box<Recording>>,
 }
 
@@ -342,7 +348,7 @@ impl Core {
             || node.mods.iter().zip(&mods).any(|(old, new)| old.changes_layout(new));
         let relocate = node.data != data;
         let parent = node.parent;
-        let reports = |m: &Mod| matches!(m, Mod::OnPlaced(_) | Mod::OnSize(_));
+        let reports = |m: &Mod| matches!(m, Mod::OnPlaced(_) | Mod::OnSize(_) | Mod::OnText(_));
         let start_reporting = mods.iter().any(reports) && !node.mods.iter().any(reports);
         (node.rtl, node.policy, node.data, node.z) = (rtl, policy, data, z);
         match Rc::get_mut(&mut node.mods) {
@@ -729,6 +735,22 @@ impl Core {
         let layout = result.1.clone();
         *(if probe { &mut text.probe } else { &mut text.layout }) = Some(result);
         layout
+    }
+
+    pub fn text_layout_id(&self, id: NodeId) -> Option<u64> {
+        let node = self.node(id);
+        match &node.policy {
+            Policy::Editor(input) => Some(input.layout_id()),
+            _ => Some(node.text.as_ref()?.layout.as_ref()?.1.id),
+        }
+    }
+
+    pub fn laid_out_text(&self, id: NodeId) -> Option<Rc<TextLayout>> {
+        let node = self.node(id);
+        match &node.policy {
+            Policy::Editor(input) => Some(Rc::new(input.text_layout())),
+            _ => Some(node.text.as_ref()?.layout.as_ref()?.1.clone()),
+        }
     }
 
     pub fn intrinsic(&mut self, id: NodeId, axis: Axis, kind: Intrinsic, cross: f32) -> f32 {

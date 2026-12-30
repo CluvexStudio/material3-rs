@@ -11,7 +11,7 @@ use crate::semantics::{Element, Semantics};
 use crate::state::{self, Observer, Phase, untracked};
 use crate::text::Fonts;
 use crate::text_input::Editing;
-use crate::tree::{Core, Node, NodeId};
+use crate::tree::{Core, Node, NodeId, Reported};
 use crate::ui::Ui;
 use crate::{motion, tasks};
 
@@ -377,21 +377,27 @@ impl Core {
             let mut any = false;
             for (i, m) in mods.iter().enumerate() {
                 let own = self.node(id).level_size(i).to_rect();
-                let rect = match m {
-                    Mod::OnSize(_) => own,
-                    Mod::OnPlaced(_) => self.to_window(id, i).map_rect(&own),
+                let now = match m {
+                    Mod::OnSize(_) => Some(Reported::Place(own)),
+                    Mod::OnPlaced(_) => Some(Reported::Place(self.to_window(id, i).map_rect(&own))),
+                    Mod::OnText(_) => self.text_layout_id(id).map(Reported::Text),
                     _ => continue,
                 };
                 any = true;
                 let reported = &mut self.node_mut(id).reported;
                 reported.resize(reported.len().max(i + 1), None);
-                if reported[i].replace(rect) == Some(rect) {
+                if std::mem::replace(&mut reported[i], now) == now {
                     continue;
                 }
-                match m {
-                    Mod::OnSize(f) => f(rect.size()),
-                    Mod::OnPlaced(f) => f(rect),
-                    _ => unreachable!(),
+                match (m, now) {
+                    (Mod::OnSize(f), Some(Reported::Place(rect))) => f(rect.size()),
+                    (Mod::OnPlaced(f), Some(Reported::Place(rect))) => f(rect),
+                    (Mod::OnText(f), _) => {
+                        if let Some(layout) = self.laid_out_text(id) {
+                            f(&layout);
+                        }
+                    }
+                    _ => {}
                 }
             }
             any

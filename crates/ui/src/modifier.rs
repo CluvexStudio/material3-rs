@@ -11,6 +11,7 @@ use crate::motion::{Anim, Corners};
 use crate::scroll::{NestedScroll, ScrollState, Scroller};
 use crate::semantics::Semantics;
 use crate::state::{State, Val};
+use crate::text::TextLayout;
 use crate::text_input::TextInput;
 
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -276,6 +277,7 @@ pub(crate) enum Mod {
     TextInput(Rc<TextInput>),
     OnPlaced(Rc<dyn Fn(material3_render::Rect)>),
     OnSize(Rc<dyn Fn(Size)>),
+    OnText(Rc<dyn Fn(&TextLayout)>),
     Semantics(Rc<Val<Semantics>>),
 }
 
@@ -656,6 +658,11 @@ impl Modifier {
 
     pub fn on_size(self, f: impl Fn(Size) + 'static) -> Self {
         self.push(Mod::OnSize(Rc::new(f)))
+    }
+
+    #[doc(alias = "onTextLayout")]
+    pub fn on_text_layout(self, f: impl Fn(&TextLayout) + 'static) -> Self {
+        self.push(Mod::OnText(Rc::new(f)))
     }
 
     pub fn size_into(self, state: State<Size>) -> Self {

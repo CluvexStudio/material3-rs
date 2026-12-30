@@ -50,8 +50,8 @@ pub use semantics::{Element, RangeInfo, Role, Semantics, SetValue, Toggle};
 pub use state::{State, Val, untracked};
 pub use tasks::{Sender, Sleep, sleep};
 pub use text::{
-    AutoSize, Family, Fonts, Overflow, SpanStyle, TextAlign, TextLayout, TextPart, TextSpec,
-    TextStyle,
+    AutoSize, Family, Fonts, Overflow, SpanStyle, TextAlign, TextLayout, TextLine, TextPart,
+    TextSpec, TextStyle,
 };
 pub use text_input::{
     Clipboard, Edit, Editing, EnterKey, Keyboard, TextContent, TextInput, TextState, copy_text,

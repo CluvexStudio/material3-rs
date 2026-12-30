@@ -10,7 +10,9 @@ use crate::layout::{Axis, Constraints};
 use crate::preferences::Preferences;
 use crate::scroll::ScrollState;
 use crate::state::{State, Val, untracked};
-use crate::text::{self, Fonts, Ink, OBJECT, SpanStyle, TextAlign, TextPart, TextSpec, TextStyle};
+use crate::text::{
+    self, Fonts, Ink, OBJECT, SpanStyle, TextAlign, TextLayout, TextPart, TextSpec, TextStyle,
+};
 use crate::text_tools::{Busy, End, MenuAt, Side, Tools};
 use crate::words;
 
@@ -103,6 +105,7 @@ impl Editor {
 struct View {
     field: Option<Interaction>,
     layout: Layout<Ink>,
+    layout_id: u64,
     setup: Option<Setup>,
     version: u32,
     scroll: ScrollState,
@@ -111,7 +114,7 @@ struct View {
 impl Default for View {
     fn default() -> Self {
         let (layout, scroll) = (Layout::default(), ScrollState::new(0.0));
-        Self { field: None, layout, setup: None, version: 0, scroll }
+        Self { field: None, layout, layout_id: 0, setup: None, version: 0, scroll }
     }
 }
 
@@ -445,6 +448,16 @@ impl TextInput {
         if self.is_label { self.max_lines } else { usize::MAX }
     }
 
+    pub(crate) fn layout_id(&self) -> u64 {
+        self.editor().borrow().view.layout_id
+    }
+
+    pub(crate) fn text_layout(&self) -> TextLayout {
+        let editor = self.editor();
+        let Editor { view, shown, .. } = &*editor.borrow();
+        TextLayout::of_editor(view.layout_id, &view.layout, shown, self.lines())
+    }
+
     pub(crate) fn places(&self) -> Vec<Vec<Rect>> {
         if self.parts.is_empty() {
             return Vec::new();
@@ -478,6 +491,7 @@ impl TextInput {
             return false;
         }
         editor.view.layout = self.lay_out(fonts, &shown, &setup);
+        editor.view.layout_id = TextLayout::next_id();
         editor.view.setup = Some(setup);
         if !edited {
             editor.view.version = editor.version;

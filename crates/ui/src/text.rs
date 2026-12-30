@@ -1,6 +1,7 @@
 use std::borrow::Cow;
 use std::ops::Range;
 use std::rc::Rc;
+use std::sync::atomic::{AtomicU64, Ordering};
 
 use material3_render::{Brush, Color, GlyphRun, Point, Rect, Scene, Size};
 use parley::fontique::GenericFamily;
@@ -204,16 +205,84 @@ fn inks(spans: &[(Range<usize>, SpanStyle)], len: usize) -> Vec<(Range<usize>, I
     parts.filter(|(_, ink)| *ink != Ink::default()).collect()
 }
 
+#[derive(Clone, Debug, PartialEq)]
+pub struct TextLine {
+    pub text: Range<usize>,
+    pub bounds: Rect,
+    pub baseline: f32,
+}
+
+#[doc(alias = "TextLayoutResult")]
 #[derive(Clone)]
 pub struct TextLayout {
+    pub(crate) id: u64,
     layout: Layout<Ink>,
     size: Size,
     lines: usize,
+    text: Rc<str>,
+    end: usize,
+    is_cut_off: bool,
 }
 
 impl TextLayout {
+    pub(crate) fn next_id() -> u64 {
+        static NEXT: AtomicU64 = AtomicU64::new(1);
+        NEXT.fetch_add(1, Ordering::Relaxed)
+    }
+
+    pub(crate) fn of_editor(id: u64, layout: &Layout<Ink>, text: &str, lines: usize) -> Self {
+        let lines = lines.min(layout.len());
+        let bottom = lines.checked_sub(1).and_then(|i| layout.get(i));
+        let height = bottom.map_or(0.0, |line| line.metrics().block_max_coord);
+        Self {
+            id,
+            layout: layout.clone(),
+            size: Size::new(layout.full_width(), height),
+            lines,
+            text: text.into(),
+            end: text.len(),
+            is_cut_off: layout.len() > lines,
+        }
+    }
+
+    pub fn text(&self) -> &str {
+        &self.text
+    }
+
     pub fn size(&self) -> Size {
         self.size
+    }
+
+    #[doc(alias = "hasVisualOverflow")]
+    #[doc(alias = "isLineEllipsized")]
+    pub fn is_cut_off(&self) -> bool {
+        self.is_cut_off
+    }
+
+    pub fn lines(&self) -> impl Iterator<Item = TextLine> {
+        self.layout.lines().take(self.lines).map(|line| {
+            let (text, m) = (line.text_range(), *line.metrics());
+            let left = if self.layout.is_rtl() { m.offset + m.hanging_advance } else { m.offset };
+            let width = m.advance - m.hanging_advance;
+            TextLine {
+                text: text.start.min(self.end)..text.end.min(self.end),
+                bounds: Rect::new(left, m.block_min_coord, left + width, m.block_max_coord),
+                baseline: m.baseline,
+            }
+        })
+    }
+
+    #[doc(alias = "getOffsetForPosition")]
+    pub fn index_at(&self, at: Point) -> usize {
+        Cursor::from_point(&self.layout, at.x, at.y).index().min(self.end)
+    }
+
+    #[doc(alias = "getCursorRect")]
+    pub fn caret(&self, index: usize) -> Rect {
+        let index = self.text.floor_char_boundary(index.min(self.end));
+        let caret = Cursor::from_byte_index(&self.layout, index, Affinity::Downstream);
+        let r = caret.geometry(&self.layout, 0.0);
+        Rect::new(r.x0 as f32, r.y0 as f32, r.x1 as f32, r.y1 as f32)
     }
 
     pub fn first_baseline(&self) -> f32 {
@@ -230,6 +299,8 @@ impl TextLayout {
         self.lines
     }
 
+    #[doc(alias = "getPathForRange")]
+    #[doc(alias = "getBoundingBox")]
     pub fn rects(&self, range: Range<usize>) -> Vec<Rect> {
         rects(&self.layout, self.lines, range)
     }
@@ -472,8 +543,9 @@ impl Fonts {
             layout.len() > spec.max_lines || layout.width() > max_width + 0.01
         };
         let width = outer_width(&layout, min_width, max_width);
-        if spec.overflow == Overflow::Ellipsis && overflows(&layout) {
-            layout = self.ellipsize(spec, layout, width, max_width, overflows);
+        let (mut end, mut is_cut_off) = (spec.text.len(), overflows(&layout));
+        if spec.overflow == Overflow::Ellipsis && is_cut_off {
+            (layout, end) = self.ellipsize(spec, layout, width, max_width, overflows);
         }
 
         let lines = layout.len().min(spec.max_lines);
@@ -485,7 +557,9 @@ impl Fonts {
             let line_height = spec.style.line_height.unwrap_or(spec.style.size * 1.2);
             height += line_height * (spec.min_lines - lines) as f32;
         }
-        TextLayout { layout, size: Size::new(width, height), lines }
+        is_cut_off |= layout.width() > width + 0.01;
+        let (id, size, text) = (TextLayout::next_id(), Size::new(width, height), spec.text.clone());
+        TextLayout { id, layout, size, lines, text, end, is_cut_off }
     }
 
     fn ellipsize(
@@ -495,26 +569,26 @@ impl Fonts {
         min_width: f32,
         max_width: f32,
         overflows: impl Fn(&Layout<Ink>) -> bool,
-    ) -> Layout<Ink> {
+    ) -> (Layout<Ink>, usize) {
         let last = full.get(full.len().min(spec.max_lines).saturating_sub(1));
         let limit = last.map_or(0, |line| line.text_range().end);
         let cuts: Vec<usize> =
             spec.text[..limit].char_indices().map(|(i, _)| i).chain([limit]).collect();
         let mut try_cut = |cut: usize| {
-            let text = format!("{}…", spec.text[..cut].trim_end());
-            let mut layout = self.shape(spec, &text);
+            let left = spec.text[..cut].trim_end();
+            let mut layout = self.shape(spec, &format!("{left}…"));
             break_lines(&mut layout, spec, min_width, max_width);
-            layout
+            (layout, left.len())
         };
         let (mut low, mut high) = (0, cuts.len() - 1);
         let mut best = try_cut(cuts[low]);
         while low < high {
             let mid = (low + high).div_ceil(2);
-            let layout = try_cut(cuts[mid]);
-            if overflows(&layout) {
+            let cut = try_cut(cuts[mid]);
+            if overflows(&cut.0) {
                 high = mid - 1;
             } else {
-                (low, best) = (mid, layout);
+                (low, best) = (mid, cut);
             }
         }
         best
