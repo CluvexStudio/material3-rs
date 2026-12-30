@@ -403,25 +403,29 @@ pub(crate) fn measure_linear(
 ) -> Size {
     let count = cx.len();
     let (main_min, main_max, cross_min, cross_max) = c.along(axis);
-    let gap = cx.round(arrange.gap());
-    let gaps = gap * count.saturating_sub(1) as f32;
+    let spacing = cx.round(arrange.gap());
 
-    let mut used = gaps;
-    let mut total_weight = 0.0;
+    let (mut used, mut last_gap) = (0.0, 0.0);
+    let (mut total_weight, mut weighted) = (0.0, 0);
     for i in 0..count {
         let weight = cx.core.node(cx.children[i]).data.weight;
         if weight > 0.0 {
             total_weight += weight;
+            weighted += 1;
             continue;
         }
         let limit = (main_max - used).max(0.0);
         let size = cx.measure(i, Constraints::from_axis(axis, (0.0, limit), (0.0, cross_max)));
-        used += axis.main(size);
+        last_gap = spacing.min((limit - axis.main(size)).max(0.0));
+        used += axis.main(size) + last_gap;
     }
-    if total_weight > 0.0 {
+    if weighted == 0 {
+        used -= last_gap;
+    } else {
         let target = if main_max.is_finite() { main_max } else { main_min };
-        let free = (target - used).max(0.0);
-        let mut left = free;
+        let rest = (main_max - used).max(0.0);
+        used += (spacing * (weighted - 1) as f32).min(rest);
+        let mut left = (target - used).max(0.0);
         let mut weight_left = total_weight;
         for i in 0..count {
             let data = cx.core.node(cx.children[i]).data;
@@ -473,10 +477,14 @@ pub(crate) fn measure_linear(
             }
         };
         let extent = axis.main(size);
+        let room = (main_size - extent).max(0.0);
+        if spacing != 0.0 {
+            at = at.min(room);
+        }
         let main = if rtl && axis == Axis::Horizontal { main_size - at - extent } else { at };
         let p = axis.point(main, offset);
         cx.place(i, p.x, p.y);
-        at += extent + gap + between;
+        at += extent + spacing.min((room - at).max(0.0)) + between;
     }
     axis.size(main_size, cross_size)
 }
