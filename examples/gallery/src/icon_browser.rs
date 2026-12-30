@@ -42,8 +42,8 @@ pub fn show(ui: &mut Ui<'_>) {
             .padding(Insets::new(EDGE, 8.0, EDGE, bottom))
             .modifier(Modifier::new().weight(1.0).fill_width())
             .show(ui, move |ui, i| {
-                let (name, plain, filled) = icons::ALL[found[i]];
-                let icon = if is_filled.get() { filled } else { plain };
+                let (name, plain) = icons::ALL[found[i]];
+                let icon = if is_filled.get() { plain.filled() } else { plain };
                 let index = found[i];
                 let open = move || {
                     chosen.set(index);
@@ -90,7 +90,7 @@ fn cell(
 
 fn details(ui: &mut Ui<'_>, index: usize) {
     let style = Style::of(ui);
-    let (name, plain, filled) = icons::ALL[index];
+    let (name, plain) = icons::ALL[index];
     let underscore = if starts_with_digit(name) { "_" } else { "" };
     let constant = format!("{underscore}{}", name.to_uppercase());
     let edges = Insets::new(24.0, 0.0, 24.0, 24.0);
@@ -98,7 +98,7 @@ fn details(ui: &mut Ui<'_>, index: usize) {
         Row::new().spaced(16.0).align(Cross::CENTER).show(ui, |ui| {
             let [aqua, _, violet, ..] = style.pastels;
             badge(ui, plain, MaterialShape::Cookie9Sided, aqua, 88.0);
-            badge(ui, filled, MaterialShape::Clover4Leaf, violet, 88.0);
+            badge(ui, plain.filled(), MaterialShape::Clover4Leaf, violet, 88.0);
             Text::new(name.replace('_', " "))
                 .style(TypeKey::TitleLargeEmphasized)
                 .modifier(Modifier::new().weight(1.0))
@@ -106,7 +106,7 @@ fn details(ui: &mut Ui<'_>, index: usize) {
         });
         let code = format!(
             "Icon::new(icons::{constant}).show(ui);\n\
-             Icon::new(icons::filled::{constant}).show(ui);"
+             Icon::new(icons::{constant}.filled()).show(ui);"
         );
         code::show(ui, &code);
     });

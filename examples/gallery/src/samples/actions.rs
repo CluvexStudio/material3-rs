@@ -41,13 +41,13 @@ pub fn icon_button_styles(ui: &mut Ui<'_>) {
 pub fn icon_button_toggle(ui: &mut Ui<'_>) {
     let likes = ui.remember(|| true);
     IconButton::tonal(icons::FAVORITE, "Like")
-        .checked_icon(icons::filled::FAVORITE)
+        .checked_icon(icons::FAVORITE.filled())
         .size(ButtonSize::Medium)
         .toggle(likes.get(), move |on| likes.set(on))
         .show(ui);
     let keeps = ui.remember(|| false);
     IconButton::filled(icons::BOOKMARK, "Keep")
-        .checked_icon(icons::filled::BOOKMARK)
+        .checked_icon(icons::BOOKMARK.filled())
         .size(ButtonSize::Medium)
         .toggle(keeps.get(), move |on| keeps.set(on))
         .show(ui);

@@ -57,7 +57,7 @@ pub fn text_parts(ui: &mut Ui<'_>) {
             SpanStyle { weight: Some(700.0), ..SpanStyle::default() },
         )
         .inline("heart", 18.0, 18.0, move |ui| {
-            Icon::new(icons::filled::FAVORITE).size(18.0).tint(color).show(ui);
+            Icon::new(icons::FAVORITE.filled()).size(18.0).tint(color).show(ui);
         })
         .selectable()
         .show(ui);

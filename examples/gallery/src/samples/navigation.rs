@@ -5,9 +5,9 @@ use material3::prelude::*;
 use crate::art::{NAMES, picture};
 
 const PLACES: [(IconData, IconData, &str); 3] = [
-    (icons::HOME, icons::filled::HOME, "Home"),
-    (icons::SEARCH, icons::filled::SEARCH, "Search"),
-    (icons::PERSON, icons::filled::PERSON, "Profile"),
+    (icons::HOME, icons::HOME.filled(), "Home"),
+    (icons::SEARCH, icons::SEARCH.filled(), "Search"),
+    (icons::PERSON, icons::PERSON.filled(), "Profile"),
 ];
 
 fn lakes(ui: &mut Ui<'_>) {

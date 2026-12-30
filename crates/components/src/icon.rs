@@ -2,23 +2,57 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use material3_icons::IconData;
-use material3_ui::{Affine, Brush, Canvas, Color, Modifier, Path, Role, Semantics, Ui, Val};
+use material3_icons::{IconData, Pen};
+use material3_ui::{
+    Affine, Brush, Canvas, Color, Modifier, Path, PathBuilder, Point, Role, Semantics, Ui, Val,
+};
 
 use crate::theme::Material;
 
+const MOST_PATHS: usize = 1000;
+
 thread_local! {
-    static PATHS: RefCell<HashMap<(usize, usize), Path>> = RefCell::default();
+    static PATHS: RefCell<HashMap<IconData, Path>> = RefCell::default();
+}
+
+struct Tracer<'a>(&'a mut PathBuilder);
+
+impl Pen for Tracer<'_> {
+    fn move_to(&mut self, x: f32, y: f32) {
+        self.0.move_to(Point::new(x, y));
+    }
+
+    fn line_to(&mut self, x: f32, y: f32) {
+        self.0.line_to(Point::new(x, y));
+    }
+
+    fn quad_to(&mut self, cx: f32, cy: f32, x: f32, y: f32) {
+        self.0.quad_to(Point::new(cx, cy), Point::new(x, y));
+    }
+
+    fn close(&mut self) {
+        self.0.close();
+    }
+}
+
+fn trace(icon: &IconData) -> Path {
+    let mut is_symbol = false;
+    let path = Path::build(|path| is_symbol = icon.trace(&mut Tracer(path)));
+    if is_symbol {
+        return path;
+    }
+    match Path::from_svg(&icon.path()) {
+        Ok(path) => path,
+        Err(error) => panic!("invalid path data in an icon: {error}"),
+    }
 }
 
 fn path(icon: &IconData) -> Path {
-    PATHS.with(|paths| {
-        let key = (icon.path.as_ptr() as usize, icon.path.len());
-        let parse = || match Path::from_svg(icon.path) {
-            Ok(path) => path,
-            Err(error) => panic!("invalid path data in an icon: {error}"),
-        };
-        paths.borrow_mut().entry(key).or_insert_with(parse).clone()
+    PATHS.with_borrow_mut(|paths| {
+        if paths.len() > MOST_PATHS {
+            paths.clear();
+        }
+        paths.entry(*icon).or_insert_with(|| trace(icon)).clone()
     })
 }
 
@@ -26,8 +60,8 @@ pub fn draw_icon(c: &mut Canvas<'_>, icon: &IconData, color: Color) {
     if color.a <= 0.0 {
         return;
     }
-    let [left, top, width, height] = icon.view_box;
-    let (size, flip) = (c.size(), icon.mirrored && c.is_rtl());
+    let [left, top, width, height] = icon.view_box();
+    let (size, flip) = (c.size(), icon.is_mirrored() && c.is_rtl());
     let scale = (size.width / width).min(size.height / height);
     let center = c.center();
     let outer = c.current_transform();

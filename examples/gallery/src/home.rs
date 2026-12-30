@@ -145,9 +145,9 @@ fn tiles(ui: &mut Ui<'_>, gallery: Gallery) {
     let open = move || gallery.tab.set(Tab::Icons);
     preview(ui, "07", all_icons, open, |ui| {
         Row::new().spaced(6.0).show(ui, |ui| {
-            Icon::new(icons::filled::STAR).show(ui);
-            Icon::new(icons::filled::BOLT).show(ui);
-            Icon::new(icons::filled::MUSIC_NOTE).show(ui);
+            Icon::new(icons::STAR.filled()).show(ui);
+            Icon::new(icons::BOLT.filled()).show(ui);
+            Icon::new(icons::MUSIC_NOTE.filled()).show(ui);
         });
     });
 
@@ -255,7 +255,7 @@ fn landscapes(ui: &mut Ui<'_>) {
 fn likes(ui: &mut Ui<'_>) {
     let likes = ui.remember(|| true);
     IconButton::tonal(icons::FAVORITE, "Like")
-        .checked_icon(icons::filled::FAVORITE)
+        .checked_icon(icons::FAVORITE.filled())
         .size(ButtonSize::Medium)
         .toggle(likes.get(), move |on| likes.set(on))
         .show(ui);

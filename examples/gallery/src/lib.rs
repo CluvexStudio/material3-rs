@@ -37,15 +37,15 @@ enum Tab {
 
 impl Tab {
     const ALL: [(Self, IconData, IconData, &'static str); 4] = [
-        (Self::Home, icons::HOME, icons::filled::HOME, "Home"),
+        (Self::Home, icons::HOME, icons::HOME.filled(), "Home"),
         (
             Self::Components,
             icons::WIDGETS,
-            icons::filled::WIDGETS,
+            icons::WIDGETS.filled(),
             "Components",
         ),
         (Self::Icons, icons::EMOJI_SYMBOLS, icons::EMOJI_SYMBOLS, "Icons"),
-        (Self::Looks, icons::PALETTE, icons::filled::PALETTE, "Looks"),
+        (Self::Looks, icons::PALETTE, icons::PALETTE.filled(), "Looks"),
     ];
 }
 

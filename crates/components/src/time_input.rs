@@ -1,6 +1,6 @@
 use std::rc::Rc;
 
-use material3_icons::filled;
+use material3_icons::{ACCESS_TIME, KEYBOARD, SWIPE_VERTICAL};
 use material3_locale::{Label, Locale};
 use material3_tokens::{TypeKey, time_input as token};
 use material3_ui::{
@@ -294,11 +294,11 @@ pub(crate) fn mode_button(ui: &mut Ui<'_>, mode: State<TimePickerMode>, other: T
     ui.scope(move |ui| {
         let input = TimePickerMode::Input;
         let (next, label, icon) = match other {
-            _ if mode.get() != input => (input, Label::TimePickerToggleKeyboard, filled::KEYBOARD),
+            _ if mode.get() != input => (input, Label::TimePickerToggleKeyboard, KEYBOARD.filled()),
             TimePickerMode::Scroll => {
-                (other, Label::TimePickerToggleScroll, filled::SWIPE_VERTICAL)
+                (other, Label::TimePickerToggleScroll, SWIPE_VERTICAL.filled())
             }
-            _ => (other, Label::TimePickerToggleTouch, filled::ACCESS_TIME),
+            _ => (other, Label::TimePickerToggleTouch, ACCESS_TIME.filled()),
         };
         let button = IconButton::standard(icon, ui.label(label)).on_click(move || mode.set(next));
         ui.with_color(ui.colors().on_surface_variant, |ui| button.tooltip().show(ui));
