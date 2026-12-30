@@ -1,10 +1,15 @@
 [package]
 name = "material3-render"
-description = "Display list, path rasteriser and GPU/CPU renderers"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+repository.workspace = true
+description = "Draws user interfaces with OpenGL ES, wgpu or the processor alone"
+readme = "README.md"
+keywords = ["renderer", "2d", "opengl", "rasterizer", "gui"]
+categories = ["rendering", "graphics"]
+include = ["/src", "/README.md", "/LICENSE", "/NOTICE"]
 
 [features]
 formats = ["dep:image"]

@@ -1,12 +1,15 @@
 [package]
 name = "material3-tokens"
-description = "Material 3 Expressive design tokens, generated from upstream"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-
-[dependencies]
+repository.workspace = true
+description = "The design tokens of Material 3 Expressive as constants"
+readme = "README.md"
+keywords = ["material", "design-tokens", "theme", "gui"]
+categories = ["gui"]
+include = ["/src", "/README.md", "/LICENSE", "/NOTICE"]
 
 [lints]
 workspace = true

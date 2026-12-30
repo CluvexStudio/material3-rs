@@ -1,12 +1,15 @@
 [package]
 name = "material3-shapes"
-description = "Rounded polygons, shape morphing and the Material Expressive shape library"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-
-[dependencies]
+repository.workspace = true
+description = "Rounded polygons, shape morphing and the 35 shapes of Material 3 Expressive"
+readme = "README.md"
+keywords = ["material", "shapes", "morph", "animation", "bezier"]
+categories = ["graphics", "gui"]
+include = ["/src", "/README.md", "/LICENSE", "/NOTICE"]
 
 [lints]
 workspace = true

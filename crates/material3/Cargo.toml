@@ -1,10 +1,15 @@
 [package]
 name = "material3"
-description = "Material 3 Expressive UI framework for Rust"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+repository.workspace = true
+description = "Material 3 Expressive user interfaces for Android and the desktop, in nothing but Rust"
+readme = "README.md"
+keywords = ["material", "gui", "ui", "android", "expressive"]
+categories = ["gui"]
+include = ["/src", "/android", "/README.md", "/LICENSE", "/NOTICE"]
 
 [features]
 default = ["accessibility", "complex-scripts", "desktop-settings", "images", "system-locale"]
@@ -41,6 +46,9 @@ zbus = { workspace = true, optional = true }
 accesskit_android = { workspace = true, optional = true }
 jni.workspace = true
 winit = { workspace = true, features = ["android-native-activity"] }
+
+[package.metadata.docs.rs]
+all-features = true
 
 [lints]
 workspace = true

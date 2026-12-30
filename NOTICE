@@ -1,0 +1,87 @@
+material3
+
+This product contains material from the following projects. All code that comes from them was written
+again in Rust, so no file is the same as the original.
+
+Material Color Utilities
+https://github.com/material-foundation/material-color-utilities
+Copyright Google LLC
+Apache License 2.0
+
+    crates/color/src/blend.rs                    kotlin/blend/Blend.kt
+    crates/color/src/contrast.rs                 kotlin/contrast/Contrast.kt and dynamiccolor/DynamicColor.kt
+    crates/color/src/convert.rs                  kotlin/utils/ColorUtils.kt
+    crates/color/src/dislike.rs                  kotlin/dislike/DislikeAnalyzer.kt
+    crates/color/src/dynamic/contrast_curve.rs   kotlin/dynamiccolor/ContrastCurve.kt
+    crates/color/src/dynamic/mod.rs              kotlin/dynamiccolor/ColorSpec.kt, Variant.kt and DynamicScheme.kt
+    crates/color/src/dynamic/palettes.rs         kotlin/dynamiccolor/DynamicScheme.kt and kotlin/scheme/SchemeContent.kt
+    crates/color/src/dynamic/palettes_2021.rs    kotlin/dynamiccolor/ColorSpec2021.kt
+    crates/color/src/dynamic/palettes_2025.rs    kotlin/dynamiccolor/ColorSpec2025.kt
+    crates/color/src/dynamic/palettes_2026.rs    kotlin/scheme/SchemeCmf.kt
+    crates/color/src/dynamic/resolver.rs         kotlin/dynamiccolor/DynamicColor.kt, ColorSpec2021.kt and ColorSpec2025.kt
+    crates/color/src/dynamic/role.rs             kotlin/dynamiccolor/MaterialDynamicColors.kt
+    crates/color/src/dynamic/roles_2021.rs       kotlin/dynamiccolor/ColorSpec2021.kt
+    crates/color/src/dynamic/roles_2025.rs       kotlin/dynamiccolor/ColorSpec2025.kt
+    crates/color/src/dynamic/roles_2026.rs       kotlin/dynamiccolor/ColorSpec2026.kt
+    crates/color/src/dynamic/scheme.rs           kotlin/dynamiccolor/DynamicScheme.kt and kotlin/scheme
+    crates/color/src/dynamic/tone_search.rs      kotlin/dynamiccolor/ColorSpec2021.kt and ColorSpec2025.kt
+    crates/color/src/extract.rs                  typescript/utils/image_utils.ts
+    crates/color/src/hct/cam16.rs                kotlin/hct/Cam16.kt
+    crates/color/src/hct/critical_planes.rs      kotlin/hct/HctSolver.kt
+    crates/color/src/hct/mod.rs                  kotlin/hct/Hct.kt
+    crates/color/src/hct/solver.rs               kotlin/hct/HctSolver.kt
+    crates/color/src/hct/viewing_conditions.rs   kotlin/hct/ViewingConditions.kt
+    crates/color/src/linearized.rs               kotlin/utils/ColorUtils.kt
+    crates/color/src/math.rs                     kotlin/utils/MathUtils.kt
+    crates/color/src/palette.rs                  kotlin/palettes/TonalPalette.kt and CorePalettes.kt
+    crates/color/src/quantize/mod.rs             kotlin/quantize/QuantizerCelebi.kt
+    crates/color/src/quantize/pixel_counts.rs    kotlin/quantize/PixelCounts.kt
+    crates/color/src/quantize/wsmeans.rs         kotlin/quantize/QuantizerWsmeans.kt
+    crates/color/src/quantize/wu.rs              kotlin/quantize/QuantizerWu.kt
+    crates/color/src/score.rs                    kotlin/score/Score.kt
+    crates/color/src/temperature.rs              kotlin/temperature/TemperatureCache.kt
+
+AndroidX
+https://android.googlesource.com/platform/frameworks/support
+Copyright The Android Open Source Project
+Apache License 2.0
+
+    Ported from androidx.graphics.shapes, if nothing else is said:
+
+    crates/shapes/src/corner.rs                  RoundedPolygon.kt
+    crates/shapes/src/cubic.rs                   Cubic.kt
+    crates/shapes/src/detect.rs                  FeatureDetector.kt and PolygonValidation.kt
+    crates/shapes/src/feature.rs                 Features.kt
+    crates/shapes/src/generators.rs              Shapes.kt and RoundedPolygon.kt
+    crates/shapes/src/mapping.rs                 FeatureMapping.kt and FloatMapping.kt
+    crates/shapes/src/material.rs                androidx.compose.material3 MaterialShapes.kt
+    crates/shapes/src/math.rs                    Utils.kt
+    crates/shapes/src/measure.rs                 PolygonMeasure.kt
+    crates/shapes/src/morph.rs                   Morph.kt
+    crates/shapes/src/point.rs                   Point.kt and Utils.kt
+    crates/shapes/src/polygon.rs                 RoundedPolygon.kt
+    crates/shapes/src/rounding.rs                CornerRounding.kt
+    crates/shapes/src/serialize.rs               FeatureSerializer.kt
+    crates/shapes/src/svg.rs                     SvgPathParser.kt
+
+    crates/tokens                                made of androidx.compose.material3.tokens
+    crates/locale                                labels of androidx.compose.material3
+    crates/ui, crates/components                 look and behaviour of androidx.compose and
+                                                 androidx.compose.material3
+
+Material Symbols (crates/icons)
+https://github.com/google/material-design-icons
+Copyright Google LLC
+Apache License 2.0
+
+Roboto (crates/ui/fonts)
+Copyright 2011 The Roboto Project Authors
+SIL Open Font License 1.1
+
+Google Sans Flex (examples/gallery)
+Copyright 2015 The Google Sans Flex Authors
+SIL Open Font License 1.1
+
+Unicode CLDR (crates/locale)
+Copyright Unicode, Inc.
+Unicode License V3

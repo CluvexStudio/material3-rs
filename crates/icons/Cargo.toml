@@ -1,10 +1,15 @@
 [package]
 name = "material3-icons"
-description = "Material Symbols as path data; unused icons cost nothing"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
-license = "Apache-2.0"
+license.workspace = true
+repository.workspace = true
+description = "All 4,300 Material Symbols as paths; icons that are not used cost nothing"
+readme = "README.md"
+keywords = ["material", "icons", "symbols", "svg", "gui"]
+categories = ["gui", "graphics"]
+include = ["/src", "/README.md", "/LICENSE", "/NOTICE"]
 
 [lints]
 workspace = true

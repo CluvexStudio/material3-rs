@@ -1,3 +1,5 @@
+#![doc = include_str!("../README.md")]
+
 #[allow(clippy::invisible_characters)]
 mod generated;
 

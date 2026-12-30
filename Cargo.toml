@@ -8,6 +8,7 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.96"
 license = "Apache-2.0"
+repository = "https://github.com/CluvexStudio/material3"
 
 [workspace.lints.clippy]
 type_complexity = "allow"
@@ -15,15 +16,15 @@ manual_clamp = "allow"
 missing_safety_doc = "allow"
 
 [workspace.dependencies]
-material3-color = { path = "crates/color" }
-material3-shapes = { path = "crates/shapes" }
-material3-tokens = { path = "crates/tokens" }
-material3-render = { path = "crates/render" }
-material3-ui = { path = "crates/ui" }
-material3-icons = { path = "crates/icons" }
-material3-locale = { path = "crates/locale" }
-material3-components = { path = "crates/components" }
-material3 = { path = "crates/material3" }
+material3-color = { path = "crates/color", version = "0.1.0" }
+material3-shapes = { path = "crates/shapes", version = "0.1.0" }
+material3-tokens = { path = "crates/tokens", version = "0.1.0" }
+material3-render = { path = "crates/render", version = "0.1.0" }
+material3-ui = { path = "crates/ui", version = "0.1.0" }
+material3-icons = { path = "crates/icons", version = "0.1.0" }
+material3-locale = { path = "crates/locale", version = "0.1.0" }
+material3-components = { path = "crates/components", version = "0.1.0" }
+material3 = { path = "crates/material3", version = "0.1.0" }
 
 bytemuck = { version = "1.25", features = ["derive"] }
 smallvec = { version = "1.16", features = ["union", "const_generics"] }

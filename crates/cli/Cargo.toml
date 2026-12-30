@@ -1,10 +1,15 @@
 [package]
 name = "cargo-material"
-description = "Creates applications with material3 and packs them for Android, without Gradle"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
+repository.workspace = true
+description = "Creates applications with material3 and packs them for Android, without Gradle"
+readme = "README.md"
+keywords = ["android", "apk", "material", "gui", "cargo-subcommand"]
+categories = ["development-tools::cargo-plugins"]
+include = ["/src", "/README.md", "/LICENSE", "/NOTICE"]
 
 [dependencies]
 serde_json.workspace = true

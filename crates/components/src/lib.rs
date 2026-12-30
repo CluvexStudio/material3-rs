@@ -1,3 +1,5 @@
+#![doc = include_str!("../README.md")]
+
 mod app_bar;
 mod app_bar_items;
 mod badge;

@@ -1,12 +1,15 @@
 [package]
 name = "material3-color"
-description = "HCT colour science and Material dynamic colour schemes"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
 license.workspace = true
-
-[dependencies]
+repository.workspace = true
+description = "HCT colour science and Material dynamic colour schemes, without dependencies"
+readme = "README.md"
+keywords = ["material", "color", "hct", "palette", "theme"]
+categories = ["graphics", "gui"]
+include = ["/src", "/README.md", "/LICENSE", "/NOTICE"]
 
 [lints]
 workspace = true

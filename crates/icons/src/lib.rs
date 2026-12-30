@@ -1,3 +1,5 @@
+#![doc = include_str!("../README.md")]
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct IconData {
     pub path: &'static str,
