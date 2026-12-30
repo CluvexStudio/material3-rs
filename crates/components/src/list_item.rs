@@ -1,6 +1,5 @@
 use std::rc::Rc;
 
-use material3_icons::IconData;
 use material3_tokens::{ColorKey, TypeKey, list, reorder_list};
 use material3_ui::{
     Axis, Color, Constraints, Corners, Cross, Insets, Interaction, Intrinsic, MeasureCx, Modifier,
@@ -9,6 +8,7 @@ use material3_ui::{
 
 use crate::button::{Toggling, toggling_click};
 use crate::color::ColorScheme;
+use crate::icon::ToIcon;
 use crate::ripple::morph;
 use crate::setters::{Slot, setters, slots};
 use crate::surface::{Elevation, Surface};
@@ -208,11 +208,13 @@ impl<'a> ListItem<'a> {
         trailing
     }
 
-    pub fn leading_icon(self, icon: IconData) -> Self {
+    pub fn leading_icon(self, icon: impl ToIcon) -> Self {
+        let icon = icon.to_icon();
         self.leading(move |ui| ui.icon(icon))
     }
 
-    pub fn trailing_icon(self, icon: IconData) -> Self {
+    pub fn trailing_icon(self, icon: impl ToIcon) -> Self {
+        let icon = icon.to_icon();
         self.trailing(move |ui| ui.icon(icon))
     }
 

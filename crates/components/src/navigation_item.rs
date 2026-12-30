@@ -1,6 +1,5 @@
 use std::rc::Rc;
 
-use material3_icons::IconData;
 use material3_tokens::{
     navigation_bar as bar, navigation_bar_horizontal_item as bar_beside,
     navigation_bar_vertical_item as bar_below, navigation_rail_collapsed as collapsed,
@@ -14,7 +13,7 @@ use material3_ui::{
 
 use crate::badge::{Badge, corner};
 use crate::color::ColorScheme;
-use crate::icon::Icon;
+use crate::icon::{Icon, IconSource, ToIcon};
 use crate::navigation_drawer::NavigationDrawerItem;
 use crate::ripple::{Area, feedback, focus_ring};
 use crate::setters::{Slot, setters};
@@ -139,8 +138,8 @@ impl NavigationItemColors {
 #[doc(alias = "FloatingNavigationBarItem")]
 #[must_use = "call `show` to add the item"]
 pub struct NavigationItem {
-    pub(crate) icon: Option<IconData>,
-    selected_icon: Option<IconData>,
+    pub(crate) icon: Option<IconSource>,
+    selected_icon: Option<IconSource>,
     pub(crate) label: Rc<str>,
     pub(crate) badge: Option<Badge>,
     pub(crate) selected: bool,
@@ -152,9 +151,9 @@ pub struct NavigationItem {
 }
 
 impl NavigationItem {
-    pub fn new(icon: impl Into<Option<IconData>>, label: impl Into<Rc<str>>) -> Self {
+    pub fn new(icon: impl ToIcon, label: impl Into<Rc<str>>) -> Self {
         Self {
-            icon: icon.into(),
+            icon: icon.to_icon(),
             selected_icon: None,
             label: label.into(),
             badge: None,
@@ -167,13 +166,17 @@ impl NavigationItem {
         }
     }
 
+    pub fn text(label: impl Into<Rc<str>>) -> Self {
+        Self::new(None::<IconSource>, label)
+    }
+
     pub fn selected(mut self, selected: bool) -> Self {
         self.selected = selected;
         self
     }
 
-    pub fn selected_icon(mut self, icon: IconData) -> Self {
-        self.selected_icon = Some(icon);
+    pub fn selected_icon(mut self, icon: impl ToIcon) -> Self {
+        self.selected_icon = icon.to_icon();
         self
     }
 
@@ -202,7 +205,7 @@ impl NavigationItem {
     fn build(mut self, ui: &mut Ui<'_>, custom_icon: Option<Slot<'_>>) {
         let Place { kind, labels } = ui.local::<Place>().map(|place| *place).unwrap_or_default();
         let selected = self.selected;
-        if let Some(icon) = self.selected_icon.filter(|_| selected) {
+        if let Some(icon) = self.selected_icon.take().filter(|_| selected) {
             self.icon = Some(icon);
         }
         if kind == Kind::Drawer {

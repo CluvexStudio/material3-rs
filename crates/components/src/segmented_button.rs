@@ -1,6 +1,6 @@
 use std::rc::Rc;
 
-use material3_icons::{self as icons, IconData};
+use material3_icons as icons;
 use material3_tokens::outlined_segmented_button as t;
 use material3_ui::{
     Align, Axis, Color, Constraints, Corners, Insets, Interaction, Intrinsic, Layer, MeasureCx,
@@ -9,7 +9,7 @@ use material3_ui::{
 
 use crate::button::{Toggling, toggling_click};
 use crate::color::ColorScheme;
-use crate::icon::Icon;
+use crate::icon::{Icon, IconSource, ToIcon};
 use crate::setters::setters;
 use crate::surface::Surface;
 use crate::text::Text;
@@ -80,8 +80,8 @@ impl SegmentedButtonColors {
 #[must_use]
 pub struct Segment {
     label: Rc<str>,
-    icon: Option<IconData>,
-    selected_icon: Option<IconData>,
+    icon: Option<IconSource>,
+    selected_icon: Option<IconSource>,
     shows_label: bool,
     selected: bool,
     toggle: Option<Toggling>,
@@ -107,19 +107,19 @@ impl Segment {
         }
     }
 
-    pub fn icon_only(icon: IconData, label: impl Into<Rc<str>>) -> Self {
-        Self { icon: Some(icon), shows_label: false, ..Self::new(label) }
+    pub fn icon_only(icon: impl ToIcon, label: impl Into<Rc<str>>) -> Self {
+        Self { icon: icon.to_icon(), shows_label: false, ..Self::new(label) }
     }
 
     setters!(modifier enabled interaction on_click);
 
-    pub fn icon(mut self, icon: IconData) -> Self {
-        self.icon = Some(icon);
+    pub fn icon(mut self, icon: impl ToIcon) -> Self {
+        self.icon = icon.to_icon();
         self
     }
 
-    pub fn selected_icon(mut self, icon: IconData) -> Self {
-        self.selected_icon = Some(icon);
+    pub fn selected_icon(mut self, icon: impl ToIcon) -> Self {
+        self.selected_icon = icon.to_icon();
         self
     }
 
@@ -182,14 +182,13 @@ impl Segment {
         let ambient = Content { color, style, icon_size: t::ICON_SIZE };
         ui.layout(modifier, measure, |ui| {
             ui.provide(ambient, |ui| {
-                let selected_icon = self.selected_icon.unwrap_or(icons::CHECK);
                 let place = Modifier::new().layout_id(LABEL);
+                if !self.shows_label && self.icon.is_some() {
+                    let icon = self.selected_icon.filter(|_| is_on).or(self.icon);
+                    return Icon::new(icon).modifier(place).show(ui);
+                }
+                let selected_icon = self.selected_icon.unwrap_or(icons::CHECK.into());
                 match self.icon {
-                    Some(icon) if !self.shows_label => {
-                        let icon = self.selected_icon.filter(|_| is_on).unwrap_or(icon);
-                        Icon::new(icon).modifier(place).show(ui);
-                        return;
-                    }
                     Some(icon) => changing_icon(ui, [icon, selected_icon], is_on),
                     None => growing_icon(ui, selected_icon, is_on),
                 }
@@ -199,7 +198,7 @@ impl Segment {
     }
 }
 
-fn changing_icon(ui: &mut Ui<'_>, icons: [IconData; 2], is_on: bool) {
+fn changing_icon(ui: &mut Ui<'_>, icons: [IconSource; 2], is_on: bool) {
     let shown = ui.animate(is_on as u8 as f32, ui.theme().motion.default_effects);
     ui.stack(Modifier::new().layout_id(ICON), |ui| {
         for (icon, is_second) in icons.into_iter().zip([false, true]) {
@@ -209,7 +208,7 @@ fn changing_icon(ui: &mut Ui<'_>, icons: [IconData; 2], is_on: bool) {
     });
 }
 
-fn growing_icon(ui: &mut Ui<'_>, icon: IconData, visible: bool) {
+fn growing_icon(ui: &mut Ui<'_>, icon: IconSource, visible: bool) {
     let motion = ui.theme().motion;
     ui.presence(visible, motion.fast_spatial, Motion::Snap, |ui, scale| {
         let alpha = ui.anim(scale.peek());

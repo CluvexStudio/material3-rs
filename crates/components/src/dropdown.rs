@@ -2,7 +2,7 @@ use std::f32::consts::PI;
 use std::ops::Range;
 use std::rc::Rc;
 
-use material3_icons::{ARROW_DROP_DOWN, CHECK, IconData};
+use material3_icons::{ARROW_DROP_DOWN, CHECK};
 use material3_tokens::TypeKey;
 use material3_ui::{
     Click, Insets, Key, KeyEvent, Layer, Modifier, Role, Semantics, SpanStyle, State, TextState,
@@ -10,7 +10,7 @@ use material3_ui::{
 };
 
 use crate::Label;
-use crate::icon::Icon;
+use crate::icon::{Icon, ToIcon};
 use crate::menu::{Menu, MenuItem};
 use crate::text::Text;
 use crate::text_field::{Opener, TextField};
@@ -106,7 +106,7 @@ impl<'a> Dropdown<'a> {
         self.field(|field| field.placeholder(placeholder))
     }
 
-    pub fn leading_icon(self, icon: IconData) -> Self {
+    pub fn leading_icon(self, icon: impl ToIcon) -> Self {
         self.field(|field| field.leading_icon(icon))
     }
 

@@ -1,6 +1,5 @@
 use std::rc::Rc;
 
-use material3_icons::IconData;
 use material3_locale::Label;
 use material3_tokens::navigation_drawer as drawer;
 use material3_ui::{
@@ -11,7 +10,7 @@ use material3_ui::{
 
 use crate::badge::Badge;
 use crate::dragged::Wishes;
-use crate::icon::Icon;
+use crate::icon::{Icon, IconSource, ToIcon};
 use crate::navigation_item::{
     ICON_SIZE, Kind, NavigationItem, NavigationItemColors, NavigationLabels, Place,
 };
@@ -390,7 +389,7 @@ pub(crate) fn preview_back(back: BackGesture, size: Size, grow: f32, rtl: bool) 
 
 #[must_use = "call `show` to add the item"]
 pub struct NavigationDrawerItem {
-    icon: Option<IconData>,
+    icon: Option<IconSource>,
     label: Rc<str>,
     badge: Option<Badge>,
     selected: bool,
@@ -403,11 +402,11 @@ pub struct NavigationDrawerItem {
 
 impl NavigationDrawerItem {
     pub fn new(label: impl Into<Rc<str>>) -> Self {
-        Self::from(NavigationItem::new(None, label))
+        Self::from(NavigationItem::text(label))
     }
 
-    pub fn icon(mut self, icon: IconData) -> Self {
-        self.icon = Some(icon);
+    pub fn icon(mut self, icon: impl ToIcon) -> Self {
+        self.icon = icon.to_icon();
         self
     }
 

@@ -1,6 +1,5 @@
 use std::rc::Rc;
 
-use material3_icons::IconData;
 use material3_locale::{EN, Label, Locale};
 use material3_tokens::{
     ColorKey, MotionKey, ShapeKey, TypeKey, expressive_motion, standard_motion,
@@ -8,7 +7,7 @@ use material3_tokens::{
 use material3_ui::{Color, Corners, Motion, TextMenu, TextStyle, Ui, Val};
 
 use crate::color::ColorScheme;
-use crate::icon::Icon;
+use crate::icon::{Icon, ToIcon};
 use crate::ripple::{Feedback, FocusRing};
 use crate::text::Text;
 use crate::text_menu::text_menu;
@@ -293,7 +292,7 @@ pub trait Material {
     fn text(&mut self, text: impl Into<Rc<str>>);
 
     #[track_caller]
-    fn icon(&mut self, icon: IconData);
+    fn icon(&mut self, icon: impl ToIcon);
 }
 
 impl Material for Ui<'_> {
@@ -383,7 +382,7 @@ impl Material for Ui<'_> {
     }
 
     #[track_caller]
-    fn icon(&mut self, icon: IconData) {
+    fn icon(&mut self, icon: impl ToIcon) {
         Icon::new(icon).show(self);
     }
 }

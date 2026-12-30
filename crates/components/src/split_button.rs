@@ -1,7 +1,7 @@
 use std::f32::consts::PI;
 use std::rc::Rc;
 
-use material3_icons::{self as icons, IconData};
+use material3_icons::{self as icons};
 use material3_locale::Label;
 use material3_tokens::{
     split_button_large, split_button_medium, split_button_small, split_button_x_large,
@@ -15,7 +15,7 @@ use material3_ui::{
 use crate::button::{
     Button, ButtonColors, ButtonShapes, ButtonSize, ButtonStyle, Toggling, toggling_click,
 };
-use crate::icon::Icon;
+use crate::icon::{Icon, IconSource, ToIcon};
 use crate::menu::Menu;
 use crate::ripple::morph;
 use crate::setters::{Slot, setters, slots};
@@ -67,14 +67,14 @@ pub struct SplitButton<'a> {
     label: Rc<str>,
     style: ButtonStyle,
     size: ButtonSize,
-    icon: Option<IconData>,
+    icon: Option<IconSource>,
     shows_label: bool,
     modifier: Modifier,
     enabled: bool,
     interaction: Option<Interaction>,
     on_click: Option<Rc<dyn Fn()>>,
     colors: Option<ButtonColors>,
-    trailing_icon: IconData,
+    trailing_icon: Option<IconSource>,
     trailing_label: Option<Rc<str>>,
     trailing_enabled: Option<bool>,
     on_trailing_click: Option<Rc<dyn Fn()>>,
@@ -95,7 +95,7 @@ impl<'a> SplitButton<'a> {
             interaction: None,
             on_click: None,
             colors: None,
-            trailing_icon: icons::KEYBOARD_ARROW_DOWN,
+            trailing_icon: icons::KEYBOARD_ARROW_DOWN.to_icon(),
             trailing_label: None,
             trailing_enabled: None,
             on_trailing_click: None,
@@ -130,8 +130,8 @@ impl<'a> SplitButton<'a> {
         self
     }
 
-    pub fn icon(mut self, icon: IconData) -> Self {
-        self.icon = Some(icon);
+    pub fn icon(mut self, icon: impl ToIcon) -> Self {
+        self.icon = icon.to_icon();
         self
     }
 
@@ -159,8 +159,8 @@ impl<'a> SplitButton<'a> {
         self
     }
 
-    pub fn trailing_icon(mut self, icon: IconData) -> Self {
-        self.trailing_icon = icon;
+    pub fn trailing_icon(mut self, icon: impl ToIcon) -> Self {
+        self.trailing_icon = icon.to_icon();
         self
     }
 
@@ -199,7 +199,7 @@ impl<'a> SplitButton<'a> {
             .colors(colors.clone())
             .shapes(shapes)
             .padding(Insets::new(m.leading[0], vertical, m.leading[1], vertical));
-        (leading.icon, leading.interaction) = (self.icon, self.interaction);
+        (leading.icon, leading.interaction) = (self.icon.clone(), self.interaction);
         leading.on_click = self.on_click;
 
         let trailing = Trailing {
@@ -233,7 +233,7 @@ impl<'a> SplitButton<'a> {
 struct Trailing {
     style: ButtonStyle,
     size: ButtonSize,
-    icon: IconData,
+    icon: Option<IconSource>,
     label: Option<Rc<str>>,
     enabled: bool,
     colors: ButtonColors,

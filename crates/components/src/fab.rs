@@ -1,6 +1,5 @@
 use std::rc::Rc;
 
-use material3_icons::IconData;
 use material3_tokens::{
     ShapeKey, TypeKey, extended_fab_large, extended_fab_medium, extended_fab_small, fab_baseline,
     fab_large, fab_medium, fab_primary_container, fab_small,
@@ -10,6 +9,7 @@ use material3_ui::{
     Shape, Size, Stack, Ui, Val,
 };
 
+use crate::icon::{IconSource, ToIcon};
 use crate::surface::{Elevation, Surface};
 use crate::text::Text;
 use crate::theme::{Content, Material};
@@ -228,19 +228,19 @@ macro_rules! base_setters {
 #[must_use = "call `show` to add the button"]
 pub struct Fab {
     base: Base,
-    icon: IconData,
+    icon: Option<IconSource>,
 }
 
 impl Fab {
-    pub fn new(icon: IconData, label: impl Into<Rc<str>>) -> Self {
-        Self { base: Base::new(label.into()), icon }
+    pub fn new(icon: impl ToIcon, label: impl Into<Rc<str>>) -> Self {
+        Self { base: Base::new(label.into()), icon: icon.to_icon() }
     }
 
     base_setters!();
 
     #[track_caller]
-    pub fn show(self, ui: &mut Ui<'_>) {
-        let icon = self.icon;
+    pub fn show(mut self, ui: &mut Ui<'_>) {
+        let icon = self.icon.take();
         ui.component(|ui| self.build(ui, |ui| ui.icon(icon)));
     }
 
@@ -271,7 +271,7 @@ struct Extended {
 #[must_use = "call `show` to add the button"]
 pub struct ExtendedFab {
     base: Base,
-    icon: Option<IconData>,
+    icon: Option<IconSource>,
     expanded: bool,
 }
 
@@ -282,8 +282,8 @@ impl ExtendedFab {
 
     base_setters!();
 
-    pub fn icon(mut self, icon: IconData) -> Self {
-        self.icon = Some(icon);
+    pub fn icon(mut self, icon: impl ToIcon) -> Self {
+        self.icon = icon.to_icon();
         self
     }
 
@@ -293,8 +293,8 @@ impl ExtendedFab {
     }
 
     #[track_caller]
-    pub fn show(self, ui: &mut Ui<'_>) {
-        ui.component(|ui| match self.icon {
+    pub fn show(mut self, ui: &mut Ui<'_>) {
+        ui.component(|ui| match self.icon.take() {
             Some(icon) => self.build(ui, Some(|ui: &mut Ui<'_>| ui.icon(icon))),
             None => self.build(ui, None::<fn(&mut Ui<'_>)>),
         });

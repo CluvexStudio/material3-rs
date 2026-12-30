@@ -1,7 +1,6 @@
 use std::ops::RangeInclusive;
 use std::rc::Rc;
 
-use material3_icons::IconData;
 use material3_locale::Label;
 use material3_tokens::slider as t;
 use material3_ui::{
@@ -11,6 +10,7 @@ use material3_ui::{
 };
 
 use crate::color::ColorScheme;
+use crate::icon::ToIcon;
 use crate::ripple::focus_ring;
 use crate::setters::Slot;
 use crate::slider_track::{Direction, Paints, Rail, SliderTrack, TrackLook};
@@ -259,21 +259,13 @@ impl Slider {
         self
     }
 
-    pub fn active_icons(
-        mut self,
-        start: impl Into<Option<IconData>>,
-        end: impl Into<Option<IconData>>,
-    ) -> Self {
-        self.look.track.icons[1] = [start.into(), end.into()];
+    pub fn active_icons(mut self, start: impl ToIcon, end: impl ToIcon) -> Self {
+        self.look.track.icons[1] = [start.to_icon(), end.to_icon()];
         self
     }
 
-    pub fn inactive_icons(
-        mut self,
-        start: impl Into<Option<IconData>>,
-        end: impl Into<Option<IconData>>,
-    ) -> Self {
-        self.look.track.icons[0] = [start.into(), end.into()];
+    pub fn inactive_icons(mut self, start: impl ToIcon, end: impl ToIcon) -> Self {
+        self.look.track.icons[0] = [start.to_icon(), end.to_icon()];
         self
     }
 

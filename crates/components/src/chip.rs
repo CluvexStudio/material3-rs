@@ -1,6 +1,5 @@
 use std::rc::Rc;
 
-use material3_icons::IconData;
 use material3_tokens::{assist_chip, chips, filter_chip, input_chip, suggestion_chip};
 use material3_ui::{
     Anim, Color, Constraints, Interaction, MeasureCx, Modifier, Role, Row, Semantics, Shape, Size,
@@ -9,6 +8,7 @@ use material3_ui::{
 
 use crate::button::{ButtonShapes, button_shape, toggling_click};
 use crate::color::ColorScheme;
+use crate::icon::{IconSource, ToIcon};
 use crate::setters::{Slot, setters, slots};
 use crate::surface::{Elevation, Surface};
 use crate::text::Text;
@@ -192,10 +192,10 @@ pub struct Chip<'a> {
     selected: bool,
     elevated: bool,
     leading: Option<Slot<'a>>,
-    leading_icon: Option<IconData>,
+    leading_icon: Option<IconSource>,
     avatar: Option<Slot<'a>>,
     trailing: Option<Slot<'a>>,
-    trailing_icon: Option<IconData>,
+    trailing_icon: Option<IconSource>,
     modifier: Modifier,
     enabled: bool,
     interaction: Option<Interaction>,
@@ -253,13 +253,13 @@ impl<'a> Chip<'a> {
         trailing
     }
 
-    pub fn leading_icon(mut self, icon: impl Into<Option<IconData>>) -> Self {
-        self.leading_icon = icon.into();
+    pub fn leading_icon(mut self, icon: impl ToIcon) -> Self {
+        self.leading_icon = icon.to_icon();
         self
     }
 
-    pub fn trailing_icon(mut self, icon: impl Into<Option<IconData>>) -> Self {
-        self.trailing_icon = icon.into();
+    pub fn trailing_icon(mut self, icon: impl ToIcon) -> Self {
+        self.trailing_icon = icon.to_icon();
         self
     }
 
@@ -455,7 +455,7 @@ impl Metrics {
 
 struct End<'a> {
     content: Option<Slot<'a>>,
-    icon: Option<IconData>,
+    icon: Option<IconSource>,
     ambient: Content,
     modifier: Modifier,
     id: u32,
@@ -469,7 +469,7 @@ impl End<'_> {
     fn show(self, ui: &mut Ui<'_>, width: Anim<f32>) {
         let (motion, visible) = (ui.theme().motion, self.is_there());
         let alpha = ui.animate(visible as u8 as f32, motion.default_effects);
-        let last = ui.remember(|| self.icon);
+        let last = ui.remember(|| None);
         if self.icon.is_some() {
             last.set(self.icon);
         }
@@ -487,8 +487,7 @@ impl End<'_> {
                 ui.stack(self.modifier, |ui| {
                     ui.provide(self.ambient, |ui| match (self.content, last.peek()) {
                         (Some(content), _) => content(ui),
-                        (None, Some(icon)) => ui.icon(icon),
-                        (None, None) => {}
+                        (None, icon) => ui.icon(icon),
                     });
                 });
             });

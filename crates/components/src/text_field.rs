@@ -1,6 +1,6 @@
 use std::rc::Rc;
 
-use material3_icons::{IconData, VISIBILITY, VISIBILITY_OFF};
+use material3_icons::{VISIBILITY, VISIBILITY_OFF};
 use material3_tokens::{ColorKey, ShapeKey, filled_text_field, motion, outlined_text_field};
 use material3_ui::{
     Align, Anim, Axis, Brush, Canvas, Click, Color, Constraints, Cross, Easing, Edit, EnterKey,
@@ -11,6 +11,7 @@ use material3_ui::{
 
 use crate::Label;
 use crate::color::ColorScheme;
+use crate::icon::ToIcon;
 use crate::icon_button::{IconButton, IconButtonStyle};
 use crate::setters::{Slot, setters, slots};
 use crate::text::{SELECTION_OPACITY, Style};
@@ -394,11 +395,13 @@ impl<'a> TextField<'a> {
         self
     }
 
-    pub fn leading_icon(self, icon: IconData) -> Self {
+    pub fn leading_icon(self, icon: impl ToIcon) -> Self {
+        let icon = icon.to_icon();
         self.leading(move |ui| ui.icon(icon))
     }
 
-    pub fn trailing_icon(self, icon: IconData) -> Self {
+    pub fn trailing_icon(self, icon: impl ToIcon) -> Self {
+        let icon = icon.to_icon();
         self.trailing(move |ui| ui.icon(icon))
     }
 

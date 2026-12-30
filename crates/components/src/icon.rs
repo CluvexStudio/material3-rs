@@ -4,7 +4,8 @@ use std::rc::Rc;
 
 use material3_icons::{IconData, Pen};
 use material3_ui::{
-    Affine, Brush, Canvas, Color, Modifier, Path, PathBuilder, Point, Role, Semantics, Ui, Val,
+    Affine, Brush, Canvas, Color, Image, Modifier, Path, PathBuilder, Point, Rect, Role, Semantics,
+    Size, Ui, Val,
 };
 
 use crate::theme::Material;
@@ -56,10 +57,80 @@ fn path(icon: &IconData) -> Path {
     })
 }
 
-pub fn draw_icon(c: &mut Canvas<'_>, icon: &IconData, color: Color) {
-    if color.a <= 0.0 {
-        return;
+#[doc(alias = "Painter")]
+#[derive(Clone, Debug, PartialEq)]
+pub enum IconSource {
+    Symbol(IconData),
+    Mask(Image),
+    Picture(Image),
+}
+
+impl IconSource {
+    fn change(&mut self, f: impl FnOnce(IconData) -> IconData) {
+        if let Self::Symbol(icon) = self {
+            *icon = f(*icon);
+        }
     }
+
+    pub(crate) fn draw(&self, c: &mut Canvas<'_>, color: Color) {
+        if color.a <= 0.0 {
+            return;
+        }
+        match self {
+            Self::Symbol(icon) => draw_symbol(c, icon, color),
+            Self::Mask(image) => draw_image(c, image, 1.0, Some(color)),
+            Self::Picture(image) => draw_image(c, image, color.a, None),
+        }
+    }
+}
+
+impl From<IconData> for IconSource {
+    fn from(icon: IconData) -> Self {
+        Self::Symbol(icon)
+    }
+}
+
+impl From<Image> for IconSource {
+    fn from(image: Image) -> Self {
+        Self::Mask(image)
+    }
+}
+
+pub trait ToIcon {
+    fn to_icon(self) -> Option<IconSource>;
+}
+
+impl ToIcon for IconSource {
+    fn to_icon(self) -> Option<IconSource> {
+        Some(self)
+    }
+}
+
+impl ToIcon for IconData {
+    fn to_icon(self) -> Option<IconSource> {
+        Some(self.into())
+    }
+}
+
+impl ToIcon for Image {
+    fn to_icon(self) -> Option<IconSource> {
+        Some(self.into())
+    }
+}
+
+impl<T: ToIcon> ToIcon for Option<T> {
+    fn to_icon(self) -> Option<IconSource> {
+        self.and_then(T::to_icon)
+    }
+}
+
+pub fn draw_icon(c: &mut Canvas<'_>, icon: impl ToIcon, color: Color) {
+    if let Some(icon) = icon.to_icon() {
+        icon.draw(c, color);
+    }
+}
+
+fn draw_symbol(c: &mut Canvas<'_>, icon: &IconData, color: Color) {
     let [left, top, width, height] = icon.view_box();
     let (size, flip) = (c.size(), icon.is_mirrored() && c.is_rtl());
     let scale = (size.width / width).min(size.height / height);
@@ -74,10 +145,19 @@ pub fn draw_icon(c: &mut Canvas<'_>, icon: &IconData, color: Color) {
     c.set_transform(outer);
 }
 
+fn draw_image(c: &mut Canvas<'_>, image: &Image, alpha: f32, tint: Option<Color>) {
+    let (size, own) = (c.size(), image.size());
+    let scale = (size.width / own.width).min(size.height / own.height);
+    let fitting = Size::new(own.width * scale, own.height * scale);
+    let target = Rect::from_center_size(c.center(), fitting);
+    let (image, source) = (image.clone(), own.to_rect());
+    c.fill_rect(target, &Brush::Image { image, source, target, alpha, tint });
+}
+
 #[derive(Clone)]
 #[must_use = "call `show` to add the icon"]
 pub struct Icon {
-    icon: IconData,
+    icon: Option<IconSource>,
     modifier: Modifier,
     size: Option<f32>,
     tint: Option<Val<Color>>,
@@ -87,9 +167,9 @@ pub struct Icon {
 }
 
 impl Icon {
-    pub fn new(icon: IconData) -> Self {
+    pub fn new(icon: impl ToIcon) -> Self {
         Self {
-            icon,
+            icon: icon.to_icon(),
             modifier: Modifier::new(),
             size: None,
             tint: None,
@@ -132,20 +212,21 @@ impl Icon {
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>) {
         let Self { icon, mut modifier, size, tint, fill, weight, label } = self;
+        let Some(icon) = icon else { return };
         if let Some(label) = label {
             modifier = modifier.semantics(Semantics::role(Role::Image).label(label));
         }
         let size = size.unwrap_or_else(|| ui.icon_size());
         let tint = tint.unwrap_or_else(|| ui.content_color());
         ui.canvas(modifier.square(size), move |c| {
-            let mut icon = icon;
+            let mut icon = icon.clone();
             if let Some(fill) = &fill {
-                icon = icon.fill(fill.get());
+                icon.change(|icon| icon.fill(fill.get()));
             }
             if let Some(weight) = &weight {
-                icon = icon.weight(weight.get());
+                icon.change(|icon| icon.weight(weight.get()));
             }
-            draw_icon(c, &icon, tint.get());
+            icon.draw(c, tint.get());
         });
     }
 }

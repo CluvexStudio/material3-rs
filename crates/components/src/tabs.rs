@@ -1,7 +1,6 @@
 use std::cell::Cell;
 use std::rc::Rc;
 
-use material3_icons::IconData;
 use material3_tokens::{
     divider, primary_navigation_tab as primary, secondary_navigation_tab as secondary, state_layer,
 };
@@ -13,6 +12,7 @@ use material3_ui::{
 
 use crate::badge::Badge;
 use crate::color::ColorScheme;
+use crate::icon::{IconSource, ToIcon};
 use crate::ripple::{Area, feedback, focus_ring};
 use crate::setters::setters;
 use crate::surface::Surface;
@@ -351,7 +351,7 @@ enum IconPlace {
 #[must_use = "call `show` to add the tab"]
 pub struct Tab {
     label: Rc<str>,
-    icon: Option<(IconData, IconPlace)>,
+    icon: Option<(IconSource, IconPlace)>,
     badge: Option<Badge>,
     enabled: bool,
     interaction: Option<Interaction>,
@@ -370,20 +370,23 @@ impl Tab {
         }
     }
 
-    pub fn icon_only(icon: IconData, label: impl Into<Rc<str>>) -> Self {
-        Self { icon: Some((icon, IconPlace::Alone)), ..Self::new(label) }
+    pub fn icon_only(icon: impl ToIcon, label: impl Into<Rc<str>>) -> Self {
+        Self::new(label).with_icon(icon, IconPlace::Alone)
     }
 
     setters!(modifier enabled interaction);
 
-    pub fn icon(mut self, icon: IconData) -> Self {
-        self.icon = Some((icon, IconPlace::Above));
+    fn with_icon(mut self, icon: impl ToIcon, place: IconPlace) -> Self {
+        self.icon = icon.to_icon().map(|icon| (icon, place));
         self
     }
 
-    pub fn leading_icon(mut self, icon: IconData) -> Self {
-        self.icon = Some((icon, IconPlace::Beside));
-        self
+    pub fn icon(self, icon: impl ToIcon) -> Self {
+        self.with_icon(icon, IconPlace::Above)
+    }
+
+    pub fn leading_icon(self, icon: impl ToIcon) -> Self {
+        self.with_icon(icon, IconPlace::Beside)
     }
 
     pub fn badge(mut self, badge: impl Into<Badge>) -> Self {

@@ -85,13 +85,10 @@ impl GroupItem {
 
     fn menu_item(&self) -> MenuItem<'static> {
         let (item, icon) = match self {
-            Self::Button(button) => (MenuItem::from(button), button.icon),
-            Self::IconButton(button) => (MenuItem::from(button), Some(button.icon)),
+            Self::Button(button) => (MenuItem::from(button), button.icon.clone()),
+            Self::IconButton(button) => (MenuItem::from(button), button.icon.clone()),
         };
-        match icon {
-            Some(icon) => item.icon(icon),
-            None => item,
-        }
+        item.icon(icon)
     }
 
     fn show(

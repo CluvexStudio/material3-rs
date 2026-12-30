@@ -1,6 +1,5 @@
 use std::rc::Rc;
 
-use material3_icons::IconData;
 use material3_tokens::{
     ShapeKey, filled_icon_button, filled_tonal_icon_button, icon_button_large, icon_button_medium,
     icon_button_small, icon_button_x_large, icon_button_x_small, outlined_icon_button,
@@ -13,6 +12,7 @@ use crate::button::{
     button_shape, toggling_click,
 };
 use crate::color::ColorScheme;
+use crate::icon::{IconSource, ToIcon};
 use crate::setters::setters;
 use crate::surface::Surface;
 use crate::theme::{Content, Material};
@@ -127,8 +127,8 @@ impl IconButtonStyle {
 #[derive(Clone)]
 #[must_use = "call `show` to add the button"]
 pub struct IconButton {
-    pub(crate) icon: IconData,
-    checked_icon: Option<IconData>,
+    pub(crate) icon: Option<IconSource>,
+    checked_icon: Option<IconSource>,
     pub(crate) label: Rc<str>,
     pub(crate) style: IconButtonStyle,
     pub(crate) size: ButtonSize,
@@ -148,9 +148,9 @@ pub struct IconButton {
 }
 
 impl IconButton {
-    pub fn new(style: IconButtonStyle, icon: IconData, label: impl Into<Rc<str>>) -> Self {
+    pub fn new(style: IconButtonStyle, icon: impl ToIcon, label: impl Into<Rc<str>>) -> Self {
         Self {
-            icon,
+            icon: icon.to_icon(),
             checked_icon: None,
             label: label.into(),
             style,
@@ -171,22 +171,22 @@ impl IconButton {
         }
     }
 
-    pub fn standard(icon: IconData, label: impl Into<Rc<str>>) -> Self {
+    pub fn standard(icon: impl ToIcon, label: impl Into<Rc<str>>) -> Self {
         Self::new(IconButtonStyle::Standard, icon, label)
     }
 
     #[doc(alias = "FilledIconButton")]
-    pub fn filled(icon: IconData, label: impl Into<Rc<str>>) -> Self {
+    pub fn filled(icon: impl ToIcon, label: impl Into<Rc<str>>) -> Self {
         Self::new(IconButtonStyle::Filled, icon, label)
     }
 
     #[doc(alias = "FilledTonalIconButton")]
-    pub fn tonal(icon: IconData, label: impl Into<Rc<str>>) -> Self {
+    pub fn tonal(icon: impl ToIcon, label: impl Into<Rc<str>>) -> Self {
         Self::new(IconButtonStyle::Tonal, icon, label)
     }
 
     #[doc(alias = "OutlinedIconButton")]
-    pub fn outlined(icon: IconData, label: impl Into<Rc<str>>) -> Self {
+    pub fn outlined(icon: impl ToIcon, label: impl Into<Rc<str>>) -> Self {
         Self::new(IconButtonStyle::Outlined, icon, label)
     }
 
@@ -221,8 +221,8 @@ impl IconButton {
         self
     }
 
-    pub fn checked_icon(mut self, icon: IconData) -> Self {
-        self.checked_icon = Some(icon);
+    pub fn checked_icon(mut self, icon: impl ToIcon) -> Self {
+        self.checked_icon = icon.to_icon();
         self
     }
 
@@ -256,7 +256,8 @@ impl IconButton {
 
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>) {
-        let icon = self.checked_icon.filter(|_| self.is_on() == Some(true)).unwrap_or(self.icon);
+        let checked = self.checked_icon.clone().filter(|_| self.is_on() == Some(true));
+        let icon = checked.or(self.icon.clone());
         self.show_with(ui, |ui| ui.icon(icon));
     }
 

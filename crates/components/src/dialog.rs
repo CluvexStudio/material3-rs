@@ -1,6 +1,5 @@
 use std::rc::Rc;
 
-use material3_icons::IconData;
 use material3_tokens::dialog;
 use material3_ui::{
     Align, Color, Column, Constraints, Insets, Layer, MeasureCx, Modifier, PointerKind, Popup,
@@ -9,7 +8,7 @@ use material3_ui::{
 
 use crate::button::Button;
 use crate::color::ColorScheme;
-use crate::icon::Icon;
+use crate::icon::{Icon, IconSource, ToIcon};
 use crate::scrim::Scrim;
 use crate::setters::{Slot, setters, slots};
 use crate::surface::Surface;
@@ -59,7 +58,7 @@ pub struct Dialog<'a> {
     max_width: Option<f32>,
     colors: Option<DialogColors>,
     shape: Option<Val<Shape>>,
-    icon: Option<IconData>,
+    icon: Option<IconSource>,
     title: Option<Rc<str>>,
     text: Option<Rc<str>>,
     content: Option<Slot<'a>>,
@@ -107,8 +106,8 @@ impl<'a> Dialog<'a> {
         self
     }
 
-    pub fn icon(mut self, icon: IconData) -> Self {
-        self.icon = Some(icon);
+    pub fn icon(mut self, icon: impl ToIcon) -> Self {
+        self.icon = icon.to_icon();
         self
     }
 

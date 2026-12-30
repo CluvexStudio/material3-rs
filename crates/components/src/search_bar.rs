@@ -1,6 +1,6 @@
 use std::rc::Rc;
 
-use material3_icons::{ARROW_BACK, IconData, SEARCH};
+use material3_icons::{ARROW_BACK, SEARCH};
 use material3_tokens::{app_bar, motion, search_bar, search_view};
 use material3_ui::{
     Align, Anim, Axis, BackGesture, Color, Column, Constraints, Cross, Easing, EnterKey, Insets,
@@ -12,7 +12,7 @@ use crate::Label;
 use crate::bar_scroll::BarScroll;
 use crate::color::ColorScheme;
 use crate::divider::Divider;
-use crate::icon::Icon;
+use crate::icon::{Icon, IconSource, ToIcon};
 use crate::icon_button::IconButton;
 use crate::ripple::focus_ring;
 use crate::scaffold::dock;
@@ -96,7 +96,7 @@ pub struct SearchBar<'a> {
     full_screen: Option<bool>,
     divided: bool,
     placeholder: Option<Rc<str>>,
-    leading_icon: Option<IconData>,
+    leading_icon: Option<IconSource>,
     leading: Option<Part<'a>>,
     trailing: Option<Part<'a>>,
     field: Option<Box<dyn Fn(TextField<'a>) -> TextField<'a> + 'a>>,
@@ -117,7 +117,7 @@ impl<'a> SearchBar<'a> {
             full_screen: None,
             divided: false,
             placeholder: None,
-            leading_icon: Some(SEARCH),
+            leading_icon: SEARCH.to_icon(),
             leading: None,
             trailing: None,
             field: None,
@@ -154,8 +154,8 @@ impl<'a> SearchBar<'a> {
         self
     }
 
-    pub fn leading_icon(mut self, icon: impl Into<Option<IconData>>) -> Self {
-        self.leading_icon = icon.into();
+    pub fn leading_icon(mut self, icon: impl ToIcon) -> Self {
+        self.leading_icon = icon.to_icon();
         self
     }
 
@@ -244,8 +244,8 @@ impl<'a> SearchBar<'a> {
             opens
         };
 
-        let icon = self.leading_icon;
-        let icon = icon.map(|icon| -> Part<'a> { Rc::new(move |ui| Icon::new(icon).show(ui)) });
+        let icon = self.leading_icon.clone();
+        let icon = icon.map(|icon| -> Part<'a> { Rc::new(move |ui| ui.icon(icon.clone())) });
         let mut field = self.text_field(ui, bar, &colors, icon);
         let revise = field.revise.take();
         let mut field = field.revise(move |edit| {
@@ -380,9 +380,9 @@ impl<'a> SearchBar<'a> {
                     input.request_focus();
                 }
             });
-            let icon = self.leading_icon;
+            let icon = self.leading_icon.clone();
             let icon = icon.map(|icon| -> Part<'a> {
-                Rc::new(move |ui| back_button(ui, icon, transition, hide))
+                Rc::new(move |ui| back_button(ui, icon.clone(), transition, hide))
             });
             let field = self.text_field(ui, input, &colors, icon);
             let color = if contained { container } else { Color::TRANSPARENT.into() };
@@ -432,7 +432,7 @@ impl<'a> SearchBar<'a> {
     }
 }
 
-fn back_button(ui: &mut Ui<'_>, icon: IconData, page: Transition, hide: impl Fn() + 'static) {
+fn back_button(ui: &mut Ui<'_>, icon: IconSource, page: Transition, hide: impl Fn() + 'static) {
     ui.stack(Modifier::new(), |ui| {
         let leaving = Modifier::new().alpha(Val::new(move || 1.0 - page.progress()));
         Icon::new(icon).modifier(leaving.align(Align::CENTER)).show(ui);

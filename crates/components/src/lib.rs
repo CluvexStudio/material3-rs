@@ -97,7 +97,7 @@ pub use fab::{ExtendedFab, Fab, FabSize};
 pub use fab_menu::{FabMenu, FabMenuColors};
 pub use floating_navigation_bar::FloatingNavigationBar;
 pub use floating_toolbar::{FloatingToolbar, FloatingToolbarColors};
-pub use icon::{Icon, draw_icon};
+pub use icon::{Icon, IconSource, ToIcon, draw_icon};
 pub use icon_button::{IconButton, IconButtonStyle, IconButtonWidth};
 pub use list_item::{ListItem, ListItemColors, ListItemPalette, ListItemShapes};
 pub use loading_indicator::LoadingIndicator;

@@ -1,10 +1,9 @@
 use std::ops::Range;
 
-use material3_icons::IconData;
 use material3_tokens::slider as t;
 use material3_ui::{Axis, Brush, Canvas, Color, Key, Point, Radii, Rect, Size};
 
-use crate::icon::draw_icon;
+use crate::icon::IconSource;
 use crate::ripple::fill_circle;
 
 const INSIDE_CORNER: f32 = 2.0;
@@ -162,7 +161,7 @@ pub(crate) struct TrackLook {
     pub gap: f32,
     pub tick_size: f32,
     pub stop_indicator: bool,
-    pub icons: [[Option<IconData>; 2]; 2],
+    pub icons: [[Option<IconSource>; 2]; 2],
     pub icon_size: f32,
 }
 
@@ -274,7 +273,7 @@ impl SliderTrack<'_> {
 
         let mut dot = |at: f32, size: f32, color: Color| {
             let is_covered =
-                |(_, icon): (&IconData, f32)| (icon - at).abs() < (look.icon_size + size) / 2.0;
+                |(_, icon): (&IconSource, f32)| (icon - at).abs() < (look.icon_size + size) / 2.0;
             let is_inside = at - size / 4.0 > from && at + size / 4.0 < to;
             if is_inside && !icons.clone().any(is_covered) {
                 fill_circle(c, self.rect(at..at).center(), size / 2.0, &Brush::Solid(color));
@@ -294,7 +293,7 @@ impl SliderTrack<'_> {
         for (icon, at) in icons {
             let center = self.rect(at..at).center();
             let bounds = Rect::from_center_size(center, Size::square(look.icon_size));
-            c.within(bounds, |c| draw_icon(c, icon, top));
+            c.within(bounds, |c| icon.draw(c, top));
         }
     }
 }

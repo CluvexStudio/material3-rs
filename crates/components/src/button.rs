@@ -1,6 +1,5 @@
 use std::rc::Rc;
 
-use material3_icons::IconData;
 use material3_tokens::{
     ColorKey, ShapeKey, TypeKey, button_large, button_medium, button_small, button_x_large,
     button_x_small, connected_button_group_small as connected, elevated_button, filled_button,
@@ -11,6 +10,7 @@ use material3_ui::{
 };
 
 use crate::color::ColorScheme;
+use crate::icon::{IconSource, ToIcon};
 use crate::setters::setters;
 use crate::surface::{Elevation, Surface};
 use crate::text::Text;
@@ -255,8 +255,8 @@ pub struct Button {
     pub(crate) style: ButtonStyle,
     pub(crate) size: ButtonSize,
     square: bool,
-    pub(crate) icon: Option<IconData>,
-    trailing_icon: Option<IconData>,
+    pub(crate) icon: Option<IconSource>,
+    trailing_icon: Option<IconSource>,
     pub(crate) modifier: Modifier,
     pub(crate) enabled: bool,
     pub(crate) on_click: Option<Rc<dyn Fn()>>,
@@ -333,13 +333,13 @@ impl Button {
         self
     }
 
-    pub fn icon(mut self, icon: IconData) -> Self {
-        self.icon = Some(icon);
+    pub fn icon(mut self, icon: impl ToIcon) -> Self {
+        self.icon = icon.to_icon();
         self
     }
 
-    pub fn trailing_icon(mut self, icon: IconData) -> Self {
-        self.trailing_icon = Some(icon);
+    pub fn trailing_icon(mut self, icon: impl ToIcon) -> Self {
+        self.trailing_icon = icon.to_icon();
         self
     }
 
@@ -389,16 +389,17 @@ impl Button {
 
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>) {
-        let (label, icon, trailing) = (self.label.clone(), self.icon, self.trailing_icon);
+        let (icon, trailing) = (self.icon.clone(), self.trailing_icon.clone());
+        let label = self.label.clone();
         let one_line = self.one_line;
         ui.component(|ui| {
             self.build(ui, None, |ui| {
-                icon.into_iter().for_each(|icon| ui.icon(icon));
+                ui.icon(icon);
                 if !label.is_empty() {
                     let text = Text::new(label);
                     if one_line { text.no_wrap() } else { text }.show(ui);
                 }
-                trailing.into_iter().for_each(|icon| ui.icon(icon));
+                ui.icon(trailing);
             });
         });
     }

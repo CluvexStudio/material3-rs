@@ -1,6 +1,5 @@
 use std::rc::Rc;
 
-use material3_icons::IconData;
 use material3_tokens::switch as t;
 use material3_ui::{
     Align, Axis, Color, Interaction, Modifier, Point, Role, Semantics, Shape, Size, Stack, Ui, Val,
@@ -10,6 +9,7 @@ use material3_ui::{
 use crate::checkbox::control;
 use crate::color::ColorScheme;
 use crate::dragged::Wishes;
+use crate::icon::{IconSource, ToIcon};
 use crate::ripple::{Area, feedback, focus_ring};
 use crate::setters::setters;
 use crate::theme::{Content, Material};
@@ -111,7 +111,7 @@ impl SwitchColors {
 #[must_use = "call `show` to add the switch"]
 pub struct Switch {
     on: bool,
-    icon: Option<IconData>,
+    icon: Option<IconSource>,
     modifier: Modifier,
     label: Option<Rc<str>>,
     enabled: bool,
@@ -136,8 +136,8 @@ impl Switch {
 
     setters!(modifier label enabled interaction on_change);
 
-    pub fn icon(mut self, icon: impl Into<Option<IconData>>) -> Self {
-        self.icon = icon.into();
+    pub fn icon(mut self, icon: impl ToIcon) -> Self {
+        self.icon = icon.to_icon();
         self
     }
 
@@ -147,10 +147,10 @@ impl Switch {
     }
 
     #[track_caller]
-    pub fn show(self, ui: &mut Ui<'_>) {
-        let icon = self.icon;
+    pub fn show(mut self, ui: &mut Ui<'_>) {
+        let icon = self.icon.take();
         ui.component(|ui| {
-            self.build(ui, icon.is_some(), |ui| icon.into_iter().for_each(|icon| ui.icon(icon)));
+            self.build(ui, icon.is_some(), |ui| ui.icon(icon));
         });
     }
 

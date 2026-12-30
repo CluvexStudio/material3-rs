@@ -1,6 +1,5 @@
 use std::rc::Rc;
 
-use material3_icons::IconData;
 use material3_tokens::{TypeKey, list, menu, segmented_menu, standard_menu, vibrant_menu};
 use material3_ui::{
     Align, Color, Column, Corners, FocusMove, Insets, Interaction, Key, KeyEvent, Layer, Modifier,
@@ -10,7 +9,7 @@ use material3_ui::{
 
 use crate::button::{Toggling, toggling_click};
 use crate::color::ColorScheme;
-use crate::icon::Icon;
+use crate::icon::{Icon, IconSource, ToIcon};
 use crate::setters::{Slot, setters, slots};
 use crate::surface::Surface;
 use crate::text::Text;
@@ -636,11 +635,11 @@ const EXPRESSIVE: ItemMetrics = ItemMetrics {
 pub struct MenuItem<'a> {
     label: Text,
     supporting: Option<Rc<str>>,
-    icon: Option<IconData>,
-    selected_icon: Option<IconData>,
+    icon: Option<IconSource>,
+    selected_icon: Option<IconSource>,
     leading: Option<Slot<'a>>,
     shortcut: Option<Rc<str>>,
-    trailing_icon: Option<IconData>,
+    trailing_icon: Option<IconSource>,
     trailing: Option<Slot<'a>>,
     toggle: Option<Toggling>,
     selected: Option<bool>,
@@ -680,18 +679,18 @@ impl<'a> MenuItem<'a> {
 
     setters!(modifier enabled interaction on_click);
 
-    pub fn icon(mut self, icon: IconData) -> Self {
-        self.icon = Some(icon);
+    pub fn icon(mut self, icon: impl ToIcon) -> Self {
+        self.icon = icon.to_icon();
         self
     }
 
-    pub fn selected_icon(mut self, icon: IconData) -> Self {
-        self.selected_icon = Some(icon);
+    pub fn selected_icon(mut self, icon: impl ToIcon) -> Self {
+        self.selected_icon = icon.to_icon();
         self
     }
 
-    pub fn trailing_icon(mut self, icon: IconData) -> Self {
-        self.trailing_icon = Some(icon);
+    pub fn trailing_icon(mut self, icon: impl ToIcon) -> Self {
+        self.trailing_icon = icon.to_icon();
         self
     }
 
@@ -875,10 +874,7 @@ impl<'a> MenuItem<'a> {
             ui.provide(part(icon_color, m.leading_icon), |ui| {
                 match (self.icon, self.selected_icon) {
                     (None, Some(icon)) => unfolding_icon(ui, icon, is_on),
-                    (icon, selected) => {
-                        let icon = selected.filter(|_| is_on).or(icon);
-                        icon.into_iter().for_each(|icon| ui.icon(icon));
-                    }
+                    (icon, selected) => ui.icon(selected.filter(|_| is_on).or(icon)),
                 }
                 self.leading.into_iter().for_each(|leading| leading(ui));
             });
@@ -888,14 +884,14 @@ impl<'a> MenuItem<'a> {
                     let modifier = Modifier::new().min_size(m.trailing_icon, 0.0);
                     Text::new(shortcut).modifier(modifier).show(ui);
                 }
-                self.trailing_icon.into_iter().for_each(|icon| ui.icon(icon));
+                ui.icon(self.trailing_icon);
                 self.trailing.into_iter().for_each(|trailing| trailing(ui));
             });
         });
     }
 }
 
-fn unfolding_icon(ui: &mut Ui<'_>, icon: IconData, visible: bool) {
+fn unfolding_icon(ui: &mut Ui<'_>, icon: IconSource, visible: bool) {
     let motion = ui.theme().motion;
     let side = ui.icon_size();
     let target = visible as u8 as f32;

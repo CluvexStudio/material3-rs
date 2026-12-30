@@ -1,6 +1,6 @@
 use std::rc::Rc;
 
-use material3_icons::{self as icons, IconData};
+use material3_icons::{self as icons};
 use material3_tokens::{fab_menu_baseline as tokens, fab_primary_container};
 use material3_ui::{
     Align, Axis, Color, Column, Constraints, Corners, Cross, Insets, Interaction, Intrinsic, Key,
@@ -9,7 +9,7 @@ use material3_ui::{
 
 use crate::color::ColorScheme;
 use crate::fab::{FabSize, pop};
-use crate::icon::draw_icon;
+use crate::icon::{IconSource, ToIcon, draw_icon};
 use crate::setters::setters;
 use crate::surface::Surface;
 use crate::theme::{Content, Material};
@@ -52,7 +52,7 @@ impl FabMenuColors {
 #[must_use = "call `show` to add the menu"]
 pub struct FabMenu {
     open: bool,
-    icon: IconData,
+    icon: Option<IconSource>,
     label: Rc<str>,
     items: Vec<Item>,
     size: FabSize,
@@ -66,16 +66,16 @@ pub struct FabMenu {
 
 #[derive(Clone)]
 struct Item {
-    icon: Option<IconData>,
+    icon: Option<IconSource>,
     label: Rc<str>,
     on_click: Rc<dyn Fn()>,
 }
 
 impl FabMenu {
-    pub fn new(open: bool, icon: IconData, label: impl Into<Rc<str>>) -> Self {
+    pub fn new(open: bool, icon: impl ToIcon, label: impl Into<Rc<str>>) -> Self {
         Self {
             open,
-            icon,
+            icon: icon.to_icon(),
             label: label.into(),
             items: Vec::new(),
             size: FabSize::default(),
@@ -98,11 +98,11 @@ impl FabMenu {
     #[doc(alias = "FloatingActionButtonMenuItem")]
     pub fn item(
         mut self,
-        icon: impl Into<Option<IconData>>,
+        icon: impl ToIcon,
         label: impl Into<Rc<str>>,
         on_click: impl Fn() + 'static,
     ) -> Self {
-        let (icon, label) = (icon.into(), label.into());
+        let (icon, label) = (icon.to_icon(), label.into());
         self.items.push(Item { icon, label, on_click: Rc::new(on_click) });
         self
     }
@@ -254,10 +254,10 @@ impl FabMenu {
             .semantics(Semantics::role(Role::Button).label(self.label.clone()).expanded(self.open))
             .decorate(ui);
         let modifier = modifier.then(square(mix(m.size, tokens::CLOSE_BUTTON_CONTAINER_HEIGHT)));
-        let icon = self.icon;
+        let icon = self.icon.clone();
         Stack::new().modifier(modifier).align(Align::CENTER).show(ui, |ui| {
             ui.canvas(square(mix(m.icon_size, tokens::CLOSE_BUTTON_ICON_SIZE)), move |c| {
-                let icon = if progress.get() > 0.5 { &icons::CLOSE } else { &icon };
+                let icon = if progress.get() > 0.5 { icons::CLOSE.to_icon() } else { icon.clone() };
                 draw_icon(c, icon, color.get());
             });
         });
@@ -313,7 +313,7 @@ impl FabMenu {
             let style = theme.style(tokens::ITEM_LABEL_TEXT);
             let ambient = Content { color, style, icon_size: tokens::ITEM_ICON_SIZE };
             ui.provide(ambient, |ui| {
-                item.icon.into_iter().for_each(|icon| ui.icon(icon));
+                ui.icon(item.icon.clone());
                 if !item.label.is_empty() {
                     ui.text(item.label.clone());
                 }
