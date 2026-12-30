@@ -347,6 +347,7 @@ impl Shell {
                     }
                 }
                 Notice::Preferences(preferences) => preferences.apply(),
+                Notice::Hinges(hinges) => self.root.set_hinges(hinges),
                 Notice::Input(event, time) => {
                     let tap = match event {
                         Event::Up { position, .. } => Some(position),

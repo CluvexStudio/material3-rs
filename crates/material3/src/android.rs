@@ -7,14 +7,14 @@ use std::sync::{Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 
 use jni::errors::Result;
-use jni::objects::{JClass, JIntArray, JObject, JString, JValue};
+use jni::objects::{JClass, JFloatArray, JIntArray, JObject, JString, JValue};
 use jni::refs::Global;
 use jni::strings::JNIStr;
 use jni::sys::{jboolean, jfloat, jint, jlong, jobject};
 use jni::{Env, JavaVM, NativeMethod, jni_sig, jni_str, native_method};
 use material3_components::Locale;
 use material3_ui::{
-    BackEvent, Clipboard, Color, Editing, EnterKey, Event, Fonts, Key, KeyEvent, Keyboard,
+    BackEvent, Clipboard, Color, Editing, EnterKey, Event, Fonts, Hinge, Key, KeyEvent, Keyboard,
     Modifiers, Point, PointerButton, PointerType, Preferences, Rect, TextContent,
 };
 use winit::event_loop::EventLoopProxy;
@@ -48,6 +48,7 @@ pub(crate) enum Notice {
     Edited(i32, TextContent),
     Outline(Rect, f32, Color),
     LongClick(u64),
+    Hinges(Vec<Hinge>),
 }
 
 fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -342,6 +343,7 @@ const METHODS: &[NativeMethod<'static>] = &[
     native_method! { static fn edited(edits: jint, text: JString, spans: jint[]) },
     native_method! { static fn back(phase: jint, progress: jfloat, left: jboolean, y: jfloat) },
     native_method! { static fn long_click(element: jlong) },
+    native_method! { static fn hinges(values: jfloat[]) },
     native_method! {
         static fn outline(
             left: jfloat, top: jfloat, right: jfloat, bottom: jfloat, width: jfloat, color: jint,
@@ -524,6 +526,17 @@ fn back<'a>(
         1 => BackEvent::Cancel,
         _ => BackEvent::Commit,
     }))
+}
+
+fn hinges<'a>(env: &mut Env<'a>, _: JClass<'a>, hinges: JFloatArray<'a>) -> Result<()> {
+    let mut values = vec![0.0; hinges.len(env)?];
+    hinges.get_region(env, 0, &mut values)?;
+    let hinge = |&[left, top, right, bottom, is_hinge, is_half_open]: &[f32; 6]| Hinge {
+        bounds: Rect::new(left, top, right, bottom),
+        is_flat: is_half_open == 0.0,
+        is_separating: is_hinge + is_half_open > 0.0,
+    };
+    notify(Notice::Hinges(values.as_chunks().0.iter().map(hinge).collect()))
 }
 
 fn long_click<'a>(_: &mut Env<'a>, _: JClass<'a>, element: jlong) -> Result<()> {

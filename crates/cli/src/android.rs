@@ -299,8 +299,7 @@ impl App {
 {permissions}  <application android:label="{name}"{icon} android:theme="@style/App"
       android:hasCode="false" android:debuggable="{debug}" android:supportsRtl="true"
       android:enableOnBackInvokedCallback="true" android:extractNativeLibs="false">
-    <!-- When the system wants to create the activity anew, the process ends and starts again.
-         Without `stateNotNeeded` it would not come back. -->
+    <uses-library android:name="androidx.window.extensions" android:required="false"/>
     <activity android:name="android.app.NativeActivity" android:exported="true"
         android:launchMode="singleTask" android:windowSoftInputMode="adjustResize"
         android:stateNotNeeded="true"

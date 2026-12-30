@@ -45,10 +45,14 @@ import android.window.BackEvent;
 import android.window.OnBackAnimationCallback;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
+import dalvik.system.PathClassLoader;
+import java.io.File;
+import java.nio.FloatBuffer;
 import java.util.ArrayDeque;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Queue;
+import java.util.function.Consumer;
 
 public final class Bridge extends View {
     private static final int DOWN = 0;
@@ -104,6 +108,8 @@ public final class Bridge extends View {
 
     private static native void longClick(long element);
 
+    private static native void hinges(float[] hinges);
+
     private static native void outline(
             float left, float top, float right, float bottom, float width, int color);
 
@@ -152,6 +158,59 @@ public final class Bridge extends View {
         requestFocus();
         onConfigurationChanged(getResources().getConfiguration());
         readSettings();
+        try {
+            new Folds();
+        } catch (ReflectiveOperationException | LinkageError e) {
+            hinges(new float[0]);
+        }
+    }
+
+    private final class Folds implements Consumer<Object> {
+        private static final String LIBRARY = "androidx.window.extensions.";
+        private static final int HINGE = 2;
+        private static final int HALF_OPENED = 2;
+
+        private final ClassLoader loader;
+
+        Folds() throws ReflectiveOperationException {
+            String[] files = activity.getApplicationInfo().sharedLibraryFiles;
+            String paths = files == null ? "" : String.join(File.pathSeparator, files);
+            loader = new PathClassLoader(paths, Bridge.class.getClassLoader());
+            Object extensions = get("WindowExtensionsProvider", null, "getWindowExtensions");
+            Object layout = get("WindowExtensions", extensions, "getWindowLayoutComponent");
+            type("layout.WindowLayoutComponent")
+                    .getMethod("addWindowLayoutInfoListener", Activity.class, Consumer.class)
+                    .invoke(layout, activity, this);
+        }
+
+        private Class<?> type(String name) throws ReflectiveOperationException {
+            return Class.forName(LIBRARY + name, true, loader);
+        }
+
+        private Object get(String type, Object object, String property)
+                throws ReflectiveOperationException {
+            return type(type).getMethod(property).invoke(object);
+        }
+
+        @Override
+        public void accept(Object info) {
+            try {
+                List<?> features = (List<?>)
+                        get("layout.WindowLayoutInfo", info, "getDisplayFeatures");
+                FloatBuffer hinges = FloatBuffer.allocate(6 * features.size());
+                for (Object feature : features) {
+                    String type = "layout.FoldingFeature";
+                    Rect bounds = (Rect) get(type, feature, "getBounds");
+                    hinges.put(bounds.left / density).put(bounds.top / density);
+                    hinges.put(bounds.right / density).put(bounds.bottom / density);
+                    hinges.put(get(type, feature, "getType").equals(HINGE) ? 1 : 0);
+                    hinges.put(get(type, feature, "getState").equals(HALF_OPENED) ? 1 : 0);
+                }
+                hinges(hinges.array());
+            } catch (ReflectiveOperationException | ClassCastException e) {
+                hinges(new float[0]);
+            }
+        }
     }
 
     private final class Drawing implements SurfaceHolder.Callback2 {
