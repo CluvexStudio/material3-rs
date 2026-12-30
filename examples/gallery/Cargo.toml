@@ -1,0 +1,19 @@
+[package]
+name = "gallery"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license = "Apache-2.0 AND OFL-1.1"
+publish = false
+
+[package.metadata.material]
+id = "rs.material.gallery"
+name = "Material Gallery"
+icon = "icon.png"
+icon-background = "#2a1361"
+
+[dependencies]
+material3.workspace = true
+
+[lints]
+workspace = true
