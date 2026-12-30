@@ -29,6 +29,12 @@ pub fn generate(font: &Path, output: &Path) -> Result<(), String> {
     out += "    use crate::IconData;\n\n";
     section(&font, &icons, &mirrored, 1.0, "    ", &mut out)?;
     out += "}\n";
+    out += &format!("\npub static ALL: [(&str, IconData, IconData); {}] = [\n", icons.len());
+    for name in icons.keys() {
+        let constant = constant(name);
+        out += &format!("    ({name:?}, {constant}, filled::{constant}),\n");
+    }
+    out += "];\n";
     std::fs::write(output, out).map_err(|e| e.to_string())?;
     println!("{} icons -> {}", icons.len(), output.display());
     Ok(())
