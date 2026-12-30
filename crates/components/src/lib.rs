@@ -56,6 +56,7 @@ mod segmented_button;
 mod setters;
 mod shapes;
 mod slider;
+mod slider_track;
 mod snackbar;
 mod split_button;
 mod surface;
@@ -125,6 +126,7 @@ pub use search_bar::{AppBarWithSearch, AppBarWithSearchColors, SearchBar, Search
 pub use segmented_button::{Segment, SegmentedButton, SegmentedButtonColors};
 pub use shapes::{ShapeMorph, ToShape};
 pub use slider::{RangeSlider, Slider, SliderColors};
+pub use slider_track::SliderTrack;
 pub use snackbar::{Snackbar, SnackbarColors, SnackbarDuration, Snackbars, UiSnackbars};
 pub use split_button::SplitButton;
 pub use surface::{Elevation, Surface};

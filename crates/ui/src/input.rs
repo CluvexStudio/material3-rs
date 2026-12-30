@@ -242,6 +242,12 @@ impl Interaction {
         Request::Focus(self).send();
     }
 
+    #[doc(alias = "emit")]
+    pub fn follow(self, other: Self, on: bool) {
+        let Flags { pressed, dragged, .. } = if on { other.flags() } else { Flags::default() };
+        self.change(|f| (f.pressed, f.dragged) = (pressed, dragged));
+    }
+
     fn change(self, f: impl FnOnce(&mut Flags)) {
         if self.flags.is_alive() {
             let mut flags = self.flags.peek();

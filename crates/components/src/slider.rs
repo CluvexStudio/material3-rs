@@ -5,30 +5,24 @@ use material3_icons::IconData;
 use material3_locale::Label;
 use material3_tokens::slider as t;
 use material3_ui::{
-    Align, Axis, Brush, Canvas, Color, Constraints, CursorIcon, Drag, Interaction, Key, Layer,
+    Align, Axis, Brush, Canvas, Color, Constraints, CursorIcon, Drag, Interaction, Layer,
     MeasureCx, Modifier, Point, Popup, Radii, Rect, Role, Semantics, Shape, Size, Stack, State, Ui,
     Val, untracked,
 };
 
 use crate::color::ColorScheme;
-use crate::icon::draw_icon;
-use crate::ripple::{fill_circle, focus_ring};
+use crate::ripple::focus_ring;
 use crate::setters::Slot;
+use crate::slider_track::{Direction, Paints, Rail, SliderTrack, TrackLook};
 use crate::text::Text;
 use crate::theme::Material;
 use crate::tooltip::TooltipPosition;
 
-const INSIDE_CORNER: f32 = 2.0;
 const RING_SPACE: f32 = 4.0;
-
-const ICON_SIZE: f32 = 20.0;
-const ICON_PADDING: f32 = 10.0;
 
 const LABEL_SIZE: Size = Size::new(48.0, 44.0);
 const LABEL_PADDING: f32 = 12.0;
 const LABEL_CLOSED_SCALE: f32 = 0.8;
-
-const KEY_INTERVALS: usize = 100;
 
 const CLOSE: f32 = 8.0;
 const CLEAR: f32 = 3.0;
@@ -69,156 +63,16 @@ impl SliderColors {
         }
     }
 
-    fn pick(&self, enabled: bool) -> Paints {
+    fn pick(&self, enabled: bool) -> (Color, Paints) {
         if enabled {
-            Paints {
-                thumb: self.thumb,
-                active: [self.active_track, self.active_tick],
-                inactive: [self.inactive_track, self.inactive_tick],
-            }
+            let active = [self.active_track, self.active_tick];
+            let inactive = [self.inactive_track, self.inactive_tick];
+            (self.thumb, Paints { active, inactive })
         } else {
-            Paints {
-                thumb: self.disabled_thumb,
-                active: [self.disabled_active_track, self.disabled_active_tick],
-                inactive: [self.disabled_inactive_track, self.disabled_inactive_tick],
-            }
+            let active = [self.disabled_active_track, self.disabled_active_tick];
+            let inactive = [self.disabled_inactive_track, self.disabled_inactive_tick];
+            (self.disabled_thumb, Paints { active, inactive })
         }
-    }
-}
-
-#[derive(Clone, Copy)]
-struct Paints {
-    thumb: Color,
-    active: [Color; 2],
-    inactive: [Color; 2],
-}
-
-#[derive(Clone, Copy)]
-struct Scale {
-    min: f32,
-    max: f32,
-    steps: usize,
-}
-
-impl Scale {
-    fn intervals(&self) -> usize {
-        if self.steps > 0 { self.steps + 1 } else { KEY_INTERVALS }
-    }
-
-    fn interval(&self) -> f32 {
-        (self.max - self.min) / self.intervals() as f32
-    }
-
-    fn fraction(&self, value: f32) -> f32 {
-        ((value - self.min) / (self.max - self.min)).max(0.0).min(1.0)
-    }
-
-    fn closest(&self, value: f32) -> f32 {
-        if self.steps == 0 {
-            return value.max(self.min).min(self.max);
-        }
-        let intervals = self.intervals() as f32;
-        let tick = (self.fraction(value) * intervals).round();
-        if tick == intervals {
-            self.max
-        } else {
-            self.min + (self.max - self.min) * tick / intervals
-        }
-    }
-
-    fn after_key(&self, key: Key, value: f32, direction: Direction) -> Option<f32> {
-        use Direction::{Down, Left, Right, Up};
-        let page = (self.intervals() / 10).clamp(1, 10) as f32;
-        let intervals = match (key, direction) {
-            (Key::Home, _) => return Some(self.min),
-            (Key::End, _) => return Some(self.max),
-            (Key::Right, Right) | (Key::Left, Left) | (Key::Down, Down) | (Key::Up, Up) => 1.0,
-            (Key::Left, Right) | (Key::Right, Left) | (Key::Up, Down) | (Key::Down, Up) => -1.0,
-            (Key::PageUp, Down) | (Key::PageDown, Right | Left | Up) => -page,
-            (Key::PageUp | Key::PageDown, _) => page,
-            _ => return None,
-        };
-        Some(value + intervals * self.interval())
-    }
-}
-
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-enum Direction {
-    #[default]
-    Right,
-    Left,
-    Down,
-    Up,
-}
-
-impl Direction {
-    fn axis(self) -> Axis {
-        match self {
-            Self::Right | Self::Left => Axis::Horizontal,
-            Self::Down | Self::Up => Axis::Vertical,
-        }
-    }
-
-    fn is_reversed(self) -> bool {
-        matches!(self, Self::Left | Self::Up)
-    }
-}
-
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
-struct Rail {
-    direction: Direction,
-    size: Size,
-    thumb: f32,
-    start: f32,
-    length: f32,
-    side: f32,
-    thickness: f32,
-    corner: f32,
-}
-
-impl Rail {
-    fn place(&self, scale: &Scale, value: f32) -> f32 {
-        let fraction = scale.fraction(value);
-        if scale.steps == 0 {
-            return fraction * self.length;
-        }
-        let last = scale.intervals() as f32;
-        let tick = |i: f32| match i {
-            _ if i <= 0.0 => 0.0,
-            _ if i >= last => self.length,
-            _ => self.corner + (self.length - 2.0 * self.corner) * i / last,
-        };
-        let at = fraction * last;
-        let before = at.floor();
-        tick(before) + (tick(before + 1.0) - tick(before)) * (at - before)
-    }
-
-    fn value_at(&self, scale: &Scale, position: Point) -> f32 {
-        let at = (self.along(position) - self.thumb / 2.0) / self.length;
-        let fraction = at.max(0.0).min(1.0);
-        scale.closest(scale.min * (1.0 - fraction) + scale.max * fraction)
-    }
-
-    fn along(&self, position: Point) -> f32 {
-        let axis = self.direction.axis();
-        let at = axis.of(position);
-        if self.direction.is_reversed() { axis.main(self.size) - at } else { at }
-    }
-
-    fn part(&self, from: f32, to: f32) -> Rect {
-        let axis = self.direction.axis();
-        let near = if self.direction.is_reversed() { axis.main(self.size) - to } else { from };
-        let size = axis.size(to - from, self.thickness);
-        Rect::from_origin_size(axis.point(near, self.side), size)
-    }
-
-    fn radii(&self, [low, high]: [f32; 2]) -> Radii {
-        Radii(match self.direction {
-            Direction::Right => [low, high, high, low],
-            Direction::Left => [high, low, low, high],
-            Direction::Down => [low, low, high, high],
-            Direction::Up => [high, high, low, low],
-        })
     }
 }
 
@@ -227,7 +81,6 @@ struct Look {
     modifier: Modifier,
     label: Option<Rc<str>>,
     enabled: bool,
-    scale: Scale,
     on_change_end: Option<Rc<dyn Fn()>>,
     value_label: Option<Rc<dyn Fn(f32) -> String>>,
     persistent_label: bool,
@@ -236,13 +89,9 @@ struct Look {
     centered: bool,
     track_size: f32,
     track_corner: Option<f32>,
-    inside_corner: f32,
-    gap: f32,
     thumb_size: [f32; 2],
-    tick_size: f32,
-    stop_indicator: bool,
-    icons: [[Option<IconData>; 2]; 2],
-    icon_size: f32,
+    track: TrackLook,
+    draw_track: Option<Rc<dyn Fn(&mut Canvas<'_>, SliderTrack<'_>)>>,
 }
 
 impl Look {
@@ -251,7 +100,6 @@ impl Look {
             modifier: Modifier::new(),
             label: None,
             enabled: true,
-            scale: Scale { min: 0.0, max: 1.0, steps: 0 },
             on_change_end: None,
             value_label: None,
             persistent_label: false,
@@ -260,13 +108,9 @@ impl Look {
             centered: false,
             track_size: t::INACTIVE_TRACK_HEIGHT,
             track_corner: None,
-            inside_corner: INSIDE_CORNER,
-            gap: t::ACTIVE_HANDLE_LEADING_SPACE,
             thumb_size: [t::HANDLE_WIDTH, t::HANDLE_HEIGHT],
-            tick_size: t::STOP_INDICATOR_SIZE,
-            stop_indicator: true,
-            icons: [[None; 2]; 2],
-            icon_size: ICON_SIZE,
+            track: TrackLook::new(),
+            draw_track: None,
         }
     }
 }
@@ -291,12 +135,12 @@ macro_rules! look {
         #[doc(alias = "valueRange")]
         #[doc(alias = "trackRange")]
         pub fn range(mut self, range: RangeInclusive<f32>) -> Self {
-            (self.look.scale.min, self.look.scale.max) = range.into_inner();
+            (self.look.track.scale.min, self.look.track.scale.max) = range.into_inner();
             self
         }
 
         pub fn steps(mut self, steps: usize) -> Self {
-            self.look.scale.steps = steps;
+            self.look.track.scale.steps = steps;
             self
         }
 
@@ -347,13 +191,13 @@ macro_rules! look {
 
         #[doc(alias = "trackInsideCornerSize")]
         pub fn inside_corner(mut self, radius: f32) -> Self {
-            self.look.inside_corner = radius;
+            self.look.track.inside_corner = radius;
             self
         }
 
         #[doc(alias = "thumbTrackGapSize")]
         pub fn gap(mut self, gap: f32) -> Self {
-            self.look.gap = gap;
+            self.look.track.gap = gap;
             self
         }
 
@@ -364,13 +208,20 @@ macro_rules! look {
 
         #[doc(alias = "drawTick")]
         pub fn tick_size(mut self, size: f32) -> Self {
-            self.look.tick_size = size;
+            self.look.track.tick_size = size;
             self
         }
 
         #[doc(alias = "drawStopIndicator")]
         pub fn stop_indicator(mut self, visible: bool) -> Self {
-            self.look.stop_indicator = visible;
+            self.look.track.stop_indicator = visible;
+            self
+        }
+
+        #[doc(alias = "SliderState")]
+        #[doc(alias = "RangeSliderState")]
+        pub fn track(mut self, draw: impl Fn(&mut Canvas<'_>, SliderTrack<'_>) + 'static) -> Self {
+            self.look.draw_track = Some(Rc::new(draw));
             self
         }
     };
@@ -413,7 +264,7 @@ impl Slider {
         start: impl Into<Option<IconData>>,
         end: impl Into<Option<IconData>>,
     ) -> Self {
-        self.look.icons[1] = [start.into(), end.into()];
+        self.look.track.icons[1] = [start.into(), end.into()];
         self
     }
 
@@ -422,12 +273,12 @@ impl Slider {
         start: impl Into<Option<IconData>>,
         end: impl Into<Option<IconData>>,
     ) -> Self {
-        self.look.icons[0] = [start.into(), end.into()];
+        self.look.track.icons[0] = [start.into(), end.into()];
         self
     }
 
     pub fn icon_size(mut self, size: f32) -> Self {
-        self.look.icon_size = size;
+        self.look.track.icon_size = size;
         self
     }
 
@@ -445,7 +296,7 @@ impl Slider {
         let Self { value, on_change, interaction, look } = self;
         let interaction = interaction.unwrap_or_else(|| ui.interaction());
         let slider = Base::new(ui, look);
-        let (scale, rail) = (slider.look.scale, slider.rail);
+        let (scale, rail) = (slider.look.track.scale, slider.rail);
 
         let choose = on_change.map(|f| -> Rc<dyn Fn(f32)> {
             let value = value.clone();
@@ -477,32 +328,29 @@ impl Slider {
         let (this, shown) = (slider.clone(), value.clone());
         let modifier = modifier.draw_behind(move |c| {
             let (rail, value) = (rail.get(), shown.get());
-            let thumb = this.gap(c, rail, value, interaction);
+            let at = rail.place(&scale, value);
+            let thumb = this.gap(c, rail, at, interaction);
             if !this.look.centered {
-                return this.paint_track(c, rail, None, thumb);
+                return this.draw_track(c, rail, [0.0, at], None, thumb);
             }
-            let middle = c.round(rail.start + rail.length / 2.0);
-            let gap = c.round(this.look.gap);
+            let middle = c.round(rail.start + rail.length / 2.0) - rail.start;
+            let gap = c.round(this.look.track.gap);
             let fraction = scale.fraction(value);
-            if fraction < 0.5 {
-                this.paint_track(c, rail, Some(thumb), [middle, middle + gap]);
+            let (low, high) = if fraction < 0.5 {
+                (thumb, [middle, middle + gap])
             } else if fraction > 0.5 {
-                this.paint_track(c, rail, Some([middle - gap, middle]), thumb);
+                ([middle - gap, middle], thumb)
             } else {
-                this.paint_track(c, rail, Some(thumb), thumb);
-            }
+                (thumb, thumb)
+            };
+            let half = rail.length / 2.0;
+            this.draw_track(c, rail, [at.min(half), at.max(half)], Some(low), high);
         });
         let this = slider.clone();
         ui.layout(
             modifier,
             move |cx: &mut MeasureCx<'_>, c| this.arrange(cx, c),
-            |ui| {
-                let held = move || {
-                    let i = interaction;
-                    i.is_pressed() || i.is_dragged() || i.is_focus_visible()
-                };
-                slider.thumb(ui, Modifier::new(), interaction, value, held, thumb);
-            },
+            |ui| slider.thumb(ui, Modifier::new(), interaction, value, thumb),
         );
     }
 }
@@ -512,18 +360,27 @@ impl Slider {
 pub struct RangeSlider {
     values: [Val<f32>; 2],
     on_change: Option<Rc<dyn Fn(f32, f32)>>,
+    interactions: Option<[Interaction; 2]>,
     look: Look,
 }
 
 impl RangeSlider {
     pub fn new(start: impl Into<Val<f32>>, end: impl Into<Val<f32>>) -> Self {
-        Self { values: [start.into(), end.into()], on_change: None, look: Look::new() }
+        let values = [start.into(), end.into()];
+        Self { values, on_change: None, interactions: None, look: Look::new() }
     }
 
     look!();
 
     pub fn on_change(mut self, f: impl Fn(f32, f32) + 'static) -> Self {
         self.on_change = Some(Rc::new(f));
+        self
+    }
+
+    #[doc(alias = "startThumbInteractionSource")]
+    #[doc(alias = "endThumbInteractionSource")]
+    pub fn interactions(mut self, start: Interaction, end: Interaction) -> Self {
+        self.interactions = Some([start, end]);
         self
     }
 
@@ -542,10 +399,11 @@ impl RangeSlider {
         ui.component(|ui| self.build(ui, [Some(Box::new(start)), Some(Box::new(end))]));
     }
 
-    fn build(self, ui: &mut Ui<'_>, thumbs: [Option<Slot<'_>>; 2]) {
-        let Self { values: [start, end], on_change, look } = self;
+    fn build(self, ui: &mut Ui<'_>, contents: [Option<Slot<'_>>; 2]) {
+        let Self { values: [start, end], on_change, interactions, look } = self;
+        let thumbs = interactions.unwrap_or_else(|| [ui.interaction(), ui.interaction()]);
         let slider = Base::new(ui, look);
-        let (scale, rail) = (slider.look.scale, slider.rail);
+        let (scale, rail) = (slider.look.track.scale, slider.rail);
         let values = move || {
             let (start, end) = (start.get(), end.get());
             [start.min(end), start.max(end)]
@@ -563,8 +421,7 @@ impl RangeSlider {
             })
         });
 
-        let drag = ui.interaction();
-        let active = ui.remember(|| 0);
+        let (drag, active) = (ui.interaction(), ui.remember(|| 0));
         let mut modifier = slider.look.modifier.clone().touch_target();
         if let Some(choose) = choose.clone().filter(|_| slider.look.enabled) {
             let distances = {
@@ -628,13 +485,17 @@ impl RangeSlider {
             modifier = modifier.draggable(input);
         }
 
-        let focus = [ui.interaction(), ui.interaction()];
+        ui.watch(move || {
+            for (i, thumb) in thumbs.into_iter().enumerate() {
+                thumb.follow(drag, active.get() == i);
+            }
+        });
         let (this, shown) = (slider.clone(), values.clone());
         let modifier = modifier.draw_behind(move |c| {
-            let (rail, [start, end]) = (rail.get(), shown());
-            let low = this.gap(c, rail, start, focus[0]);
-            let high = this.gap(c, rail, end, focus[1]);
-            this.paint_track(c, rail, Some(low), high);
+            let rail = rail.get();
+            let active = shown().map(|value| rail.place(&scale, value));
+            let [low, high] = [0, 1].map(|i| this.gap(c, rail, active[i], thumbs[i]));
+            this.draw_track(c, rail, active, Some(low), high);
         });
         let this = slider.clone();
         ui.layout(
@@ -642,7 +503,7 @@ impl RangeSlider {
             move |cx: &mut MeasureCx<'_>, c| this.arrange(cx, c),
             |ui| {
                 let names = [Label::RangeStart, Label::RangeEnd];
-                for (i, (name, thumb)) in names.into_iter().zip(thumbs).enumerate() {
+                for (i, (name, content)) in names.into_iter().zip(contents).enumerate() {
                     let name = ui.label(name);
                     let label = match &slider.look.label {
                         Some(label) => format!("{label}, {name}").into(),
@@ -660,14 +521,10 @@ impl RangeSlider {
                         }
                     };
                     let modifier =
-                        slider.operable(Modifier::new(), Some(label), focus[i], read, choose);
-                    let held = move || {
-                        let pressed = drag.is_pressed() || drag.is_dragged();
-                        pressed && active.get() == i || focus[i].is_focus_visible()
-                    };
+                        slider.operable(Modifier::new(), Some(label), thumbs[i], read, choose);
                     let values = values.clone();
                     let value = Val::new(move || values()[i]);
-                    slider.thumb(ui, modifier, focus[i], value, held, thumb);
+                    slider.thumb(ui, modifier, thumbs[i], value, content);
                 }
             },
         );
@@ -678,7 +535,7 @@ impl RangeSlider {
 struct Base {
     look: Rc<Look>,
     direction: Direction,
-    paints: Paints,
+    thumb: Color,
     has_ring: bool,
     rail: State<Rail>,
     end: Rc<dyn Fn()>,
@@ -686,13 +543,17 @@ struct Base {
 
 impl Base {
     #[track_caller]
-    fn new(ui: &mut Ui<'_>, look: Look) -> Self {
+    fn new(ui: &mut Ui<'_>, mut look: Look) -> Self {
         let theme = ui.theme();
         let natural = if ui.is_rtl() { Direction::Left } else { Direction::Right };
         let colors = look.colors.unwrap_or_else(|| SliderColors::new(&theme.colors));
+        let (thumb, paints) = colors.pick(look.enabled);
+        let is_oldest = look.track_corner.is_none() && look.direction.is_none() && !look.centered;
+        look.track.paints = paints;
+        look.track.is_strict = is_oldest || look.track.scale.steps > 0;
         Self {
             direction: look.direction.unwrap_or(natural),
-            paints: colors.pick(look.enabled),
+            thumb,
             has_ring: theme.feedback.ring.is_some(),
             rail: ui.remember(Rail::default),
             end: look.on_change_end.clone().unwrap_or_else(|| Rc::new(|| {})),
@@ -708,7 +569,7 @@ impl Base {
         read: impl Fn() -> [f32; 3] + Clone + 'static,
         choose: Option<Rc<dyn Fn(f32)>>,
     ) -> Modifier {
-        let (scale, direction) = (self.look.scale, self.direction);
+        let (scale, direction) = (self.look.track.scale, self.direction);
         let choose = choose.filter(|_| self.look.enabled);
         let (this, value, set) = (self.clone(), read.clone(), choose.clone());
         let modifier = modifier.semantics(Val::new(move || {
@@ -780,73 +641,28 @@ impl Base {
         size
     }
 
-    fn gap(&self, c: &Canvas<'_>, rail: Rail, value: f32, focus: Interaction) -> [f32; 2] {
+    fn gap(&self, c: &Canvas<'_>, rail: Rail, at: f32, focus: Interaction) -> [f32; 2] {
         let has_ring = self.has_ring && focus.is_focus_visible();
-        let gap = self.look.gap + if has_ring { RING_SPACE } else { 0.0 };
+        let gap = self.look.track.gap + if has_ring { RING_SPACE } else { 0.0 };
         let half = rail.thumb / 2.0;
-        let middle = c.round(rail.place(&self.look.scale, value)) + half;
+        let middle = c.round(at) + half - rail.start;
         let reach = if gap > 0.0 { half + c.round(gap) } else { 0.0 };
         [middle - reach, middle + reach]
     }
 
-    fn paint_track(&self, c: &mut Canvas<'_>, rail: Rail, low: Option<[f32; 2]>, high: [f32; 2]) {
-        let look = &*self.look;
-        let (outside, inside) = (rail.corner, look.inside_corner);
-        let [first, last] = [rail.start, rail.start + rail.length];
-        let ends = [first + rail.corner, last - rail.corner];
-        let is_oldest = look.track_corner.is_none() && look.direction.is_none() && !look.centered;
-        let is_strict = is_oldest || look.scale.steps > 0;
-
-        let mut part = |from: f32, to: f32, corners: [f32; 2], filled: bool, end: Option<f32>| {
-            if to - from <= if is_strict { corners[0].max(corners[1]) } else { 0.0 } {
-                return;
-            }
-            let [track, top] = if filled { self.paints.active } else { self.paints.inactive };
-            c.fill_rrect(rail.part(from, to), rail.radii(corners), &Brush::Solid(track));
-
-            let icons = &look.icons[filled as usize];
-            let count = icons.iter().flatten().count() as f32;
-            let has_space = to - from >= count * look.icon_size + 2.0 * ICON_PADDING;
-            let inset = ICON_PADDING + look.icon_size / 2.0;
-            let icons = icons.iter().zip([from + inset, to - inset]);
-            let icons = icons.filter_map(|(icon, at)| Some((icon.as_ref()?, at)));
-            let icons = icons.filter(|_| has_space);
-
-            let mut dot = |at: f32, size: f32, color: Color| {
-                let is_covered =
-                    |(_, icon): (&IconData, f32)| (icon - at).abs() < (look.icon_size + size) / 2.0;
-                let is_inside = at - size / 4.0 > from && at + size / 4.0 < to;
-                if is_inside && !icons.clone().any(is_covered) {
-                    let center = rail.part(at, at).center();
-                    fill_circle(c, center, size / 2.0, &Brush::Solid(color));
-                }
-            };
-            if look.scale.steps > 0 && look.tick_size > 0.0 {
-                let skipped = look.stop_indicator as usize;
-                let intervals = look.scale.intervals();
-                for i in skipped * low.is_some() as usize..=intervals - skipped {
-                    let way = i as f32 / intervals as f32;
-                    dot(ends[0] + (ends[1] - ends[0]) * way, look.tick_size, top);
-                }
-            }
-            if let Some(end) = end.filter(|_| look.stop_indicator) {
-                dot(end, t::STOP_INDICATOR_SIZE, self.paints.active[0]);
-            }
-
-            for (icon, at) in icons {
-                let center = rail.part(at, at).center();
-                let bounds = Rect::from_center_size(center, Size::square(look.icon_size));
-                c.within(bounds, |c| draw_icon(c, icon, top));
-            }
-        };
-        match low {
-            None => part(first, high[0], [outside, inside], true, None),
-            Some(low) => {
-                part(first, low[0], [outside, inside], false, Some(ends[0]));
-                part(low[1], high[0], [inside, inside], true, None);
-            }
+    fn draw_track(
+        &self,
+        c: &mut Canvas<'_>,
+        rail: Rail,
+        active: [f32; 2],
+        low: Option<[f32; 2]>,
+        high: [f32; 2],
+    ) {
+        let track = SliderTrack { look: &self.look.track, rail, active, low, high };
+        match &self.look.draw_track {
+            Some(draw) => draw(c, track),
+            None => track.draw(c),
         }
-        part(high[1], last, [inside, outside], false, Some(ends[1]));
     }
 
     fn thumb(
@@ -855,10 +671,13 @@ impl Base {
         modifier: Modifier,
         interaction: Interaction,
         value: Val<f32>,
-        held: impl Fn() -> bool + Clone + 'static,
         content: Option<Slot<'_>>,
     ) {
-        let (rail, scale, shown) = (self.rail, self.look.scale, value.clone());
+        let is_held = move || {
+            let i = interaction;
+            i.is_pressed() || i.is_dragged() || i.is_focus_visible()
+        };
+        let (rail, scale, shown) = (self.rail, self.look.track.scale, value.clone());
         let offset = Val::new(move || {
             let rail = rail.get();
             let way = rail.place(&scale, shown.get());
@@ -876,12 +695,11 @@ impl Base {
         modifier = focus_ring(modifier, ui, &theme, interaction, &Shape::PILL.into());
         modifier = modifier.padding_all(RING_SPACE);
         if content.is_none() {
-            let (axis, brush) = (self.direction.axis(), Brush::Solid(self.paints.thumb));
-            let is_narrow = held.clone();
+            let (axis, brush) = (self.direction.axis(), Brush::Solid(self.thumb));
             modifier = modifier.draw_behind(move |c| {
                 let size = c.size();
                 let along = axis.main(size);
-                let width = if is_narrow() { c.round(along / 2.0) } else { along };
+                let width = if is_held() { c.round(along / 2.0) } else { along };
                 let origin = axis.point(c.round((along - width) / 2.0), 0.0);
                 let bar = Rect::from_origin_size(origin, axis.size(width, axis.cross(size)));
                 c.fill_rrect(bar, Radii::FULL, &brush);
@@ -893,7 +711,7 @@ impl Base {
             }
             if let Some(text) = self.look.value_label.clone() {
                 let stays = self.look.persistent_label;
-                let visible = move || stays || held() || interaction.is_hovered();
+                let visible = move || stays || is_held() || interaction.is_hovered();
                 value_label(ui, self.direction.axis(), visible, move || text(value.get()).into());
             }
         });
