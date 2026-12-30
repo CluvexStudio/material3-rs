@@ -5,8 +5,8 @@ use material3_tokens::{ColorKey, ShapeKey, filled_text_field, motion, outlined_t
 use material3_ui::{
     Align, Anim, Axis, Brush, Canvas, Click, Color, Constraints, Cross, Easing, Edit, EnterKey,
     Insets, Interaction, Intrinsic, Keyboard, Measure, MeasureCx, Modifier, Motion, Overflow,
-    Point, Rect, Role, Semantics, Shape, Size, Stack, State, TextAlign, TextInput, TextLayout,
-    TextSpec, TextState, Ui, Val, untracked,
+    Point, Rect, Role, Semantics, Shape, ShownText, Size, Stack, State, TextAlign, TextInput,
+    TextLayout, TextSpec, TextState, Ui, Val, untracked,
 };
 
 use crate::Label;
@@ -282,6 +282,7 @@ pub struct TextField<'a> {
     keyboard: Keyboard,
     enter_key: EnterKey,
     pattern: Option<Rc<str>>,
+    display: Option<Rc<dyn Fn(&mut ShownText)>>,
     pub(crate) revise: Option<Rc<dyn Fn(&mut Edit)>>,
     accept: Option<Rc<dyn Fn(&str) -> bool>>,
     on_submit: Option<Rc<dyn Fn()>>,
@@ -324,6 +325,7 @@ impl<'a> TextField<'a> {
             keyboard: Keyboard::Text,
             enter_key: EnterKey::Done,
             pattern: None,
+            display: None,
             revise: None,
             accept: None,
             on_submit: None,
@@ -461,10 +463,15 @@ impl<'a> TextField<'a> {
         self
     }
 
-    #[doc(alias = "OutputTransformation")]
-    #[doc(alias = "VisualTransformation")]
     pub fn pattern(mut self, pattern: impl Into<Rc<str>>) -> Self {
         self.pattern = Some(pattern.into());
+        self
+    }
+
+    #[doc(alias = "OutputTransformation")]
+    #[doc(alias = "VisualTransformation")]
+    pub fn display(mut self, f: impl Fn(&mut ShownText) + 'static) -> Self {
+        self.display = Some(Rc::new(f));
         self
     }
 
@@ -705,6 +712,7 @@ impl<'a> TextField<'a> {
                     (input.min_lines, input.max_lines) = (self.min_lines, self.max_lines);
                     input.mask = mask;
                     input.pattern = self.pattern;
+                    input.display = self.display;
                     input.revise = self.revise;
                     input.accept = self.accept;
                     input.on_submit = self.on_submit;
