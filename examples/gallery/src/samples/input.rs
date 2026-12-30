@@ -134,3 +134,24 @@ pub fn time_wheels(ui: &mut Ui<'_>) {
         .on_change(move |to| time.set(to))
         .show(ui);
 }
+
+pub fn field_display(ui: &mut Ui<'_>) {
+    let amount = ui.text_state("1250000");
+    let digits = amount.text();
+    TextField::outlined(amount)
+        .label("Amount")
+        .keyboard(Keyboard::Number)
+        .accept(|text| text.chars().all(|c| c.is_ascii_digit()))
+        .display(|shown| {
+            let count = shown.len();
+            for at in (1..count).rev().filter(|at| (count - at) % 3 == 0) {
+                shown.insert(at, ",");
+            }
+            if count > 0 {
+                shown.push_str(" €");
+            }
+        })
+        .supporting(format!("The text itself is {digits}"))
+        .single_line()
+        .show(ui);
+}

@@ -128,3 +128,90 @@ pub fn motion_springs(ui: &mut Ui<'_>) {
     }
     Button::tonal("Move").on_click(move || is_right.toggle()).show(ui);
 }
+
+pub fn text_more(ui: &mut Ui<'_>) {
+    const TEXT: &str = "A text can say how it was laid out: where each \
+        line begins, how tall it is, and whether something is missing. This \
+        one has a button as soon as it does not fit into two lines.";
+    let is_open = ui.remember(|| false);
+    let is_cut_off = ui.remember(|| false);
+    Text::new(TEXT)
+        .max_lines(if is_open.get() { 20 } else { 2 })
+        .on_layout(move |text| is_cut_off.set(text.is_cut_off()))
+        .show(ui);
+    if is_open.get() || is_cut_off.get() {
+        let name = if is_open.get() { "Less" } else { "More" };
+        Button::text(name).on_click(move || is_open.toggle()).show(ui);
+    }
+}
+
+pub fn icon_styles(ui: &mut Ui<'_>) {
+    for (name, icon) in [
+        ("Rounded", icons::CHAT),
+        ("Outlined", icons::outlined::CHAT),
+        ("Sharp", icons::sharp::CHAT),
+    ] {
+        let column = Column::new().align(Cross::CENTER).spaced(4.0);
+        column.show(ui, |ui| {
+            Icon::new(icon).size(48.0).show(ui);
+            Text::new(name).style(TypeKey::LabelMedium).show(ui);
+        });
+    }
+}
+
+pub fn icon_weight(ui: &mut Ui<'_>) {
+    let weight = ui.remember(|| 400.0);
+    let all = [icons::HOME, icons::SEARCH, icons::MAIL, icons::SETTINGS];
+    for (i, icon) in all.into_iter().enumerate() {
+        ui.key(i, |ui| Icon::new(icon).size(48.0).weight(weight).show(ui));
+    }
+    Slider::new(weight)
+        .label("Weight")
+        .range(100.0..=700.0)
+        .value_label(|weight| format!("{weight:.0}"))
+        .on_change(move |value| weight.set(value))
+        .show(ui);
+}
+
+pub fn icon_fill(ui: &mut Ui<'_>) {
+    for icon in [icons::FAVORITE, icons::STAR, icons::BOOKMARK] {
+        ui.key(icon, |ui| {
+            let is_on = ui.remember(|| false);
+            let motion = ui.theme().motion.slow_effects;
+            let fill = ui.animate(is_on.get() as u8 as f32, motion);
+            let icon = Icon::new(icon).size(40.0).fill(fill);
+            IconButton::tonal(icons::FAVORITE, "Keep")
+                .size(ButtonSize::Large)
+                .toggle(is_on.get(), move |on| is_on.set(on))
+                .show_with(ui, |ui| icon.show(ui));
+        });
+    }
+}
+
+pub fn icon_pictures(ui: &mut Ui<'_>) {
+    let photo = crate::art::landscape(2);
+    Button::tonal("In its own colours")
+        .icon(IconSource::Picture(photo.clone()))
+        .show(ui);
+    Chip::input("Holidays", true)
+        .leading_icon(IconSource::Picture(photo))
+        .show(ui);
+}
+
+pub fn precise_pointer(ui: &mut Ui<'_>) {
+    let is_precise = ui.remember(|| true);
+    let row = Row::new().fill_width().spaced(12.0).align(Cross::CENTER);
+    row.show(ui, |ui| {
+        Switch::new(is_precise.get())
+            .label("Sizes for a mouse")
+            .on_change(move |on| is_precise.set(on))
+            .show(ui);
+        ui.text("Sizes for a mouse");
+    });
+    let theme = Theme::clone(&ui.theme()).precise_pointer(is_precise.get());
+    theme.show(ui, |ui| {
+        Button::filled("Save").icon(icons::SAVE).show(ui);
+        Button::outlined("Share").icon(icons::SHARE).show(ui);
+        Button::text("Cancel").show(ui);
+    });
+}

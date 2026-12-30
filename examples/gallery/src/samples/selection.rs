@@ -149,3 +149,27 @@ pub fn slider_vertical(ui: &mut Ui<'_>) {
         });
     }
 }
+
+pub fn slider_track(ui: &mut Ui<'_>) {
+    let second = ui.remember(|| 16.0);
+    Slider::new(second)
+        .label("Voice message")
+        .range(0.0..=40.0)
+        .track_size(44.0)
+        .track(|c, track| {
+            for (part, is_active) in track.parts() {
+                let color = track.color(is_active).into();
+                let first = (part.start / 6.0).ceil() as usize;
+                for i in first..(part.end / 6.0) as usize {
+                    let at = 6.0 * i as f32 + 3.0;
+                    let loudness = (at * 0.07).sin() * (at * 0.19).cos();
+                    let size = Size::new(3.0, 6.0 + 38.0 * loudness.abs());
+                    let middle = track.rect(at..at).center();
+                    let bar = Rect::from_center_size(middle, size);
+                    c.within(bar, |c| c.fill_shape(&Shape::PILL, &color));
+                }
+            }
+        })
+        .on_change(move |value| second.set(value))
+        .show(ui);
+}

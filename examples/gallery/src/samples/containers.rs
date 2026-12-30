@@ -210,3 +210,23 @@ pub fn divider(ui: &mut Ui<'_>) {
         ui.text("Below");
     });
 }
+
+pub fn list_hold(ui: &mut Ui<'_>) {
+    let is_open = ui.remember(|| false);
+    let open = move || is_open.set(true);
+    ui.stack(Modifier::new().fill_width(), |ui| {
+        ListItem::new("Press and hold")
+            .supporting("Or click on it with the right button")
+            .leading_icon(icons::DESCRIPTION)
+            .on_long_click(open)
+            .long_click_label("Show options")
+            .show(ui);
+        Menu::new(is_open.get()).on_dismiss(move || is_open.set(false)).show(
+            ui,
+            |ui| {
+                MenuItem::new("Rename").icon(icons::EDIT).show(ui);
+                MenuItem::new("Delete").icon(icons::DELETE).show(ui);
+            },
+        );
+    });
+}

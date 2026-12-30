@@ -129,6 +129,7 @@ pub static GROUPS: [Group; 7] = [
             "Steps" slider_steps,
             "A range" slider_range,
             "Upright" slider_vertical,
+            "A track of your own" slider_track,
         }
     },
     group! {
@@ -138,6 +139,7 @@ pub static GROUPS: [Group; 7] = [
             "Outlined, with several lines" field_outlined,
             "With a mistake" field_error,
             "A password" field_secure,
+            "Shown in another way" field_display,
         }
         "Dropdowns" ARROW_DROP_DOWN_CIRCLE "One of many options" {
             "To choose" dropdown,
@@ -166,6 +168,7 @@ pub static GROUPS: [Group; 7] = [
             "Settings" list_items,
             "To choose from" list_segments,
             "To swipe away" list_swipe,
+            "To press and hold" list_hold,
         }
         "Carousels" VIEW_CAROUSEL "Pictures that grow as they move in" {
             "Browse" carousel_browse,
@@ -247,6 +250,16 @@ pub static GROUPS: [Group; 7] = [
             "The scale" type_scale,
             "Links, styles and icons" text_parts,
             "As large as possible" text_auto_size,
+            "More, if there is more" text_more,
+        }
+        "Symbols" STAR "Three styles, any weight, and they fill up" {
+            "Rounded, outlined and sharp" icon_styles,
+            "Any weight" icon_weight,
+            "They fill up" icon_fill,
+            "Pictures too" icon_pictures,
+        }
+        "Mouse and touch" MOUSE "Smaller where a mouse is at hand" {
+            "For fingers, or for a mouse" precise_pointer,
         }
         "Shapes" SHAPES "35 shapes that turn into each other" {
             "Click on it" shape_morph,
