@@ -1,5 +1,5 @@
 use crate::geom::Point;
-use crate::path::{PathBuilder, SvgError};
+use crate::path::{PathBuilder, SvgError, quarters};
 
 struct Cursor<'a> {
     bytes: &'a [u8],
@@ -193,7 +193,7 @@ fn arc(
         delta -= std::f32::consts::TAU;
     }
 
-    let steps = (delta.abs() / std::f32::consts::FRAC_PI_2).ceil().max(1.0) as u32;
+    let steps = quarters(delta);
     let step = delta / steps as f32;
     let k = 4.0 / 3.0 * (step / 4.0).tan();
     let map = |x: f32, y: f32| {

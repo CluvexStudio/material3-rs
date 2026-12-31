@@ -201,7 +201,7 @@ impl PathBuilder {
         } else if self.current.distance(first) > 1e-4 {
             self.line_to(first);
         }
-        let steps = (sweep.abs() / std::f32::consts::FRAC_PI_2).ceil().max(1.0) as u32;
+        let steps = quarters(sweep);
         let step = sweep / steps as f32;
         let k = 4.0 / 3.0 * (step / 4.0).tan() * radius;
         for i in 0..steps {
@@ -365,6 +365,10 @@ pub(crate) fn flatten(path: &Path, m: &Affine, tolerance: f32) -> Vec<Contour> {
     }
     finish(&mut contour, &mut contours);
     contours
+}
+
+pub(crate) fn quarters(angle: f32) -> u32 {
+    (angle.abs() / std::f32::consts::FRAC_PI_2 - 0.001).ceil().max(1.0) as u32
 }
 
 fn subdivisions(factor: f32, deviation: f32, tolerance: f32) -> u32 {
