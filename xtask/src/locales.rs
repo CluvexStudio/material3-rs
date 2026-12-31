@@ -49,6 +49,93 @@ const PANE_LABELS: [(&str, &str); 7] = [
     ("m3_adaptive_drag_to_resize_partially_expanded_state_description", "pane_partially_expanded"),
 ];
 
+const NAMES: [(&str, &str); 84] = [
+    ("en", "English"),
+    ("af", "Afrikaans"),
+    ("am", "Amharic"),
+    ("ar", "Arabic"),
+    ("as", "Assamese"),
+    ("az", "Azerbaijani"),
+    ("sr-Latn", "Serbian (Latin)"),
+    ("be", "Belarusian"),
+    ("bg", "Bulgarian"),
+    ("bn", "Bangla"),
+    ("bs", "Bosnian"),
+    ("ca", "Catalan"),
+    ("cs", "Czech"),
+    ("da", "Danish"),
+    ("de", "German"),
+    ("el", "Greek"),
+    ("en-AU", "English (Australia)"),
+    ("en-CA", "English (Canada)"),
+    ("en-GB", "English (United Kingdom)"),
+    ("en-IN", "English (India)"),
+    ("es", "Spanish"),
+    ("es-US", "Spanish (United States)"),
+    ("et", "Estonian"),
+    ("eu", "Basque"),
+    ("fa", "Persian"),
+    ("fi", "Finnish"),
+    ("fr", "French"),
+    ("fr-CA", "French (Canada)"),
+    ("gl", "Galician"),
+    ("gu", "Gujarati"),
+    ("hi", "Hindi"),
+    ("hr", "Croatian"),
+    ("hu", "Hungarian"),
+    ("hy", "Armenian"),
+    ("id", "Indonesian"),
+    ("is", "Icelandic"),
+    ("it", "Italian"),
+    ("he", "Hebrew"),
+    ("ja", "Japanese"),
+    ("ka", "Georgian"),
+    ("kk", "Kazakh"),
+    ("km", "Khmer"),
+    ("kn", "Kannada"),
+    ("ko", "Korean"),
+    ("ky", "Kyrgyz"),
+    ("lo", "Lao"),
+    ("lt", "Lithuanian"),
+    ("lv", "Latvian"),
+    ("mk", "Macedonian"),
+    ("ml", "Malayalam"),
+    ("mn", "Mongolian"),
+    ("mr", "Marathi"),
+    ("ms", "Malay"),
+    ("my", "Burmese"),
+    ("no", "Norwegian"),
+    ("ne", "Nepali"),
+    ("nl", "Dutch"),
+    ("or", "Odia"),
+    ("pa", "Punjabi"),
+    ("pl", "Polish"),
+    ("pt", "Portuguese (Brazil)"),
+    ("pt-PT", "Portuguese (Portugal)"),
+    ("ro", "Romanian"),
+    ("ru", "Russian"),
+    ("si", "Sinhala"),
+    ("sk", "Slovak"),
+    ("sl", "Slovenian"),
+    ("sq", "Albanian"),
+    ("sr", "Serbian (Cyrillic)"),
+    ("sv", "Swedish"),
+    ("sw", "Swahili"),
+    ("ta", "Tamil"),
+    ("te", "Telugu"),
+    ("th", "Thai"),
+    ("fil", "Filipino"),
+    ("tr", "Turkish"),
+    ("uk", "Ukrainian"),
+    ("ur", "Urdu"),
+    ("uz", "Uzbek"),
+    ("vi", "Vietnamese"),
+    ("zh", "Chinese (simplified)"),
+    ("zh-Hant-HK", "Chinese (Hong Kong)"),
+    ("zh-Hant", "Chinese (traditional)"),
+    ("zu", "Zulu"),
+];
+
 const DAYS: [&str; 7] = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
 
 pub fn generate(root: &Path, cldr: &Path) -> Result<(), String> {
@@ -62,16 +149,6 @@ pub fn generate(root: &Path, cldr: &Path) -> Result<(), String> {
     let digits = supplemental("numberingSystems")?["numberingSystems"].clone();
 
     let english = labels(root, "values")?;
-    let mut out = String::from(
-        "use crate::Locale;\n\n\
-         #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]\n\
-         #[rustfmt::skip]\npub enum Label {\n",
-    );
-    for name in english.keys() {
-        writeln!(out, "    {},", camel(name)).unwrap();
-    }
-    out += "}\n";
-
     let mut constants = Vec::new();
     let languages = root.join("crates/locale/languages");
     std::fs::create_dir_all(&languages).map_err(|e| e.to_string())?;
@@ -151,28 +228,55 @@ pub fn generate(root: &Path, cldr: &Path) -> Result<(), String> {
         std::fs::write(output, lines.join("\n") + "\n").map_err(|e| e.to_string())?;
         constants.push((tag.to_uppercase().replace('-', "_"), tag));
     }
+    let out = source(&english, &constants)?;
+    let output = root.join("crates/locale/src/generated.rs");
+    std::fs::write(&output, out).map_err(|e| e.to_string())?;
+    println!("{} languages, {} labels -> {}", constants.len(), english.len(), output.display());
+    Ok(())
+}
+
+fn source(
+    english: &BTreeMap<String, String>,
+    constants: &[(String, String)],
+) -> Result<String, String> {
+    let mut out = String::from(
+        "use crate::Locale;\n\n\
+         /// A text of a component. Each one is described with its English version.\n\
+         ///\n\
+         /// `%1$s` and the like are places for values, which [`Locale::format`] fills in.\n\
+         #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]\n\
+         #[rustfmt::skip]\npub enum Label {\n",
+    );
+    for (name, text) in english {
+        writeln!(out, "    /// \"{text}\"\n    {},", camel(name)).unwrap();
+    }
+    out += "}\n";
+
     let file = |tag: &str| format!("include_str!(\"../languages/{tag}.txt\")");
-    for (constant, tag) in &constants {
+    for (constant, tag) in constants {
+        let (_, name) =
+            NAMES.iter().find(|(known, _)| known == tag).ok_or(format!("{tag} has no name"))?;
         let value = format!("Locale::read({})", file(tag));
-        writeln!(out, "\n#[rustfmt::skip]\npub static {constant}: Locale = {value};").unwrap();
+        writeln!(
+            out,
+            "\n/// {name}, `{tag}`.\n#[rustfmt::skip]\npub static {constant}: Locale = {value};"
+        )
+        .unwrap();
     }
 
-    let count = constants.len();
     write!(
         out,
         "\npub(crate) const LABELS: usize = {};\n\n\
-         #[rustfmt::skip]\npub(crate) static LANGUAGES: [(&str, &str); {count}] = [\n",
-        english.len()
+         #[rustfmt::skip]\npub(crate) static LANGUAGES: [(&str, &str); {}] = [\n",
+        english.len(),
+        constants.len()
     )
     .unwrap();
-    for (_, tag) in &constants {
+    for (_, tag) in constants {
         writeln!(out, "    ({tag:?}, {}),", file(tag)).unwrap();
     }
     out += "];\n";
-    let output = root.join("crates/locale/src/generated.rs");
-    std::fs::write(&output, out).map_err(|e| e.to_string())?;
-    println!("{count} languages, {} labels -> {}", english.len(), output.display());
-    Ok(())
+    Ok(out)
 }
 
 fn json(path: &Path) -> Result<Value, String> {
