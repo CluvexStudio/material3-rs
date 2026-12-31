@@ -4,7 +4,7 @@ members = ["crates/*", "examples/*", "xtask"]
 default-members = ["crates/material3", "examples/gallery"]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.96"
 license = "Apache-2.0"
@@ -16,15 +16,15 @@ manual_clamp = "allow"
 missing_safety_doc = "allow"
 
 [workspace.dependencies]
-material3-color = { path = "crates/color", version = "0.1.0" }
-material3-shapes = { path = "crates/shapes", version = "0.1.0" }
-material3-tokens = { path = "crates/tokens", version = "0.1.0" }
-material3-render = { path = "crates/render", version = "0.1.0" }
-material3-ui = { path = "crates/ui", version = "0.1.0" }
-material3-icons = { path = "crates/icons", version = "0.1.0" }
-material3-locale = { path = "crates/locale", version = "0.1.0" }
-material3-components = { path = "crates/components", version = "0.1.0" }
-material3 = { path = "crates/material3", version = "0.1.0" }
+material3-color = { path = "crates/color", version = "0.1.1" }
+material3-shapes = { path = "crates/shapes", version = "0.1.1" }
+material3-tokens = { path = "crates/tokens", version = "0.1.1" }
+material3-render = { path = "crates/render", version = "0.1.1" }
+material3-ui = { path = "crates/ui", version = "0.1.1" }
+material3-icons = { path = "crates/icons", version = "0.1.1" }
+material3-locale = { path = "crates/locale", version = "0.1.1" }
+material3-components = { path = "crates/components", version = "0.1.1" }
+material3 = { path = "crates/material3", version = "0.1.1" }
 
 bytemuck = { version = "1.25", features = ["derive"] }
 smallvec = { version = "1.16", features = ["union", "const_generics"] }

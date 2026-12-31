@@ -535,7 +535,7 @@ dependencies = [
 
 [[package]]
 name = "cargo-material"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde_json",
 ]
@@ -949,7 +949,7 @@ dependencies = [
 
 [[package]]
 name = "gallery"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "material3",
 ]
@@ -1452,7 +1452,7 @@ checksum = "fc04a4c58212d57930a24bf47d3fa87485264a3a054e9c10e042eb373573ad3c"
 
 [[package]]
 name = "material3"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "accesskit",
  "accesskit_android",
@@ -1470,11 +1470,11 @@ dependencies = [
 
 [[package]]
 name = "material3-color"
-version = "0.1.0"
+version = "0.1.1"
 
 [[package]]
 name = "material3-components"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "material3-color",
  "material3-icons",
@@ -1486,18 +1486,18 @@ dependencies = [
 
 [[package]]
 name = "material3-icons"
-version = "0.1.0"
+version = "0.1.1"
 
 [[package]]
 name = "material3-locale"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "sys-locale",
 ]
 
 [[package]]
 name = "material3-render"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "bytemuck",
  "image",
@@ -1508,15 +1508,15 @@ dependencies = [
 
 [[package]]
 name = "material3-shapes"
-version = "0.1.0"
+version = "0.1.1"
 
 [[package]]
 name = "material3-tokens"
-version = "0.1.0"
+version = "0.1.1"
 
 [[package]]
 name = "material3-ui"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "bytemuck",
  "fontique",
@@ -3753,7 +3753,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
 
 [[package]]
 name = "xtask"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "serde_json",
  "skrifa",
