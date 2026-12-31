@@ -66,8 +66,8 @@ impl Desktop {
 
 pub(crate) fn colors(dark: bool) -> Option<ColorScheme> {
     let accent = Hct::from_argb(ACCENT.with(|accent| accent.get())?.to_argb());
-    let is_grey = accent.chroma() < LEAST_CHROMA;
-    let style = if is_grey { Variant::Neutral } else { Variant::TonalSpot };
+    let is_gray = accent.chroma() < LEAST_CHROMA;
+    let style = if is_gray { Variant::Neutral } else { Variant::TonalSpot };
     let (platform, spec) = (Platform::Phone, SpecVersion::Spec2025);
     let scheme = DynamicScheme::new(accent, style, dark, 0.0, platform, spec);
     Some(ColorScheme::dynamic(&scheme))

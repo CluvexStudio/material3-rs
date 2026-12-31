@@ -1,7 +1,9 @@
 #![doc = include_str!("guide.md")]
+#![warn(missing_docs)]
 
 #[cfg(feature = "accessibility")]
 mod access;
+/// The connection to Android. Use it through [`android_main!`](crate::android_main).
 #[cfg(target_os = "android")]
 pub mod android;
 mod app;
@@ -24,6 +26,20 @@ pub use material3_components::*;
 pub use material3_render::ImageError;
 pub use material3_ui::*;
 
+/// Makes a function the entry point of the application on Android. Elsewhere, this does nothing.
+///
+/// An application for Android is a library of the type `cdylib` that calls this once, such as the
+/// one that `cargo material new` creates.
+///
+/// # Examples
+///
+/// ```
+/// fn main() -> Result<(), material3::Error> {
+/// #   Ok(())
+/// }
+///
+/// material3::android_main!(main);
+/// ```
 #[macro_export]
 macro_rules! android_main {
     ($main:path) => {
@@ -42,6 +58,7 @@ macro_rules! android_main {
     };
 }
 
+/// What nearly every application needs, for `use material3::prelude::*`.
 pub mod prelude {
     pub use crate::app::{App, Error, ThemeMode};
     pub use crate::open_url;

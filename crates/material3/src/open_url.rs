@@ -6,6 +6,10 @@ pub(crate) fn start() {
     IS_RUNNING.store(true, Relaxed);
 }
 
+/// Opens an address in the browser, or in another application that is responsible for it.
+///
+/// Files, and texts that are not an address, are not opened. Without a running [`App`](crate::App),
+/// this does nothing.
 #[doc(alias = "LocalUriHandler")]
 pub fn open_url(url: &str) {
     if !is_address(url) {

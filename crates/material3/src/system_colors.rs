@@ -1,5 +1,9 @@
 use material3_components::ColorScheme;
 
+/// Returns the color scheme that the system suggests.
+///
+/// On Android it follows from the wallpaper, on Linux from the accent color of the desktop. Returns
+/// `None` if the system has none.
 #[doc(alias = "dynamicLightColorScheme")]
 #[doc(alias = "dynamicDarkColorScheme")]
 pub fn system_colors(dark: bool) -> Option<ColorScheme> {

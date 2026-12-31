@@ -55,6 +55,7 @@ fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(PoisonError::into_inner)
 }
 
+/// Connects to the activity. [`android_main!`](crate::android_main) calls this.
 pub fn create(state: &OnCreateState<'_>) {
     let vm = unsafe { JavaVM::from_raw(state.vm_as_ptr().cast()) };
     let activity = state.activity_as_ptr() as jobject;
@@ -69,6 +70,7 @@ pub fn create(state: &OnCreateState<'_>) {
     }
 }
 
+/// Runs `main` and ends the process. [`android_main!`](crate::android_main) calls this.
 pub fn start<T: Termination>(app: AndroidApp, main: impl FnOnce() -> T) {
     unsafe extern "C" {
         fn _exit(status: i32) -> !;

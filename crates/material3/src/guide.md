@@ -34,30 +34,32 @@ fn settings(ui: &mut Ui<'_>, volume: State<f32>) {
 }
 ```
 
-`ui.remember` keeps a state between the runs. The handle is `Copy`, so closures simply take it. `get` reads
-the value and subscribes to it, `peek` only reads it, and `set` works from anywhere.
+[`ui.remember`](Ui::remember) keeps a state between the runs. The handle is `Copy`, so closures simply take it.
+`get` reads the value and subscribes to it, `peek` only reads it, and `set` works from anywhere.
 
-A click on the switch runs `settings` again. Dragging the slider does not, because the slider was given the
-state itself and is the only thing that is drawn again. `Val::new(move || ..)` does the same for a value that
+A click on the switch runs `settings` again. Dragging the slider does not, because the slider was given the state
+itself and is the only thing that is drawn again. [`Val::new(move || ..)`](Val::new) does the same for a value that
 is computed.
 
-Components are builders that end with `show`. Your own components are plain functions. If one of them keeps
-state and is used more than once, put its content into `ui.component(|ui| ..)`, so that every use has a state of
-its own.
+Components are builders that end with `show`. Your own components are plain functions. If one of them keeps state
+and is used more than once, put its content into [`ui.component(|ui| ..)`](Ui::component), so that every use has a
+state of its own.
 
 # Layout, animation and threads
 
-`Row`, `Column`, `Stack`, `Flow` and `LazyList` arrange their content, and a `Modifier` changes one element. All
-sizes are in dp. `ui.layout` takes a measuring function for anything else, and `ui.canvas` a drawing function.
-`Modifier::cached` and `Canvas::cached` keep detailed drawings that rarely change.
+[`Row`], [`Column`], [`Stack`], [`Flow`] and [`LazyList`] arrange their content, and a [`Modifier`] changes one
+element. All sizes are in dp. [`ui.layout`](Ui::layout) takes a measuring function for anything else, and
+[`ui.canvas`](Ui::canvas) a drawing function. [`Modifier::cached`] and [`Canvas::cached`] keep detailed drawings
+that rarely change.
 
-`ui.animate(target, motion)` follows a value, and `ui.presence(..)` lets content leave with an animation.
+[`ui.animate(target, motion)`](Ui::animate) follows a value, and [`ui.presence(..)`](Ui::presence) lets content
+leave with an animation.
 
-`ui.load(..)` runs a function on another thread, `ui.launch(..)` a future, and `ui.receiver(..)` takes messages
-from threads that you have started.
+[`ui.load(..)`](Ui::load) runs a function on another thread, [`ui.launch(..)`](Ui::launch) a future, and
+[`ui.receiver(..)`](Ui::receiver) takes messages from threads that you have started.
 
-On Android, windows extend behind the system bars. `ui.safe_area` returns the covered edges, and `ui.status_bar`
-picks light or dark icons.
+On Android, windows extend behind the system bars. [`ui.safe_area`](Ui::safe_area) returns the covered edges, and
+[`ui.status_bar`](Ui::status_bar) picks light or dark icons.
 
 # Large screens
 
@@ -74,12 +76,13 @@ fn mails(ui: &mut Ui<'_>, list: fn(&mut Ui<'_>, PaneNavigator<u32>), mail: fn(&m
 }
 ```
 
-`panes.go_to(Pane::DETAIL, id)` opens a mail next to the list if there is space, and on top of it on a phone,
-where the back gesture returns to the list. On foldables the panes stay clear of the hinge, unless `HingePolicy`
-says otherwise.
+`panes.go_to(Pane::DETAIL, id)` opens a mail next to the list if there is space, and on top of it on a phone, where
+the back gesture returns to the list. On foldables the panes stay clear of the hinge, unless [`HingePolicy`] says
+otherwise.
 
-`NavigationSuite` switches between a bar, a rail and a drawer. For everything else, `ui.window_class()` reports
-the size class of the window and `ui.hinges()` where it folds.
+[`NavigationSuite`] switches between a bar, a rail and a drawer. For everything else,
+[`ui.window_class()`](Ui::window_class) reports the size class of the window and [`ui.hinges()`](Ui::hinges) where
+it folds.
 
 # Themes
 
@@ -93,11 +96,11 @@ let app = App::new("Notes").theme(|dark| {
 });
 ```
 
-`system_colors` returns the wallpaper colours of Android 12 and later, or the accent colour of a Linux desktop.
-Typography, shapes, motion and single colours can be replaced as well, for the whole application or with
-`Theme::show` for a part of it. `App::font` adds a font.
+[`system_colors`] returns the wallpaper colors of Android 12 and later, or the accent color of a Linux desktop.
+Typography, shapes, motion and single colors can be replaced as well, for the whole application or with
+[`Theme::show`] for a part of it. [`App::font`] adds a font.
 
-Material suggests smaller buttons, menus, lists and dialogs for a mouse. `Theme::precise_pointer` turns them on,
+Material suggests smaller buttons, menus, lists and dialogs for a mouse. [`Theme::precise_pointer`] turns them on,
 and `Preferences::current().precise_pointer` tells whether there is a mouse:
 
 ```rust
@@ -126,16 +129,15 @@ fn icons(ui: &mut Ui<'_>, photo: Image, is_liked: bool) {
 }
 ```
 
-All Material Symbols are included in three styles, with every weight from 100 to 700. An application only
-contains those that it uses. Wherever a component takes an icon, it also takes a picture, either in its own
-colours or, as a plain `Image`, in the colour of the text.
+All Material Symbols are included in three styles, with every weight from 100 to 700. An application only contains
+those that it uses. Wherever a component takes an icon, it also takes a picture, either in its own colors or, as a
+plain [`Image`], in the color of the text.
 
 # Settings of the system
 
-Applications follow the language of the system and its dark mode, also while they are running. On Linux and
-Android, they follow the text size and reduced motion as well, and on Android also longer timeouts, hidden
-password letters and a mouse that is connected later. `App::mode`, `App::locale` and `Preferences` override
-all of this.
+Applications follow the language of the system and its dark mode, also while they are running. On Linux and Android,
+they follow the text size and reduced motion as well, and on Android also longer timeouts, hidden password letters
+and a mouse that is connected later. [`App::mode`], [`App::locale`] and [`Preferences`] override all of this.
 
 # Accessibility
 
@@ -145,7 +147,7 @@ so offer another way.
 
 # Tests
 
-`App::test` runs an application in memory, with a clock that only the test advances:
+[`App::test`] runs an application in memory, with a clock that only the test advances:
 
 ```rust
 use material3::prelude::*;
