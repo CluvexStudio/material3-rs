@@ -20,6 +20,26 @@ const MAX_PASSES: usize = 32;
 
 const OUTLINE_CORNERS: f32 = 2.0;
 
+/// An interface that takes events and draws scenes, independent of any window.
+///
+/// Whoever owns the window passes on its size and its events, calls [`frame`](Self::frame) for
+/// every frame and draws the resulting [`Scene`]. Times are in seconds on any clock that does not
+/// run backwards.
+///
+/// # Examples
+///
+/// ```
+/// use material3_ui::*;
+///
+/// let mut root = Root::new(|ui| {
+///     let text = TextSpec::new("Hello", TextStyle::default());
+///     ui.text_node(Modifier::new().padding(16.0), text, Color::BLACK);
+/// });
+/// root.resize(Size::new(360.0, 640.0), 2.0);
+/// if root.frame(0.0) {
+///     assert_eq!(root.scene().size(), (720, 1280));
+/// }
+/// ```
 pub struct Root {
     core: Core,
     scene: Scene,
@@ -34,6 +54,8 @@ struct Outline {
 }
 
 impl Root {
+    /// Creates an interface from the function that builds it. It runs for the first time in
+    /// [`frame`](Self::frame).
     pub fn new(content: impl Fn(&mut Ui<'_>) + 'static) -> Self {
         static NEXT: AtomicU32 = AtomicU32::new(0);
         let mut core = Core::new(NEXT.fetch_add(1, Ordering::Relaxed));
@@ -42,6 +64,7 @@ impl Root {
         Self { core, scene: Scene::new(), invalid: Vec::new(), outline: None }
     }
 
+    /// Sets the size of the window in dp and the number of pixels per dp.
     pub fn resize(&mut self, size: Size, scale: f32) {
         if self.core.window.peek() == size && self.core.scale == scale {
             return;
@@ -56,10 +79,15 @@ impl Root {
         self.core.input.squeezed = true;
     }
 
+    /// Returns the size of the window in dp.
     pub fn size(&self) -> Size {
         self.core.window.peek()
     }
 
+    /// Sets the space at the edges of the window that is covered, for example by system bars, in
+    /// dp.
+    ///
+    /// See [`Ui::safe_area`].
     pub fn set_safe_area(&mut self, left: f32, top: f32, right: f32, bottom: f32) {
         let covered = [left, top, right, bottom];
         if self.core.covered.peek() != covered {
@@ -69,10 +97,12 @@ impl Root {
         }
     }
 
+    /// Sets the hinges and folds that cross the window, see [`Ui::hinges`].
     pub fn set_hinges(&mut self, hinges: impl Into<Rc<[Hinge]>>) {
         self.core.hinges.set(hinges.into());
     }
 
+    /// Sets whether the layout runs from right to left.
     pub fn set_rtl(&mut self, rtl: bool) {
         let root = self.core.root;
         self.core.rtl = rtl;
@@ -82,12 +112,19 @@ impl Root {
         self.core.mark_scope(root);
     }
 
+    /// Passes an event to the interface and returns whether something reacted to it.
+    ///
+    /// `now` is the time of the event.
     pub fn handle(&mut self, event: Event, now: f64) -> bool {
         self.core.input.time = now;
         self.core.now = self.core.now.max(now);
         self.core.handle(event)
     }
 
+    /// Advances animations to the time `now`, updates the interface and draws it if something has
+    /// changed.
+    ///
+    /// Returns whether there is a new [`scene`](Self::scene).
     pub fn frame(&mut self, now: f64) -> bool {
         let core = &mut self.core;
         core.now = core.now.max(now);
@@ -167,6 +204,7 @@ impl Root {
         }
     }
 
+    /// Returns whether [`frame`](Self::frame) should be called again as soon as possible.
     pub fn needs_frame(&self) -> bool {
         let core = &self.core;
         core.needs_draw
@@ -180,6 +218,8 @@ impl Root {
             || core.has_requests()
     }
 
+    /// Returns the time at which [`frame`](Self::frame) has to be called even if nothing happens
+    /// until then.
     pub fn deadline(&self) -> Option<f64> {
         let core = &self.core;
         let unmasked = core.input.unmasked.map(|(_, until)| until);
@@ -187,41 +227,56 @@ impl Root {
         times.into_iter().flatten().min_by(f64::total_cmp)
     }
 
+    /// Returns the fonts, for example to register one.
     pub fn fonts(&mut self) -> &mut Fonts {
         &mut self.core.fonts
     }
 
+    /// Returns the scene that [`frame`](Self::frame) has drawn last.
     pub fn scene(&mut self) -> &mut Scene {
         &mut self.scene
     }
 
+    /// Returns the mouse cursor for the current position of the mouse.
     pub fn cursor(&self) -> CursorIcon {
         self.core.input.cursor
     }
 
+    /// Returns the bounds of the text cursor in the window in dp, for placing the window of an
+    /// input method.
+    ///
+    /// `None` means that no text is being edited.
     pub fn text_input_area(&self) -> Option<Rect> {
         let (node, input) = self.core.text_input().filter(|(_, input)| !input.read_only)?;
         let level = self.core.node(node).mods.len();
         Some(self.core.to_window(node, level).map_rect(&input.caret_rect()))
     }
 
+    /// Returns what an input method has to know about the text that is being edited.
     pub fn editing(&self) -> Option<Editing> {
         let (_, input) = self.core.text_input().filter(|(_, input)| !input.read_only)?;
         Some(input.editing())
     }
 
+    /// Returns whether something would react to [`Event::Back`].
     pub fn can_go_back(&self) -> bool {
         self.core.can_go_back()
     }
 
+    /// Returns whether the area behind the status bar is dark, or `None` if no [`Ui::status_bar`]
+    /// says so.
     pub fn status_bar(&self) -> Option<bool> {
         self.core.status_bars.last().map(|is_dark| is_dark.peek())
     }
 
+    /// Calls `wake`, from any thread, when a message or a task needs a new frame.
     pub fn on_wake(&mut self, wake: impl Fn() + Send + Sync + 'static) {
         self.core.tasks.on_wake(wake);
     }
 
+    /// Returns all elements with a meaning, for screen readers and tests.
+    ///
+    /// A surrounding element comes before those inside of it.
     pub fn elements(&self) -> Vec<Element> {
         self.core.elements()
     }
@@ -230,24 +285,28 @@ impl Root {
         self.elements().into_iter().find(|now| now.id == element.id)
     }
 
+    /// Clicks an element, if it reacts to clicks.
     pub fn activate(&mut self, element: &Element) {
         if let Some(click) = self.current(element).and_then(|now| now.click) {
             click();
         }
     }
 
+    /// Performs the long press of an element, if it reacts to one.
     pub fn long_click(&mut self, element: &Element) {
         if let Some((long_click, _)) = self.current(element).and_then(|now| now.long_click) {
             long_click();
         }
     }
 
+    /// Moves the focus to an element, if it can take it.
     pub fn focus(&mut self, element: &Element) {
         if let Some(interaction) = self.current(element).and_then(|now| now.interaction) {
             interaction.request_focus();
         }
     }
 
+    /// Sets the value of an element with [`Semantics::on_set`], limited to its range.
     pub fn set_value(&mut self, element: &Element, value: f32) {
         let Some(Semantics { on_set: Some(set), range, .. }) =
             self.current(element).map(|now| now.semantics)
@@ -257,6 +316,8 @@ impl Root {
         (set.0)(range.map_or(value, |range| value.min(range.max).max(range.min)));
     }
 
+    /// Scrolls the content of an element by a part of its visible extent. Negative values move
+    /// back.
     pub fn scroll(&mut self, element: &Element, axis: Axis, part: f32) {
         let Some(now) = self.current(element) else { return };
         if let Some(scroller) = now.scroller(axis) {
@@ -265,6 +326,7 @@ impl Root {
         }
     }
 
+    /// Scrolls an element into view.
     pub fn reveal(&mut self, element: &Element) {
         let id = NodeId::from_u64(element.id);
         if self.core.get(id).is_some_and(Node::is_laid_out) {
@@ -272,11 +334,15 @@ impl Root {
         }
     }
 
+    /// Draws a frame of `width` dp around an element, or removes it with `None`.
+    ///
+    /// A screen reader can show with it where it is.
     pub fn outline(&mut self, element: Option<&Element>, width: f32, color: Color) {
         self.outline = element.map(|element| Outline { element: element.id, width, color });
         self.core.needs_draw = true;
     }
 
+    /// Replaces the text of a text field as if the user had entered it.
     pub fn enter_text(&mut self, element: &Element, text: &str) {
         let Some(now) = self.current(element).filter(Element::is_editable) else { return };
         if let Some(input) = &now.input {

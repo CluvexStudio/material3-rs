@@ -1,4 +1,5 @@
 #![doc = include_str!("../README.md")]
+#![warn(missing_docs)]
 
 mod anchored;
 mod back;
@@ -21,6 +22,7 @@ mod semantics;
 mod shown_text;
 mod state;
 mod tasks;
+/// Tests of interfaces without a window.
 pub mod testing;
 mod text;
 mod text_input;

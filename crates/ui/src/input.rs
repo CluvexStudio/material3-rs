@@ -21,44 +21,68 @@ const DOUBLE_CLICK: f64 = 0.4;
 const DOUBLE_TAP: f64 = 0.3;
 const UNMASKED: f64 = 1.5;
 
+/// The kind of device behind a pointer.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum PointerType {
+    /// A mouse or a touchpad.
     #[default]
     Mouse,
+    /// A finger on a touchscreen.
     Touch,
+    /// A pen on a touchscreen or a tablet.
     Pen,
 }
 
+/// A button of a mouse. Fingers and pens use [`Primary`](Self::Primary).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum PointerButton {
+    /// The main button, usually on the left.
     #[default]
     Primary,
+    /// The button for context menus, usually on the right.
     Secondary,
+    /// The middle button, usually the wheel.
     Middle,
 }
 
+/// The look of the mouse cursor, see [`Modifier::cursor`](crate::Modifier::cursor).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum CursorIcon {
+    /// The usual arrow.
     #[default]
     Default,
+    /// A hand, for links and other things to click.
     Pointer,
+    /// A vertical bar, for text that can be selected.
     Text,
+    /// An open hand, for things that can be dragged.
     Grab,
+    /// A closed hand, for things that are being dragged.
     Grabbing,
+    /// Arrows to the left and the right, for moving a vertical edge.
     ResizeHorizontal,
+    /// Arrows up and down, for moving a horizontal edge.
     ResizeVertical,
+    /// A sign that the action is not possible here.
     NotAllowed,
 }
 
+/// The modifier keys that are held down.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Modifiers {
+    /// The Shift key.
     pub shift: bool,
+    /// The Control key.
     pub ctrl: bool,
+    /// The Alt key, or Option on Apple systems.
     pub alt: bool,
+    /// The Windows, Super or Command key.
     pub meta: bool,
 }
 
 impl Modifiers {
+    /// Returns whether the key for shortcuts is held: Command on Apple systems and Control
+    /// elsewhere.
     pub fn command(self) -> bool {
         if cfg!(target_vendor = "apple") { self.meta } else { self.ctrl }
     }
@@ -68,37 +92,62 @@ impl Modifiers {
     }
 }
 
+/// A key of a keyboard.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Key {
+    /// A key that types a character.
     Char(char),
+    /// The Enter key.
     Enter,
+    /// The Tab key, which moves the focus.
     Tab,
+    /// The space bar.
     Space,
+    /// The Escape key, which goes back or closes a popup.
     Escape,
+    /// The key that deletes the character before the cursor.
     Backspace,
+    /// The key that deletes the character after the cursor.
     Delete,
+    /// The left arrow key.
     Left,
+    /// The right arrow key.
     Right,
+    /// The up arrow key.
     Up,
+    /// The down arrow key.
     Down,
+    /// The Home key.
     Home,
+    /// The End key.
     End,
+    /// The Page Up key.
     PageUp,
+    /// The Page Down key.
     PageDown,
+    /// A function key by its number, for example `1` for F1.
     Function(u8),
+    /// Any other key.
     Other,
 }
 
+/// A key that has been pressed or released.
 #[derive(Clone, Debug, PartialEq)]
 pub struct KeyEvent {
+    /// The key.
     pub key: Key,
+    /// `true` if the key was pressed, `false` if it was released.
     pub pressed: bool,
+    /// Whether the event comes from holding the key down.
     pub repeat: bool,
+    /// The modifier keys that are held.
     pub modifiers: Modifiers,
+    /// The text that the key types, if there is any.
     pub text: Option<Arc<str>>,
 }
 
 impl KeyEvent {
+    /// Creates the event for pressing `key` without modifiers, including the text that it types.
     pub fn press(key: Key) -> Self {
         let text = match key {
             Key::Char(c) => Some(c.to_string().into()),
@@ -109,52 +158,131 @@ impl KeyEvent {
     }
 }
 
+/// Input from an input method or an on-screen keyboard.
 #[derive(Clone, Debug, PartialEq)]
 pub enum ImeEvent {
+    /// Text that is still being composed, and the cursor or selection in it in bytes.
+    ///
+    /// An empty text ends the composition. `None` hides the cursor.
     Preedit(String, Option<(usize, usize)>),
+    /// Text that is finished. It replaces the text that was being composed.
     Commit(String),
+    /// The complete new content of the text field.
     Edit(TextContent),
 }
 
+/// Input for a [`Root`](crate::Root). Positions are in the window, in dp.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Event {
-    Down { position: Point, pointer: PointerType, id: u64, button: PointerButton },
-    Move { position: Point, pointer: PointerType, id: u64 },
-    Up { position: Point, pointer: PointerType, id: u64, button: PointerButton },
-    Cancel { id: u64 },
+    /// A pointer touches the screen or a mouse button is pressed. `id` tells several pointers
+    /// apart.
+    Down {
+        /// The position in the window, in dp.
+        position: Point,
+        /// The kind of device.
+        pointer: PointerType,
+        /// A number that tells several pointers apart.
+        id: u64,
+        /// The button. Fingers and pens use the primary one.
+        button: PointerButton,
+    },
+    /// A pointer moves, with a button pressed or without.
+    Move {
+        /// The position in the window, in dp.
+        position: Point,
+        /// The kind of device.
+        pointer: PointerType,
+        /// A number that tells several pointers apart.
+        id: u64,
+    },
+    /// A pointer is lifted or a mouse button is released.
+    Up {
+        /// The position in the window, in dp.
+        position: Point,
+        /// The kind of device.
+        pointer: PointerType,
+        /// A number that tells several pointers apart.
+        id: u64,
+        /// The button. Fingers and pens use the primary one.
+        button: PointerButton,
+    },
+    /// The system has taken over the pointer, so its gesture ends without an effect.
+    Cancel {
+        /// A number that tells several pointers apart.
+        id: u64,
+    },
+    /// The mouse has left the window.
     Leave,
-    Wheel { position: Point, delta: Point, precise: bool },
-    WheelEnd { momentum: bool },
+    /// A mouse wheel turns or two fingers move on a touchpad.
+    ///
+    /// `delta` is in dp, and a positive `y` moves the content down. If `precise` is `true`, as with
+    /// a touchpad, the content follows at once. Otherwise it glides to the new place.
+    Wheel {
+        /// The position of the mouse in the window, in dp.
+        position: Point,
+        /// The distance by which the content moves, in dp.
+        delta: Point,
+        /// Whether the content follows at once instead of gliding.
+        precise: bool,
+    },
+    /// The fingers have left the touchpad. With `momentum`, the content keeps moving at its last
+    /// speed.
+    WheelEnd {
+        /// Whether the content keeps moving at its last speed.
+        momentum: bool,
+    },
+    /// Other modifier keys are held than before.
     Modifiers(Modifiers),
+    /// A key is pressed or released.
     Key(KeyEvent),
+    /// An input method or an on-screen keyboard sends text.
     Ime(ImeEvent),
+    /// A gesture or a button of the system goes back.
     Back(BackEvent),
+    /// The window has got the focus of the system, or has lost it if `false`.
     Focus(bool),
 }
 
+/// What a pointer has done in a [`PointerEvent`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PointerKind {
+    /// It has been pressed.
     Down,
+    /// It has moved while it is pressed.
     Move,
+    /// It has been released.
     Up,
+    /// The system has taken over the pointer.
     Cancel,
 }
 
+/// A press or a movement of a pointer for [`Modifier::on_pointer`](crate::Modifier::on_pointer).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct PointerEvent {
+    /// What the pointer has done.
     pub kind: PointerKind,
+    /// The position in the element, in dp.
     pub position: Point,
+    /// The size of the element, in dp.
     pub size: Size,
+    /// The kind of device.
     pub pointer: PointerType,
+    /// A number that tells several pointers apart.
     pub id: u64,
+    /// The button that was pressed.
     pub button: PointerButton,
 }
 
+/// A press of an element, for example to draw a ripple.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Press {
+    /// A number that tells the presses of one element apart.
     pub id: u32,
+    /// The position of the press in the element, in dp. With a keyboard, it is the center.
     pub position: Point,
+    /// The time of the press, in seconds on the clock of [`Canvas::now`](crate::Canvas::now).
     pub started: f64,
+    /// The time of the release, or `None` while the element is pressed.
     pub ended: Option<f64>,
 }
 
@@ -167,6 +295,27 @@ struct Flags {
     dragged: bool,
 }
 
+/// Tells whether an element is pressed, hovered, dragged or focused, and moves the focus to it.
+///
+/// The handle is `Copy`. Give it to a modifier such as
+/// [`Modifier::on_click`](crate::Modifier::on_click), which reports to it, and read it wherever the
+/// look depends on it. Its methods return `false` once the place that remembered it has left the
+/// interface.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let interaction = ui.interaction();
+/// let color = Val::new(move || match interaction.is_pressed() {
+///     true => Color::rgb(0x4f378b),
+///     false => Color::rgb(0x6750a4),
+/// });
+/// let button = Modifier::new().size(120.0, 40.0).background(color, Shape::PILL);
+/// ui.space(button.on_click(interaction, || println!("clicked")));
+/// # }
+/// ```
 #[doc(alias = "InteractionSource")]
 #[doc(alias = "FocusRequester")]
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -199,6 +348,9 @@ impl Default for Interaction {
 }
 
 impl Interaction {
+    /// Creates an interaction that lives as long as the thread.
+    ///
+    /// Inside the interface, use [`Ui::interaction`](crate::Ui::interaction) instead.
     pub fn new() -> Self {
         Self { flags: State::new(Flags::default()), presses: State::new(Vec::new()) }
     }
@@ -216,34 +368,47 @@ impl Interaction {
         if self.is_alive() { self.flags.get() } else { Flags::default() }
     }
 
+    /// Returns whether the mouse is over the element.
     pub fn is_hovered(self) -> bool {
         self.flags().hovered
     }
 
+    /// Returns whether the element has the focus.
     pub fn is_focused(self) -> bool {
         self.flags().focused
     }
 
+    /// Returns whether the element has the focus and should show it.
+    ///
+    /// This is the case after the keyboard was used, and not after a click.
     pub fn is_focus_visible(self) -> bool {
         self.flags().focus_visible
     }
 
+    /// Returns whether the element is pressed, also with the keyboard.
     pub fn is_pressed(self) -> bool {
         self.flags().pressed
     }
 
+    /// Returns whether the element is being dragged.
     pub fn is_dragged(self) -> bool {
         self.flags().dragged
     }
 
+    /// Calls `f` with the current presses and those that have ended a short time ago.
     pub fn with_presses<R>(self, f: impl FnOnce(&[Press]) -> R) -> R {
         if self.presses.is_alive() { self.presses.with(|presses| f(presses)) } else { f(&[]) }
     }
 
+    /// Moves the focus to the element and scrolls it into view.
+    ///
+    /// This happens with the next frame. If the element cannot take the focus, nothing has the
+    /// focus afterwards.
     pub fn request_focus(self) {
         Request::Focus(self).send();
     }
 
+    /// Copies whether `other` is pressed and dragged, or clears both if `on` is `false`.
     #[doc(alias = "emit")]
     pub fn follow(self, other: Self, on: bool) {
         let Flags { pressed, dragged, .. } = if on { other.flags() } else { Flags::default() };
@@ -279,6 +444,7 @@ impl Interaction {
     }
 }
 
+/// Takes the focus away from the element that has it, which also closes an on-screen keyboard.
 #[doc(alias = "FocusManager")]
 pub fn clear_focus() {
     Request::ClearFocus.send();
@@ -288,20 +454,43 @@ pub(crate) fn edit_text(input: &Rc<TextInput>, command: Command) {
     Request::Edit(input.clone(), command).send();
 }
 
+/// A direction for [`move_focus`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum FocusMove {
+    /// The next element, as with the Tab key. The first one follows the last one.
     Next,
+    /// The previous element, as with Shift and Tab. The last one comes before the first one.
     Previous,
+    /// The first element.
     First,
+    /// The last element.
     Last,
+    /// The next element whose name begins with this letter, in upper or lower case.
     Letter(char),
 }
 
+/// Moves the focus to another element and scrolls it into view.
 #[doc(alias = "FocusManager")]
 pub fn move_focus(to: FocusMove) {
     Request::MoveFocus(to).send();
 }
 
+/// The reaction of an element to clicks, for [`Modifier::click`](crate::Modifier::click).
+///
+/// For a plain click, [`Modifier::on_click`](crate::Modifier::on_click) is shorter.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let click = Click::new(ui.interaction(), || println!("open"))
+///     .on_long_click(|| println!("select"))
+///     .long_click_label("Select");
+/// let text = TextSpec::new("Holiday.jpg", TextStyle::default());
+/// ui.text_node(Modifier::new().touch_target().click(click), text, Color::BLACK);
+/// # }
+/// ```
 pub struct Click {
     pub(crate) interaction: Interaction,
     pub(crate) on_click: Rc<dyn Fn()>,
@@ -312,10 +501,13 @@ pub struct Click {
 }
 
 impl Click {
+    /// Creates a reaction that calls `on_click` and reports presses, hovering and focus to
+    /// `interaction`.
     pub fn new(interaction: Interaction, on_click: impl Fn() + 'static) -> Self {
         Self::shared(interaction, Rc::new(on_click))
     }
 
+    /// Creates a reaction like [`new`](Self::new) from a function that is already shared.
     pub fn shared(interaction: Interaction, on_click: Rc<dyn Fn()>) -> Self {
         Self {
             interaction,
@@ -327,35 +519,58 @@ impl Click {
         }
     }
 
+    /// Sets whether the element reacts to input. The default is `true`.
     pub fn enabled(mut self, enabled: bool) -> Self {
         self.enabled = enabled;
         self
     }
 
+    /// Calls `f` after a long press or a click with the secondary mouse button.
     pub fn on_long_click(mut self, f: impl Fn() + 'static) -> Self {
         self.on_long_click = Some(Rc::new(f));
         self
     }
 
+    /// Sets what screen readers announce as the effect of a long press.
     #[doc(alias = "onLongClickLabel")]
     pub fn long_click_label(mut self, label: impl Into<Rc<str>>) -> Self {
         self.long_click_label = Some(label.into());
         self
     }
 
+    /// Sets whether the element can take the keyboard focus. The default is `true`.
     pub fn focusable(mut self, focusable: bool) -> Self {
         self.focusable = focusable;
         self
     }
 }
 
+/// A movement during a drag. All values are in dp, in the coordinates of the element.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DragEvent {
+    /// The position of the pointer.
     pub position: Point,
+    /// The movement since the last event.
     pub delta: Point,
+    /// The movement since the press.
     pub total: Point,
 }
 
+/// The reaction of an element to dragging, for [`Modifier::draggable`](crate::Modifier::draggable).
+///
+/// A drag begins when the pointer has moved 8 dp, or 3 dp with a mouse.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let place = ui.remember(|| Point::ZERO);
+/// let drag = Drag::new(None, move |event| place.update(|place| *place += event.delta));
+/// let handle = Modifier::new().offset(place).draggable(drag);
+/// ui.space(handle.square(48.0).background(Color::rgb(0x6750a4), Shape::PILL));
+/// # }
+/// ```
 pub struct Drag {
     axis: Option<Axis>,
     enabled: bool,
@@ -367,6 +582,9 @@ pub struct Drag {
 }
 
 impl Drag {
+    /// Creates a reaction that calls `on_drag` for every movement.
+    ///
+    /// With an `axis`, only movements along it begin a drag. `None` allows every direction.
     pub fn new(axis: impl Into<Option<Axis>>, on_drag: impl Fn(&DragEvent) + 'static) -> Self {
         Self {
             axis: axis.into(),
@@ -379,26 +597,36 @@ impl Drag {
         }
     }
 
+    /// Sets whether the element can be dragged. The default is `true`.
     pub fn enabled(mut self, enabled: bool) -> Self {
         self.enabled = enabled;
         self
     }
 
+    /// Begins with the press instead of the first movement, as the track of a slider does.
+    ///
+    /// With a finger or a pen, a tap starts and ends the drag at once, and a movement begins it as
+    /// usual.
     pub fn starts_on_press(mut self) -> Self {
         self.tap = true;
         self
     }
 
+    /// Reports to `interaction` whether the element is being dragged.
     pub fn interaction(mut self, interaction: Interaction) -> Self {
         self.interaction = Some(interaction);
         self
     }
 
+    /// Calls `f` with the position of the press in dp when a drag begins.
     pub fn on_start(mut self, f: impl Fn(Point) + 'static) -> Self {
         self.on_start = Some(Rc::new(f));
         self
     }
 
+    /// Calls `f` with the velocity in dp per second when a drag ends.
+    ///
+    /// The velocity is zero if the drag was canceled.
     pub fn on_end(mut self, f: impl Fn(Point) + 'static) -> Self {
         self.on_end = Some(Rc::new(f));
         self

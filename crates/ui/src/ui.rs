@@ -24,6 +24,32 @@ use crate::text_input::{TextInput, TextState};
 use crate::text_tools;
 use crate::tree::{Core, Frame, NodeId, Remembered, Scope, Slot, TextNode, TouchTargets};
 
+/// The interface while it is being built.
+///
+/// Every function that adds something to the interface takes it as `&mut Ui`. The interface is
+/// built again when a state changes that was read while building it. What the calls remember, such
+/// as states and animations, belongs to their place in the code and survives this. If a call is
+/// left out the next time, everything it has remembered is removed.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_ui::*;
+/// fn counter(ui: &mut Ui<'_>, name: &str) {
+///     ui.component(|ui| {
+///         let count = ui.remember(|| 0);
+///         let click = Click::new(ui.interaction(), move || count.set(count.peek() + 1));
+///         let text = TextSpec::new(format!("{name}: {}", count.get()), TextStyle::default());
+///         ui.text_node(Modifier::new().click(click), text, Color::BLACK);
+///     });
+/// }
+/// # fn example(ui: &mut Ui<'_>) {
+/// ui.column(|ui| {
+///     counter(ui, "Apples");
+///     counter(ui, "Pears");
+/// });
+/// # }
+/// ```
 pub struct Ui<'a> {
     pub(crate) core: &'a mut Core,
 }
@@ -168,6 +194,10 @@ impl Remembered for Interaction {
 struct SafeArea(Option<Insets>);
 
 impl Ui<'_> {
+    /// Ties everything that `content` remembers to `key` instead of the order of the calls.
+    ///
+    /// Use it in loops whose elements can move, appear or disappear. Returns the result of
+    /// `content`.
     #[track_caller]
     pub fn key<R>(&mut self, key: impl Hash, content: impl FnOnce(&mut Ui<'_>) -> R) -> R {
         let mut hasher = DefaultHasher::new();
@@ -175,6 +205,10 @@ impl Ui<'_> {
         self.salted(mix(site(Location::caller()), hasher.finish()), content)
     }
 
+    /// Gives everything that `content` remembers a place of its own.
+    ///
+    /// Functions that remember something and are called more than once put their content into it.
+    /// Returns the result of `content`.
     #[doc(alias = "Composable")]
     #[track_caller]
     pub fn component<R>(&mut self, content: impl FnOnce(&mut Ui<'_>) -> R) -> R {
@@ -219,6 +253,29 @@ impl Ui<'_> {
         (id, found.is_none())
     }
 
+    /// Adds a layout of your own that measures and places its content with `measure`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// # use material3_ui::*;
+    /// # fn example(ui: &mut Ui<'_>) {
+    /// let staircase = |cx: &mut MeasureCx<'_>, c: Constraints| {
+    ///     let (mut x, mut y) = (0.0, 0.0);
+    ///     for i in 0..cx.len() {
+    ///         let size = cx.measure(i, c.loose());
+    ///         cx.place(i, x, y);
+    ///         (x, y) = (x + size.width, y + size.height);
+    ///     }
+    ///     c.constrain(Size::new(x, y))
+    /// };
+    /// ui.layout(Modifier::new(), staircase, |ui| {
+    ///     for _ in 0..3 {
+    ///         ui.space(Modifier::new().square(24.0).background(Color::BLACK, 4.0));
+    ///     }
+    /// });
+    /// # }
+    /// ```
     #[track_caller]
     pub fn layout(
         &mut self,
@@ -243,12 +300,14 @@ impl Ui<'_> {
         result
     }
 
+    /// Adds text. Spans without a color of their own get `color`.
     #[doc(alias = "BasicText")]
     #[track_caller]
     pub fn text_node(&mut self, modifier: Modifier, spec: TextSpec, color: impl Into<Val<Color>>) {
         self.text_with(modifier, spec, color, |_| ());
     }
 
+    /// Adds text with elements in it. `content` adds one element for each of [`TextSpec::parts`].
     #[track_caller]
     pub fn text_with(
         &mut self,
@@ -276,12 +335,16 @@ impl Ui<'_> {
         self.core.leave();
     }
 
+    /// Adds a text that can be edited, without any decoration.
     #[doc(alias = "BasicTextField")]
     #[track_caller]
     pub fn text_input(&mut self, modifier: Modifier, input: TextInput) {
         self.text_input_with(modifier, input, |_| ());
     }
 
+    /// Adds a text that can be edited, with elements in it.
+    ///
+    /// `content` adds one element for each of [`TextInput::parts`].
     #[track_caller]
     pub fn text_input_with(
         &mut self,
@@ -321,6 +384,9 @@ impl Ui<'_> {
         self.core.frames.pop();
     }
 
+    /// Adds content that is built again on its own when a state changes that it has read.
+    ///
+    /// What is around it is not built again in this case.
     #[track_caller]
     pub fn scope(&mut self, content: impl Fn(&mut Ui<'_>) + 'static) {
         let (id, _) = self.enter(site(Location::caller()));
@@ -330,6 +396,9 @@ impl Ui<'_> {
         self.core.leave();
     }
 
+    /// Adds content like [`scope`](Self::scope) and skips it as long as `inputs` stay equal.
+    ///
+    /// `content` gets the inputs. It also runs again when a state changes that it has read.
     #[track_caller]
     pub fn scope_with<D: PartialEq + 'static>(
         &mut self,
@@ -377,6 +446,9 @@ impl Ui<'_> {
         (value, found.is_none())
     }
 
+    /// Returns a state that is kept as long as this call is part of the interface.
+    ///
+    /// `init` returns the first value and runs only once.
     #[doc(alias = "mutableStateOf")]
     #[track_caller]
     pub fn remember<T: 'static>(&mut self, init: impl FnOnce() -> T) -> State<T> {
@@ -384,6 +456,9 @@ impl Ui<'_> {
         self.slot(key, |_| Owned(State::new(untracked(init)))).0.0
     }
 
+    /// Returns a state like [`remember`](Self::remember) that starts anew when `inputs` change.
+    ///
+    /// The old state is removed then, so do not keep its handle.
     #[track_caller]
     pub fn remember_with<D: PartialEq + 'static, T: 'static>(
         &mut self,
@@ -413,6 +488,7 @@ impl Ui<'_> {
         slot.1
     }
 
+    /// Returns the result of `compute` and computes it again only when `inputs` change.
     #[track_caller]
     pub fn memo<D: PartialEq + 'static, T: 'static>(
         &mut self,
@@ -437,18 +513,37 @@ impl Ui<'_> {
         value
     }
 
+    /// Returns an animated value that starts at `init` and is kept as long as this call is part of
+    /// the interface.
     #[track_caller]
     pub fn anim<T: Animate>(&mut self, init: T) -> Anim<T> {
         let key = site(Location::caller());
         self.slot(key, |_| Animation(Anim::new(init.clone()), init)).0.0
     }
 
+    /// Returns the state of something that is dragged between fixed positions, starting at
+    /// `initial`.
     #[track_caller]
     pub fn anchored<T: Copy + PartialEq + 'static>(&mut self, initial: T) -> Anchored<T> {
         let key = site(Location::caller());
         *self.slot(key, |_| Anchored::new(initial)).0
     }
 
+    /// Returns a value that moves to `target` with `motion` whenever `target` changes.
+    ///
+    /// It starts at the first target without an animation.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// # use material3_ui::*;
+    /// # fn example(ui: &mut Ui<'_>) {
+    /// let is_open = ui.remember(|| false);
+    /// let angle = ui.animate(if is_open.get() { 0.5 } else { 0.0 }, Motion::DEFAULT);
+    /// let turn = Val::new(move || Layer { rotation: angle.get(), ..Layer::default() });
+    /// ui.space(Modifier::new().square(24.0).layer(turn).background(Color::BLACK, 4.0));
+    /// # }
+    /// ```
     #[doc(alias = "animateFloatAsState")]
     #[doc(alias = "animateDpAsState")]
     #[doc(alias = "animateColorAsState")]
@@ -463,6 +558,9 @@ impl Ui<'_> {
         slot.0
     }
 
+    /// Returns a value that follows a [`Val`] with `motion`.
+    ///
+    /// Unlike with [`animate`](Self::animate), a new target does not build the interface again.
     #[track_caller]
     pub fn follow<T: Animate>(&mut self, target: Val<T>, motion: Motion) -> Anim<T> {
         self.component(|ui| {
@@ -472,6 +570,11 @@ impl Ui<'_> {
         })
     }
 
+    /// Shows `content` while `visible` is `true` and lets it leave with an animation.
+    ///
+    /// `content` gets the progress, which runs to `1.0` with `enter` and back to `0.0` with `exit`.
+    /// The content is removed at the end of `exit`. What is visible at first appears without an
+    /// animation.
     #[doc(alias = "AnimatedVisibility")]
     #[track_caller]
     pub fn presence(
@@ -502,6 +605,10 @@ impl Ui<'_> {
         });
     }
 
+    /// Returns a state that always holds the result of `f`.
+    ///
+    /// `f` runs again when a state it reads changes. Readers of the result are only updated if the
+    /// result differs.
     #[doc(alias = "derivedStateOf")]
     #[track_caller]
     pub fn derive<T: PartialEq + 'static>(&mut self, f: impl Fn() -> T + 'static) -> State<T> {
@@ -512,6 +619,9 @@ impl Ui<'_> {
         })
     }
 
+    /// Runs `f` now and again whenever a state it reads changes.
+    ///
+    /// It also runs each time this part of the interface is built.
     #[doc(alias = "snapshotFlow")]
     #[track_caller]
     pub fn watch(&mut self, f: impl Fn() + 'static) {
@@ -520,6 +630,7 @@ impl Ui<'_> {
         self.core.watch(id, Rc::new(f));
     }
 
+    /// Calls `f` with the result of `read` whenever that result changes, but not for the first one.
     #[track_caller]
     pub fn on_change<T: Clone + PartialEq + 'static>(
         &mut self,
@@ -538,6 +649,7 @@ impl Ui<'_> {
         });
     }
 
+    /// Returns an [`Interaction`] that is kept as long as this call is part of the interface.
     #[doc(alias = "MutableInteractionSource")]
     #[track_caller]
     pub fn interaction(&mut self) -> Interaction {
@@ -545,10 +657,15 @@ impl Ui<'_> {
         *self.slot(key, |_| Interaction::new()).0
     }
 
+    /// Returns the interaction of the element with the keyboard focus.
+    ///
+    /// The caller is not updated when the focus moves.
     pub fn focused(&self) -> Option<Interaction> {
         self.core.focused_interaction()
     }
 
+    /// Returns a [`ScrollState`] that starts at `0.0` and is kept as long as this call is part of
+    /// the interface.
     #[doc(alias = "rememberScrollState")]
     #[track_caller]
     pub fn scroll_state(&mut self) -> ScrollState {
@@ -556,12 +673,17 @@ impl Ui<'_> {
         *self.slot(key, |_| ScrollState::new(0.0)).0
     }
 
+    /// Returns a [`TextState`] with the text `init` that is kept as long as this call is part of
+    /// the interface.
+    ///
+    /// A later change of `init` has no effect.
     #[doc(alias = "rememberTextFieldState")]
     #[track_caller]
     pub fn text_state(&mut self, init: impl Into<String>) -> TextState {
         *self.slot(site(Location::caller()), |_| TextState::new(init)).0
     }
 
+    /// Runs `f` once after the interface has been built, and again whenever `inputs` change.
     #[doc(alias = "LaunchedEffect")]
     #[track_caller]
     pub fn effect<D: PartialEq + 'static>(&mut self, inputs: D, f: impl FnOnce() + 'static) {
@@ -577,12 +699,17 @@ impl Ui<'_> {
         }
     }
 
+    /// Runs `f` when this call is no longer part of the interface.
     #[doc(alias = "DisposableEffect")]
     #[track_caller]
     pub fn on_dispose(&mut self, f: impl FnOnce() + 'static) {
         self.slot(site(Location::caller()), |_| OnDispose(None)).0.0 = Some(Box::new(f));
     }
 
+    /// Calls `f` when the user goes back, with a gesture, a button or the Escape key.
+    ///
+    /// Only one handler runs: the last one in the interface that is `enabled`, with popups before
+    /// the content below them. The returned [`BackGesture`] tells how far a gesture has got.
     #[doc(alias = "BackHandler")]
     #[doc(alias = "PredictiveBackHandler")]
     #[track_caller]
@@ -598,6 +725,10 @@ impl Ui<'_> {
         gesture
     }
 
+    /// Sets whether the area behind the status bar is dark, so that its icons are light.
+    ///
+    /// Without a call, the owner of the window decides. If there are several calls, the one added
+    /// last wins.
     #[doc(alias = "isAppearanceLightStatusBars")]
     #[track_caller]
     pub fn status_bar(&mut self, is_dark: impl Into<Val<bool>>) {
@@ -611,6 +742,25 @@ impl Ui<'_> {
         });
     }
 
+    /// Runs a future on the thread of the interface.
+    ///
+    /// It starts anew when `inputs` change, and it is canceled when this call is no longer part of
+    /// the interface.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// # use material3_ui::*;
+    /// # fn example(ui: &mut Ui<'_>) {
+    /// let seconds = ui.remember(|| 0);
+    /// ui.launch((), move || async move {
+    ///     loop {
+    ///         sleep(1.0).await;
+    ///         seconds.update(|seconds| *seconds += 1);
+    ///     }
+    /// });
+    /// # }
+    /// ```
     #[doc(alias = "LaunchedEffect")]
     #[doc(alias = "rememberCoroutineScope")]
     #[track_caller]
@@ -638,6 +788,21 @@ impl Ui<'_> {
         self.core.node_mut(node).slots[at].value = Box::new(Launched(inputs, id));
     }
 
+    /// Returns a [`Sender`] whose messages from any thread reach `f` on the thread of the
+    /// interface.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// # use material3_ui::*;
+    /// # fn example(ui: &mut Ui<'_>) {
+    /// let progress = ui.remember(|| 0.0);
+    /// let sender = ui.receiver(move |part: f32| progress.set(part));
+    /// ui.effect((), move || {
+    ///     std::thread::spawn(move || (0..=10).for_each(|i| sender.send(i as f32 / 10.0)));
+    /// });
+    /// # }
+    /// ```
     #[doc(alias = "collectAsState")]
     #[track_caller]
     pub fn receiver<T: Send + 'static>(&mut self, f: impl Fn(T) + 'static) -> Sender<T> {
@@ -654,6 +819,21 @@ impl Ui<'_> {
         self.core.tasks.sender(id)
     }
 
+    /// Runs `f` on another thread and returns a state that is `None` until the result is there.
+    ///
+    /// When `inputs` change, `f` runs again and the state starts at `None`. The result of the old
+    /// run is dropped. If `f` panics, the state stays `None`.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// # use material3_ui::*;
+    /// # fn example(ui: &mut Ui<'_>) {
+    /// let notes = ui.load((), || std::fs::read_to_string("notes.txt").unwrap_or_default());
+    /// let text = notes.with(|notes| notes.clone().unwrap_or_else(|| "Loading".to_owned()));
+    /// ui.text_node(Modifier::new(), TextSpec::new(text, TextStyle::default()), Color::BLACK);
+    /// # }
+    /// ```
     #[doc(alias = "produceState")]
     #[track_caller]
     pub fn load<D: PartialEq + 'static, T: Send + 'static>(
@@ -687,6 +867,10 @@ impl Ui<'_> {
         })
     }
 
+    /// Makes `value` available to everything in `content` through [`local`](Self::local).
+    ///
+    /// There is one value for each type, and the innermost one wins. Returns the result of
+    /// `content`.
     #[doc(alias = "CompositionLocalProvider")]
     #[track_caller]
     pub fn provide<T: PartialEq + 'static, R>(
@@ -709,15 +893,18 @@ impl Ui<'_> {
         result
     }
 
+    /// Returns the value of the type `T` that [`provide`](Self::provide) has set around this place.
     #[doc(alias = "CompositionLocal")]
     pub fn local<T: 'static>(&self) -> Option<Rc<T>> {
         self.core.local()
     }
 
+    /// Returns whether the layout runs from right to left here.
     pub fn is_rtl(&self) -> bool {
         self.core.rtl
     }
 
+    /// Sets whether `content` runs from right to left and returns its result.
     #[doc(alias = "LocalLayoutDirection")]
     pub fn direction<R>(&mut self, rtl: bool, content: impl FnOnce(&mut Ui<'_>) -> R) -> R {
         let outer = std::mem::replace(&mut self.core.rtl, rtl);
@@ -726,19 +913,26 @@ impl Ui<'_> {
         result
     }
 
+    /// Returns the size of the window in dp and subscribes the caller to it.
     pub fn window_size(&self) -> material3_render::Size {
         self.core.window.get()
     }
 
+    /// Returns the size of the window in dp as a value that can be read later.
     pub fn window(&self) -> Val<material3_render::Size> {
         self.core.window.into()
     }
 
+    /// Returns the hinges and folds that cross the window. The list is empty on most devices.
     #[doc(alias = "collectFoldingFeaturesAsState")]
     pub fn hinges(&self) -> Val<Rc<[Hinge]>> {
         self.core.hinges.into()
     }
 
+    /// Returns the space at the edges of the window that is covered, for example by system bars, in
+    /// dp.
+    ///
+    /// It is zero inside a [`Popup`], unless that covers the whole window.
     #[doc(alias = "WindowInsets")]
     pub fn safe_area(&self) -> Insets {
         if let Some(own) = self.local::<SafeArea>().and_then(|area| area.0) {
@@ -749,21 +943,28 @@ impl Ui<'_> {
         Insets { start, top, end, bottom }
     }
 
+    /// Sets what [`safe_area`](Self::safe_area) returns inside `content` and returns the result of
+    /// `content`.
     #[track_caller]
     pub fn with_safe_area<R>(&mut self, rest: Insets, content: impl FnOnce(&mut Ui<'_>) -> R) -> R {
         self.provide(SafeArea(Some(rest)), content)
     }
 
+    /// Tells `content` that `space` dp next to its touch targets are free already.
+    ///
+    /// [`Modifier::touch_target`] reserves that much less inside. Returns the result of `content`.
     #[track_caller]
     pub fn with_touch_space<R>(&mut self, space: f32, content: impl FnOnce(&mut Ui<'_>) -> R) -> R {
         let size = self.local::<TouchTargets>().map_or(TOUCH_TARGET, |targets| targets.0);
         self.provide(TouchTargets((size - space).max(0.0)), content)
     }
 
+    /// Returns the number of pixels per dp.
     pub fn scale(&self) -> f32 {
         self.core.scale
     }
 
+    /// Returns the fonts, for example to measure text.
     pub fn fonts(&mut self) -> &mut Fonts {
         &mut self.core.fonts
     }

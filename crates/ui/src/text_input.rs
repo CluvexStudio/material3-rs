@@ -21,11 +21,15 @@ const UNDO_LIMIT: usize = 200;
 const BLINK: f64 = 0.5;
 const CARET_WIDTH: f32 = 2.0;
 
+/// A clipboard for [`set_clipboard`].
 #[doc(alias = "ClipboardManager")]
 pub trait Clipboard {
+    /// Returns the text in the clipboard, or `None` if there is no text.
     fn get(&mut self) -> Option<String>;
+    /// Puts a text into the clipboard.
     fn set(&mut self, text: &str);
 
+    /// Returns whether there is a text to paste. By default this reads the text.
     fn has_text(&mut self) -> bool {
         self.get().is_some_and(|text| !text.is_empty())
     }
@@ -47,15 +51,20 @@ thread_local! {
     static CLIPBOARD: RefCell<Box<dyn Clipboard>> = RefCell::new(Box::new(Local(None)));
 }
 
+/// Sets the clipboard for all interfaces of this thread.
+///
+/// Without it, copied text stays within the thread.
 pub fn set_clipboard(clipboard: impl Clipboard + 'static) {
     CLIPBOARD.with(|c| *c.borrow_mut() = Box::new(clipboard));
 }
 
+/// Puts a text into the clipboard.
 #[doc(alias = "LocalClipboard")]
 pub fn copy_text(text: &str) {
     CLIPBOARD.with(|c| c.borrow_mut().set(text));
 }
 
+/// Returns the text in the clipboard, or `None` if there is no text.
 #[doc(alias = "LocalClipboard")]
 pub fn paste_text() -> Option<String> {
     CLIPBOARD.with(|c| c.borrow_mut().get())
@@ -65,6 +74,23 @@ pub(crate) fn can_paste() -> bool {
     CLIPBOARD.with(|c| c.borrow_mut().has_text())
 }
 
+/// The text of a [`TextInput`] with its cursor, its selection and the steps that can be undone.
+///
+/// The handle is `Copy`. All indices are in bytes.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let name = ui.text_state("Ada");
+/// let mut input = TextInput::new(name, ui.interaction());
+/// input.single_line = true;
+/// ui.text_input(Modifier::new().width(240.0), input);
+/// let greeting = TextSpec::new(format!("Hello, {}", name.text()), TextStyle::default());
+/// ui.text_node(Modifier::new(), greeting, Color::BLACK);
+/// # }
+/// ```
 #[doc(alias = "TextFieldState")]
 #[doc(alias = "TextFieldValue")]
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -172,6 +198,9 @@ struct Setup {
 }
 
 impl TextState {
+    /// Creates a state that lives as long as the thread.
+    ///
+    /// Inside the interface, use [`Ui::text_state`](crate::Ui::text_state) instead.
     pub fn new(text: impl Into<String>) -> Self {
         Self {
             text: State::new(text.into()),
@@ -193,33 +222,41 @@ impl TextState {
         self.unmasked.dispose();
     }
 
+    /// Returns the text and subscribes the reader to changes.
     pub fn text(self) -> String {
         self.text.get()
     }
 
+    /// Calls `f` with the text without cloning it and subscribes the reader to changes.
     pub fn with<R>(self, f: impl FnOnce(&str) -> R) -> R {
         self.text.with(|text| f(text))
     }
 
+    /// Returns whether there is no text and subscribes the reader to changes.
     pub fn is_empty(self) -> bool {
         self.text.with(String::is_empty)
     }
 
+    /// Replaces the text. The cursor moves to its end.
     pub fn set_text(self, text: impl Into<String>) {
         self.mask_all();
         self.text.set(text.into());
         self.touch();
     }
 
+    /// Removes the text.
     pub fn clear(self) {
         self.set_text("");
     }
 
+    /// Selects a range of the text, with the cursor at its end. An empty range only moves the
+    /// cursor.
     pub fn select(self, range: Range<usize>) {
         self.editor().borrow_mut().select = Some(range);
         self.touch();
     }
 
+    /// Selects the whole text.
     pub fn select_all(self) {
         self.select(0..self.text.peek_with(String::len));
     }
@@ -242,75 +279,136 @@ impl TextState {
     }
 }
 
+/// The kind of on-screen keyboard for a text field. It does not limit what can be entered.
 #[doc(alias = "KeyboardType")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Keyboard {
+    /// A keyboard for any text.
     #[default]
     Text,
+    /// A keyboard for digits.
     Number,
+    /// A keyboard for digits and a decimal separator.
     Decimal,
+    /// A keyboard for phone numbers.
     Phone,
+    /// A keyboard for email addresses.
     Email,
+    /// A keyboard for web addresses.
     Url,
 }
 
+/// What the Enter key of an on-screen keyboard shows in a text field with a single line.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 #[doc(alias = "ImeAction")]
 pub enum EnterKey {
+    /// The input is finished.
     #[default]
     Done,
+    /// The next text field follows. Without [`TextInput::on_submit`], the key moves the focus
+    /// there.
     Next,
+    /// A search begins.
     Search,
+    /// A message is sent.
     Send,
+    /// The entered address is opened.
     Go,
 }
 
+/// The content of a text field, as an input method sees it. All indices are in bytes.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct TextContent {
+    /// The whole text.
     pub text: String,
+    /// The beginning of the selection and the cursor. Both are equal if nothing is selected.
     pub selection: (usize, usize),
+    /// The range that the input method is still composing.
     pub compose: Option<(usize, usize)>,
 }
 
+/// What an input method has to know about the text field with the focus, see
+/// [`Root::editing`](crate::Root::editing).
 #[derive(Clone, Debug, PartialEq)]
 pub struct Editing {
+    /// The text and the selection.
     pub content: TextContent,
+    /// The kind of on-screen keyboard.
     pub keyboard: Keyboard,
+    /// What the Enter key shows.
     pub enter_key: EnterKey,
+    /// Whether the text has only one line.
     pub single_line: bool,
+    /// Whether the text is hidden, as in a field for a password.
     pub secret: bool,
 }
 
+/// A change that the user is making to a text, for [`TextInput::revise`].
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Edit {
+    /// The text after the change.
     pub text: String,
+    /// The range of the text that has been typed or pasted, in bytes. The cursor moves to its end.
     pub inserted: Range<usize>,
 }
 
+/// A text that can be edited or selected, without any decoration. See
+/// [`Ui::text_input`](crate::Ui::text_input).
+///
+/// Set the fields that differ from the defaults of [`new`](Self::new).
 pub struct TextInput {
+    /// The text with its cursor and its selection.
     pub state: TextState,
+    /// Receives the focus and hovering.
     pub interaction: Interaction,
+    /// Whether the text reacts to input. The default is `true`.
     pub enabled: bool,
+    /// Whether the text can only be selected and copied. The default is `false`.
     pub read_only: bool,
+    /// Whether this is ordinary text that can be selected, as created by [`label`](Self::label).
     pub is_label: bool,
+    /// The style of the text.
     pub style: TextStyle,
+    /// The alignment of the lines.
     pub align: TextAlign,
+    /// The color of the text. The default is black.
     pub color: Val<Color>,
+    /// Styles for ranges of the text, in bytes.
     pub spans: Rc<[(Range<usize>, SpanStyle)]>,
+    /// The places of elements in the text.
     pub parts: Rc<[TextPart]>,
+    /// The color of the cursor. The default is black.
     pub caret_color: Val<Color>,
+    /// The color of the handles for selecting with a finger. `None` takes the color of the cursor.
     pub handle_color: Option<Val<Color>>,
+    /// The color behind selected text. The default is a transparent black.
     pub selection_color: Val<Color>,
+    /// The kind of on-screen keyboard.
     pub keyboard: Keyboard,
+    /// What the Enter key of an on-screen keyboard shows.
     pub enter_key: EnterKey,
+    /// Whether the text stays on one line and scrolls sideways. Pasted line breaks become spaces.
     pub single_line: bool,
+    /// The number of lines for which there is always space. The default is `1`.
     pub min_lines: usize,
+    /// The number of lines up to which the field grows. Then it scrolls. The default is unlimited.
     pub max_lines: usize,
+    /// A character that is shown instead of every character, for passwords. The text cannot be
+    /// copied then.
     pub mask: Option<char>,
+    /// A pattern for showing the text, in which every `#` stands for one character of it.
+    ///
+    /// For example, `"(###) ###-####"` formats a phone number. The text itself does not change.
     pub pattern: Option<Rc<str>>,
+    /// Changes how the text is shown without changing the text itself. Has no effect with a
+    /// [`mask`](Self::mask).
     pub display: Option<Rc<dyn Fn(&mut ShownText)>>,
+    /// Changes what the user enters before it is applied.
     pub revise: Option<Rc<dyn Fn(&mut Edit)>>,
+    /// Decides whether a change by the user is applied. It gets the whole new text after
+    /// [`revise`](Self::revise).
     pub accept: Option<Rc<dyn Fn(&str) -> bool>>,
+    /// Runs when Enter is pressed in a field with a single line.
     pub on_submit: Option<Rc<dyn Fn()>>,
     pub(crate) rtl: bool,
 }
@@ -320,6 +418,7 @@ impl TextInput {
         self.state.text.is_alive()
     }
 
+    /// Creates a text that can be edited and reports its focus to `interaction`.
     pub fn new(state: TextState, interaction: Interaction) -> Self {
         Self {
             state,
@@ -350,6 +449,7 @@ impl TextInput {
         }
     }
 
+    /// Creates ordinary text that can be selected and copied, but not edited.
     pub fn label(state: TextState, interaction: Interaction) -> Self {
         Self { is_label: true, read_only: true, ..Self::new(state, interaction) }
     }

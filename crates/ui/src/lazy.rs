@@ -30,10 +30,15 @@ struct Position {
     driven: f32,
 }
 
+/// The place of an item of a [`LazyList`] that is in view.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct VisibleItem {
+    /// The index of the item.
     pub index: usize,
+    /// The distance in dp from the edge of the list where the first item begins. Negative if partly
+    /// out of view.
     pub offset: f32,
+    /// The extent of the item along the list, in dp. In a grid, it is that of its whole line.
     pub size: f32,
 }
 
@@ -51,6 +56,10 @@ struct Info {
     seen_size: f32,
 }
 
+/// The scroll position of a [`LazyList`], which can be read and changed from outside.
+///
+/// It is created with [`Ui::lazy_state`](crate::Ui::lazy_state) and given to the list with
+/// [`LazyList::state`].
 #[doc(alias = "LazyListState")]
 #[doc(alias = "LazyGridState")]
 #[doc(alias = "PagerState")]
@@ -68,6 +77,9 @@ pub struct LazyState {
 }
 
 impl LazyState {
+    /// Creates a state that lives as long as the thread and starts at the item `first`.
+    ///
+    /// Inside the interface, use [`Ui::lazy_state_at`](crate::Ui::lazy_state_at) instead.
     pub fn new(first: usize) -> Self {
         Self {
             position: State::new(Position { index: first, offset: 0.0, driven: 0.0 }),
@@ -81,34 +93,47 @@ impl LazyState {
         }
     }
 
+    /// Returns the index of the first item in view.
     pub fn first(self) -> usize {
         self.first.get()
     }
 
+    /// Returns whether the list is away from its beginning.
     pub fn is_scrolled(self) -> bool {
         self.scrolled.get()
     }
 
+    /// Calls `f` with all items that are in view.
     pub fn with_visible<R>(self, f: impl FnOnce(&[VisibleItem]) -> R) -> R {
         self.info.with(|info| f(&info.items))
     }
 
+    /// Returns the visible extent along the list in dp.
     pub fn viewport(self) -> f32 {
         self.info.with(|info| info.viewport)
     }
 
+    /// Returns the axis of the list and whether it is reversed.
     pub fn direction(self) -> (Axis, bool) {
         self.direction.get()
     }
 
+    /// Returns the distance from the beginning and the extent of the whole content, in dp.
+    ///
+    /// Both are estimated from the sizes of the items seen so far.
     pub fn extent(self) -> (f32, f32) {
         self.info.with(Info::extent)
     }
 
+    /// Returns the index of the item closest to the beginning of the view.
     pub fn page(self) -> usize {
         self.page.get()
     }
 
+    /// Returns the position as a number of items, for example `1.5` halfway between the items 1 and
+    /// 2.
+    ///
+    /// This is meant for lists with [`LazyList::paged`].
     pub fn page_position(self) -> f32 {
         self.info.with(|info| {
             let Some(first) = info.items.first() else { return self.position.get().index as f32 };
@@ -116,21 +141,26 @@ impl LazyState {
         })
     }
 
+    /// Returns the item that an animation is moving to, or [`page`](Self::page) if there is none.
     pub fn target(self) -> usize {
         self.goal.get().unwrap_or_else(|| self.page())
     }
 
+    /// Jumps to an item so that it is at the beginning of the view, or as close as the end of the
+    /// list allows.
     pub fn scroll_to(self, index: usize) {
         self.stop();
         self.position.update(|p| (p.index, p.offset) = (index, 0.0));
     }
 
+    /// Jumps to a distance in dp from the beginning, as estimated by [`extent`](Self::extent).
     pub fn scroll_to_position(self, position: f32) {
         let (index, offset) = self.info.peek_with(|info| info.at_position(position));
         self.scroll_to(index);
         self.position.update(|p| p.offset = offset);
     }
 
+    /// Scrolls to an item with an animation. Of a long way, only the last part is shown.
     pub fn animate_to(self, index: usize) {
         let first = self.position.peek().index;
         let long_way = LONG_WAY * self.info.peek_with(|info| info.per_line.max(1));
@@ -354,10 +384,13 @@ impl Scrollable for Snapping {
     }
 }
 
+/// The number of items next to each other in a grid.
 #[doc(alias = "GridCells")]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Cells {
+    /// A fixed number of items. `0` counts as `1`.
     Count(usize),
+    /// As many items as fit if each is at least this many dp large. They grow to fill the line.
     Size(f32),
 }
 
@@ -402,6 +435,23 @@ impl<M: Measure> Measure for LazyLayout<M> {
     }
 }
 
+/// A scrolling list or grid that builds only the items in view.
+///
+/// The number of items hardly affects the speed. The list needs a limited extent, so inside of
+/// another container that scrolls the same way, set its size. Otherwise it builds all items.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let list = LazyList::column(10_000).padding(16.0).spaced(8.0);
+/// list.modifier(Modifier::new().fill()).show(ui, |ui, index| {
+///     let text = TextSpec::new(format!("Message {}", index + 1), TextStyle::default());
+///     ui.text_node(Modifier::new(), text, Color::BLACK);
+/// });
+/// # }
+/// ```
 #[doc(alias = "LazyColumn")]
 #[doc(alias = "LazyRow")]
 #[doc(alias = "LazyVerticalGrid")]
@@ -426,6 +476,7 @@ pub struct LazyList {
 }
 
 impl LazyList {
+    /// Creates a list of `count` items below each other.
     pub fn column(count: usize) -> Self {
         Self {
             axis: Axis::Vertical,
@@ -446,40 +497,52 @@ impl LazyList {
         }
     }
 
+    /// Creates a list of `count` items next to each other.
     pub fn row(count: usize) -> Self {
         Self { axis: Axis::Horizontal, ..Self::column(count) }
     }
 
+    /// Sets the state that holds the scroll position. By default the list has one of its own.
     pub fn state(mut self, state: LazyState) -> Self {
         self.state = Some(state);
         self
     }
 
+    /// Adds a modifier, for example for the size or the position. Several calls add up.
     pub fn modifier(mut self, modifier: Modifier) -> Self {
         self.modifier = self.modifier.then(modifier);
         self
     }
 
+    /// Sets the space around the content. It scrolls with the items.
     pub fn padding(mut self, padding: impl Into<Insets>) -> Self {
         self.padding = padding.into();
         self
     }
 
+    /// Sets the space between the items in dp, in grids in both directions. The default is `0.0`.
     pub fn spaced(mut self, gap: f32) -> Self {
         self.gap = gap;
         self
     }
 
+    /// Sets the alignment of the items across the list. The default is [`Cross::START`].
     pub fn align(mut self, cross: Cross) -> Self {
         self.cross = Some(cross);
         self
     }
 
+    /// Begins at the bottom, or at the end edge of a row, so that the first item is there, as in a
+    /// chat.
     pub fn reversed(mut self) -> Self {
         self.reverse = true;
         self
     }
 
+    /// Sets a unique key for every item, so that what an item remembers follows it when its index
+    /// changes.
+    ///
+    /// By default the index is the key.
     pub fn key<K: Hash>(mut self, key: impl Fn(usize) -> K + 'static) -> Self {
         self.key = Some(Rc::new(move |index| {
             let mut hasher = DefaultHasher::new();
@@ -489,22 +552,29 @@ impl LazyList {
         self
     }
 
+    /// Makes the list a grid with several items in each line.
     pub fn cells(mut self, cells: Cells) -> Self {
         self.cells = Some(cells);
         self
     }
 
+    /// Keeps the last item for which `is_header` returned `true` at the edge while the items after
+    /// it scroll.
+    ///
+    /// The next header pushes it away.
     #[doc(alias = "stickyHeader")]
     pub fn sticky(mut self, is_header: impl Fn(usize) -> bool + 'static) -> Self {
         self.sticky = Some(Rc::new(is_header));
         self
     }
 
+    /// Always comes to rest with an item at the beginning of the view.
     pub fn snapping(mut self) -> Self {
         self.snapping = true;
         self
     }
 
+    /// Makes every item as large as the view and moves on by one item with every swipe.
     #[doc(alias = "HorizontalPager")]
     #[doc(alias = "VerticalPager")]
     pub fn paged(mut self) -> Self {
@@ -512,16 +582,27 @@ impl LazyList {
         self
     }
 
+    /// Turns on [`paged`](Self::paged) with items of `extent` dp in the middle of the view.
+    ///
+    /// The items before and after stay partly visible.
     pub fn page_extent(mut self, extent: f32) -> Self {
         self.page_extent = Some(extent);
         self.paged()
     }
 
+    /// Sets how many items one swipe can pass at most, for [`paged`](Self::paged) and
+    /// [`snapping`](Self::snapping).
+    ///
+    /// The default is 1 with pages and unlimited with snapping. `0` counts as `1`.
     pub fn max_fling(mut self, items: usize) -> Self {
         self.max_fling = Some(items.max(1));
         self
     }
 
+    /// Adds the list to the interface. `item` builds the item with the given index.
+    ///
+    /// Several elements of one item follow each other in the direction of the list. In a grid
+    /// without [`align`](Self::align), they lie on top of each other.
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>, item: impl Fn(&mut Ui<'_>, usize) + 'static) {
         let at = site(Location::caller());
@@ -860,6 +941,7 @@ impl Measure for Lazy {
 }
 
 impl Ui<'_> {
+    /// Adds a layout of your own that builds only the items requested with [`MeasureCx::item`].
     #[track_caller]
     pub fn lazy_layout(
         &mut self,
@@ -871,11 +953,15 @@ impl Ui<'_> {
         self.lazy(site(Location::caller()), modifier, LazyLayout { items, measure });
     }
 
+    /// Returns a [`LazyState`] that starts at the first item and is kept as long as this call is
+    /// part of the interface.
     #[track_caller]
     pub fn lazy_state(&mut self) -> LazyState {
         self.lazy_state_at(0)
     }
 
+    /// Returns a [`LazyState`] that starts at the item `first` and is kept as long as this call is
+    /// part of the interface.
     #[track_caller]
     pub fn lazy_state_at(&mut self, first: usize) -> LazyState {
         *self.slot(site(Location::caller()), |_| LazyState::new(first)).0

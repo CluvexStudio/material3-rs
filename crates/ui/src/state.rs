@@ -41,6 +41,29 @@ thread_local! {
     static STORE: Store = Store::default();
 }
 
+/// A value that the interface reads and that updates the interface when it changes.
+///
+/// A state belongs to the thread that created it. The handle is `Copy`, so closures can take it.
+/// Reading the value with [`get`](Self::get) or [`with`](Self::with) while the interface is built,
+/// laid out or drawn subscribes that part of the interface to the state. When the value changes,
+/// only the subscribed parts run again.
+///
+/// States usually come from [`Ui::remember`](crate::Ui::remember), which removes them when their
+/// place leaves the interface.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let count = ui.remember(|| 0);
+/// let click = Click::new(ui.interaction(), move || count.update(|count| *count += 1));
+/// Row::new().modifier(Modifier::new().click(click)).show(ui, |ui| {
+///     let text = format!("{} clicks", count.get());
+///     ui.text_node(Modifier::new(), TextSpec::new(text, TextStyle::default()), Color::BLACK);
+/// });
+/// # }
+/// ```
 #[doc(alias = "MutableState")]
 #[doc(alias = "mutableStateOf")]
 pub struct State<T: 'static> {
@@ -70,6 +93,10 @@ impl<T> std::fmt::Debug for State<T> {
 }
 
 impl<T: 'static> State<T> {
+    /// Creates a state that lives as long as the thread, for example for data of the whole
+    /// application.
+    ///
+    /// Inside the interface, use [`Ui::remember`](crate::Ui::remember) instead.
     pub fn new(value: T) -> Self {
         STORE.with(|store| {
             let value: Option<Rc<dyn Any>> = Some(Rc::new(RefCell::new(value)));
@@ -106,6 +133,11 @@ impl<T: 'static> State<T> {
         })
     }
 
+    /// Calls `f` with the value without cloning it and subscribes the reader to changes.
+    ///
+    /// # Panics
+    ///
+    /// Panics if the place that remembered the state has left the interface.
     #[track_caller]
     pub fn with<R>(self, f: impl FnOnce(&T) -> R) -> R {
         let cell = self.cell(true).expect("state was read after its owner left the composition");
@@ -113,6 +145,11 @@ impl<T: 'static> State<T> {
         f(&value)
     }
 
+    /// Returns the value and subscribes the reader to changes.
+    ///
+    /// # Panics
+    ///
+    /// Panics if the place that remembered the state has left the interface.
     #[track_caller]
     pub fn get(self) -> T
     where
@@ -121,6 +158,11 @@ impl<T: 'static> State<T> {
         self.with(T::clone)
     }
 
+    /// Returns the value without subscribing to changes.
+    ///
+    /// # Panics
+    ///
+    /// Panics if the place that remembered the state has left the interface.
     #[track_caller]
     pub fn peek(self) -> T
     where
@@ -129,6 +171,11 @@ impl<T: 'static> State<T> {
         self.peek_with(T::clone)
     }
 
+    /// Calls `f` with the value without cloning it and without subscribing to changes.
+    ///
+    /// # Panics
+    ///
+    /// Panics if the place that remembered the state has left the interface.
     #[track_caller]
     pub fn peek_with<R>(self, f: impl FnOnce(&T) -> R) -> R {
         let cell = self.cell(false).expect("state was read after its owner left the composition");
@@ -136,10 +183,14 @@ impl<T: 'static> State<T> {
         f(&value)
     }
 
+    /// Returns whether the state still exists. It ends when its place leaves the interface.
     pub fn is_alive(self) -> bool {
         self.cell(false).is_some()
     }
 
+    /// Replaces the value and updates its readers if the new value differs from the old one.
+    ///
+    /// Does nothing if the state no longer exists.
     pub fn set(self, value: T)
     where
         T: PartialEq,
@@ -161,6 +212,9 @@ impl<T: 'static> State<T> {
         Some(f(&mut self.cell(false)?.borrow_mut()))
     }
 
+    /// Changes the value in place and updates its readers, even if the value stays the same.
+    ///
+    /// Does nothing if the state no longer exists.
     pub fn update(self, f: impl FnOnce(&mut T)) {
         self.change(f);
     }
@@ -207,6 +261,7 @@ impl<T: 'static> State<T> {
 }
 
 impl State<bool> {
+    /// Switches between `true` and `false`.
     pub fn toggle(self) {
         self.update(|value| *value = !*value);
     }
@@ -223,6 +278,7 @@ pub(crate) fn observe<R>(observer: Option<Observer>, f: impl FnOnce() -> R) -> R
     f()
 }
 
+/// Runs `f` so that the states it reads do not subscribe the caller.
 pub fn untracked<R>(f: impl FnOnce() -> R) -> R {
     observe(None, f)
 }
@@ -257,17 +313,39 @@ pub(crate) fn has_invalidations(root: u32) -> bool {
     STORE.with(|store| store.invalid.borrow().iter().any(|o| o.root == root))
 }
 
+/// A value that is constant, comes from a [`State`] or is computed when it is needed.
+///
+/// Methods that take `impl Into<Val<T>>` accept a plain value, a [`State`] or an
+/// [`Anim`](crate::Anim). With a state, an animation or a function, a change updates only the
+/// layout or the drawing that uses the value. The function that builds the interface does not run
+/// again.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let is_on = ui.remember(|| false);
+/// let alpha = Val::new(move || if is_on.get() { 1.0 } else { 0.4 });
+/// ui.space(Modifier::new().square(48.0).alpha(alpha).background(Color::BLACK, 8.0));
+/// # }
+/// ```
 pub enum Val<T: 'static> {
+    /// A value that does not change.
     Const(T),
+    /// The current value of a state.
     State(State<T>),
+    /// The result of a function, which is called every time the value is needed.
     Fn(Rc<dyn Fn() -> T>),
 }
 
 impl<T: Clone> Val<T> {
+    /// Creates a value that `f` computes. It is up to date with all states that `f` reads.
     pub fn new(f: impl Fn() -> T + 'static) -> Self {
         Self::Fn(Rc::new(f))
     }
 
+    /// Returns the current value and subscribes the reader to the states behind it.
     pub fn get(&self) -> T {
         match self {
             Self::Const(value) => value.clone(),
@@ -276,6 +354,9 @@ impl<T: Clone> Val<T> {
         }
     }
 
+    /// Converts the value with `f`.
+    ///
+    /// A constant is converted immediately, everything else each time it is read.
     pub fn map<U: Clone>(self, f: impl Fn(T) -> U + 'static) -> Val<U> {
         match self {
             Self::Const(value) => Val::Const(f(value)),

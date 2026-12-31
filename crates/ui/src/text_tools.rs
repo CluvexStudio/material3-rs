@@ -50,6 +50,9 @@ pub(crate) enum Side {
     Right,
 }
 
+/// The menu with the actions for text, which [`Ui::provide`] sets for all text inputs inside.
+///
+/// The function shows a menu near [`TextActions::target`]. Without it, text inputs have no menu.
 #[derive(Clone, Copy)]
 pub struct TextMenu(pub fn(&mut Ui<'_>, &TextActions));
 
@@ -59,6 +62,7 @@ impl PartialEq for TextMenu {
     }
 }
 
+/// The actions of a [`TextMenu`] for the text input that it belongs to.
 #[derive(Clone)]
 pub struct TextActions {
     input: Rc<TextInput>,
@@ -66,42 +70,52 @@ pub struct TextActions {
 }
 
 impl TextActions {
+    /// Returns whether the menu was opened with a mouse instead of a finger.
     pub fn is_for_mouse(&self) -> bool {
         matches!(self.at, MenuAt::Pointer(_))
     }
 
+    /// Returns whether there is a selection that can be cut.
     pub fn can_cut(&self) -> bool {
         self.can_copy() && !self.input.read_only
     }
 
+    /// Returns whether there is a selection that can be copied. Passwords cannot be.
     pub fn can_copy(&self) -> bool {
         self.input.mask.is_none() && self.input.has_selection()
     }
 
+    /// Returns whether the clipboard has a text and the text can be edited.
     pub fn can_paste(&self) -> bool {
         !self.input.read_only && crate::text_input::can_paste()
     }
 
+    /// Returns whether a part of the text is not selected.
     pub fn can_select_all(&self) -> bool {
         !self.input.is_all_selected()
     }
 
+    /// Moves the selected text to the clipboard.
     pub fn cut(&self) {
         self.run(Command::Cut);
     }
 
+    /// Copies the selected text to the clipboard.
     pub fn copy(&self) {
         self.run(Command::Copy);
     }
 
+    /// Replaces the selection with the text of the clipboard.
     pub fn paste(&self) {
         self.run(Command::Paste);
     }
 
+    /// Selects the whole text.
     pub fn select_all(&self) {
         self.run(Command::SelectAll);
     }
 
+    /// Closes the menu.
     pub fn close(&self) {
         self.input.close_menu();
     }
@@ -110,6 +124,9 @@ impl TextActions {
         edit_text(&self.input, command);
     }
 
+    /// Returns the bounds in the window that the menu should stay clear of, in dp.
+    ///
+    /// `None` means that the selection is out of view.
     pub fn target(&self, placement: &Placement) -> Option<Rect> {
         let origin = placement.anchor.origin();
         if let MenuAt::Pointer(at) = self.at {

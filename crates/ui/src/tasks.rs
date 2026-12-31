@@ -106,6 +106,7 @@ impl Tasks {
     }
 }
 
+/// Sends messages from any thread to the interface, see [`Ui::receiver`](crate::Ui::receiver).
 pub struct Sender<T> {
     queue: Arc<Queue>,
     receiver: usize,
@@ -119,6 +120,7 @@ impl<T> Clone for Sender<T> {
 }
 
 impl<T: Send + 'static> Sender<T> {
+    /// Sends a message. It is dropped if the receiver is no longer part of the interface.
     pub fn send(&self, value: T) {
         self.queue.messages.lock().unwrap().push((self.receiver, Box::new(value)));
         self.queue.wake();
@@ -189,10 +191,14 @@ thread_local! {
     static TIMERS: RefCell<Vec<(f64, Waker)>> = const { RefCell::new(Vec::new()) };
 }
 
+/// Waits for a number of seconds in a task of [`Ui::launch`](crate::Ui::launch).
+///
+/// The time is that of the frames, so in a test it passes with the clock of the test.
 pub fn sleep(seconds: f64) -> Sleep {
     Sleep { deadline: frame_time() + seconds }
 }
 
+/// The future returned by [`sleep`].
 pub struct Sleep {
     deadline: f64,
 }

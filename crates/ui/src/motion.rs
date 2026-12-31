@@ -6,18 +6,26 @@ use material3_render::{Color, Point, Radii, Rect, Size};
 use crate::preferences::Preferences;
 use crate::state::{State, Val, untracked};
 
+/// The course of a [`Motion::Tween`] over its duration.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub enum Easing {
+    /// The same speed from the beginning to the end.
     #[default]
     Linear,
+    /// A Bézier curve from `(0, 0)` to `(1, 1)` with the control points `(x1, y1)` and `(x2, y2)`.
     Cubic([f32; 4]),
 }
 
 impl Easing {
+    /// Speeds up quickly and slows down gently, for things that move within the screen.
     pub const FAST_OUT_SLOW_IN: Self = Self::Cubic([0.4, 0.0, 0.2, 1.0]);
+    /// Begins at full speed and slows down, for things that enter the screen.
     pub const LINEAR_OUT_SLOW_IN: Self = Self::Cubic([0.0, 0.0, 0.2, 1.0]);
+    /// Speeds up and ends at full speed, for things that leave the screen.
     pub const FAST_OUT_LINEAR_IN: Self = Self::Cubic([0.4, 0.0, 1.0, 1.0]);
 
+    /// Returns the progress at the part `x` of the duration. Values outside of `0.0..=1.0` are
+    /// limited to it.
     pub fn apply(self, x: f32) -> f32 {
         let Self::Cubic([x1, y1, x2, y2]) = self else { return x };
         if x <= 0.0 || x >= 1.0 {
@@ -53,6 +61,8 @@ pub(crate) fn slowing_time(velocity: f32, distance: f32) -> f32 {
     distance / (0.35 * velocity)
 }
 
+/// Returns how far in dp scrolling content moves on if it is released with a velocity in dp per
+/// second.
 #[doc(alias = "splineBasedDecay")]
 pub fn momentum(velocity: f32) -> f32 {
     const RESISTANCE: f32 = 0.015 * 9.80665 * 39.37 * 160.0 * 0.84;
@@ -61,25 +71,66 @@ pub fn momentum(velocity: f32) -> f32 {
     start * (start.abs() / RESISTANCE).powf(1.0 / (rate - 1.0))
 }
 
+/// The way in which a value moves to its target.
+///
+/// Durations are multiplied by [`Preferences::motion`], which is how the settings of the system
+/// slow down or turn off animations.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let is_wide = ui.remember(|| false);
+/// let bouncy = Motion::spring(0.6, 400.0);
+/// let width = ui.animate(if is_wide.get() { 240.0 } else { 120.0 }, bouncy);
+/// let size = Val::new(move || Size::new(width.get(), 48.0));
+/// ui.space(Modifier::new().size_of(size).background(Color::rgb(0x6750a4), 16.0));
+/// # }
+/// ```
 #[doc(alias = "AnimationSpec")]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Motion {
-    Spring { damping: f32, stiffness: f32, delay: f32 },
-    Tween { duration: f32, delay: f32, easing: Easing },
+    /// A spring, which takes over the current velocity when the target changes on the way.
+    ///
+    /// With a `damping` of `1.0` the value does not overshoot, and with less it swings. A higher
+    /// `stiffness` is faster. `delay` is in seconds.
+    Spring {
+        /// The damping. With `1.0` or more, the value does not overshoot.
+        damping: f32,
+        /// The stiffness. A higher one is faster.
+        stiffness: f32,
+        /// The time before the start, in seconds.
+        delay: f32,
+    },
+    /// A fixed `duration` in seconds with an [`Easing`], after a `delay` in seconds.
+    Tween {
+        /// The time from the start to the target, in seconds.
+        duration: f32,
+        /// The time before the start, in seconds.
+        delay: f32,
+        /// The course over the duration.
+        easing: Easing,
+    },
+    /// The target is reached at once.
     Snap,
 }
 
 impl Motion {
+    /// A quick spring that does not overshoot.
     pub const DEFAULT: Self = Self::spring(1.0, 1500.0);
 
+    /// Creates a spring without a delay.
     pub const fn spring(damping: f32, stiffness: f32) -> Self {
         Self::Spring { damping, stiffness, delay: 0.0 }
     }
 
+    /// Creates a motion with a fixed duration in seconds and without a delay.
     pub const fn tween(duration: f32, easing: Easing) -> Self {
         Self::Tween { duration, delay: 0.0, easing }
     }
 
+    /// Sets the delay in seconds. [`Snap`](Self::Snap) stays without one.
     pub const fn delayed(self, delay: f32) -> Self {
         match self {
             Self::Tween { duration, easing, .. } => Self::Tween { duration, delay, easing },
@@ -88,6 +139,10 @@ impl Motion {
         }
     }
 
+    /// Returns where a value is `t` seconds after its start.
+    ///
+    /// It moves from `from` to `to`. A spring begins with `velocity` and is finished when it stays
+    /// within `threshold` of the target.
     pub fn sample(self, t: f64, from: f32, to: f32, velocity: f32, threshold: f32) -> Sample {
         let done = Sample { value: to, velocity: 0.0, finished: true };
         match self {
@@ -112,10 +167,14 @@ impl Motion {
     }
 }
 
+/// The state of a [`Motion`] at one moment.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Sample {
+    /// The value.
     pub value: f32,
+    /// The change of the value per second.
     pub velocity: f32,
+    /// Whether the target is reached.
     pub finished: bool,
 }
 
@@ -162,13 +221,18 @@ fn spring(
     Sample { value: (x + to as f64) as f32, velocity: v as f32, finished: false }
 }
 
+/// A type whose values can be animated, by converting them to numbers and back.
 pub trait Animate: Clone + PartialEq + 'static {
+    /// The distance from the target at which a spring counts as finished.
     const THRESHOLD: f32;
+    /// Converts the value to numbers that are animated separately. Unused ones are `0.0`.
     fn to_lanes(&self) -> Lanes;
+    /// Converts the numbers back to a value.
     fn from_lanes(lanes: Lanes) -> Self;
 }
 
 const LANES: usize = 8;
+/// The numbers that make up an animated value, see [`Animate`].
 pub type Lanes = [f32; LANES];
 
 fn lanes<const N: usize>(values: [f32; N]) -> Lanes {
@@ -227,20 +291,31 @@ impl Animate for Color {
     }
 }
 
+/// The radii of the corners of a rectangle.
+///
+/// The order is top start, top end, bottom end, bottom start. In right-to-left layouts, the start
+/// is on the right.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Corners {
+    /// The fixed part of the radii, in dp.
     pub dp: [f32; 4],
+    /// The part of the largest possible radius that is added, in `0.0..=1.0`. With `1.0` the corner
+    /// is fully round.
     pub full: [f32; 4],
 }
 
 impl Corners {
+    /// Sharp corners.
     pub const NONE: Self = Self::all(0.0);
+    /// Fully round corners, which turn a square into a circle.
     pub const FULL: Self = Self { dp: [0.0; 4], full: [1.0; 4] };
 
+    /// Creates four corners with the same radius in dp.
     pub const fn all(radius: f32) -> Self {
         Self { dp: [radius; 4], full: [0.0; 4] }
     }
 
+    /// Creates corners from four radii in dp. [`f32::INFINITY`] makes a corner fully round.
     pub const fn new(radii: [f32; 4]) -> Self {
         let mut corners = Self::NONE;
         let mut i = 0;
@@ -255,21 +330,27 @@ impl Corners {
         corners
     }
 
+    /// Combines the upper corners of `top` with the lower corners of `bottom`.
     pub fn ends(top: Self, bottom: Self) -> Self {
         let mix = |a: [f32; 4], b: [f32; 4]| [a[0], a[1], b[2], b[3]];
         Self { dp: mix(top.dp, bottom.dp), full: mix(top.full, bottom.full) }
     }
 
+    /// Combines the start corners of `start` with the end corners of `end`.
     pub fn sides(start: Self, end: Self) -> Self {
         let mix = |a: [f32; 4], b: [f32; 4]| [a[0], b[1], b[2], a[3]];
         Self { dp: mix(start.dp, end.dp), full: mix(start.full, end.full) }
     }
 
+    /// Returns the corners between these at `t = 0.0` and `other` at `t = 1.0`.
     pub fn lerp(self, other: Self, t: f32) -> Self {
         let mix = |a: [f32; 4], b: [f32; 4]| std::array::from_fn(|i| a[i] + (b[i] - a[i]) * t);
         Self { dp: mix(self.dp, other.dp), full: mix(self.full, other.full) }
     }
 
+    /// Returns the radii in dp for a rectangle of the given size.
+    ///
+    /// A radius is at most half of the shorter side.
     pub fn resolve(&self, size: Size, rtl: bool) -> Radii {
         let half = size.min_side() * 0.5;
         let radii = std::array::from_fn(|i| (self.dp[i] + self.full[i] * half).min(half).max(0.0));
@@ -397,6 +478,24 @@ pub(crate) fn frame_time() -> f64 {
     FRAME.get().0
 }
 
+/// An animated value.
+///
+/// It is read like a [`State`]. The handle is `Copy`, and it converts into a [`Val`] for modifiers.
+/// It usually comes from [`Ui::animate`](crate::Ui::animate) or [`Ui::anim`](crate::Ui::anim).
+///
+/// # Examples
+///
+/// ```
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let shift = ui.anim(Point::ZERO);
+/// let interaction = ui.interaction();
+/// let push = Point::new(900.0, 0.0);
+/// let shake = move || shift.fling_to(Point::ZERO, push, Motion::spring(0.3, 800.0));
+/// let button = Modifier::new().offset(shift).size(120.0, 40.0);
+/// ui.space(button.background(Color::rgb(0x6750a4), 20.0).on_click(interaction, shake));
+/// # }
+/// ```
 #[doc(alias = "Animatable")]
 pub struct Anim<T: 'static> {
     value: State<T>,
@@ -424,6 +523,9 @@ impl<T> std::fmt::Debug for Anim<T> {
 }
 
 impl<T: Animate> Anim<T> {
+    /// Creates an animated value that lives as long as the thread.
+    ///
+    /// Inside the interface, use [`Ui::anim`](crate::Ui::anim) instead.
     pub fn new(initial: T) -> Self {
         Self::with_pace(initial, false)
     }
@@ -455,44 +557,70 @@ impl<T: Animate> Anim<T> {
         self.value.dispose();
     }
 
+    /// Returns the current value and subscribes the reader to changes.
+    ///
+    /// # Panics
+    ///
+    /// Panics if the place that remembered the value has left the interface.
     pub fn get(self) -> T {
         self.value.get()
     }
 
+    /// Returns the current value without subscribing to changes.
+    ///
+    /// # Panics
+    ///
+    /// Panics if the place that remembered the value has left the interface.
     pub fn peek(self) -> T {
         self.value.peek()
     }
 
+    /// Returns the state that holds the current value.
     pub fn state(self) -> State<T> {
         self.value
     }
 
+    /// Returns the change of the value per second. It is zero while the value rests.
     pub fn velocity(self) -> T {
         T::from_lanes(self.track.peek().velocity.get())
     }
 
+    /// Returns whether the value is moving. The caller is not updated when this changes.
     pub fn is_running(self) -> bool {
         self.track.peek().running.borrow().is_some()
     }
 
+    /// Returns the value at the end of the running animation, or the current value.
     pub fn target(self) -> T {
         let track = self.track.peek();
         let running = track.running.borrow();
         T::from_lanes(running.as_ref().map_or_else(|| track.lanes.get(), |running| running.to))
     }
 
+    /// Moves the value to `target`, beginning with its current velocity.
+    ///
+    /// A running animation is replaced.
     pub fn animate_to(self, target: T, motion: Motion) {
         self.start(target.to_lanes(), Drive::Motion(motion), None, None);
     }
 
+    /// Moves the value like [`animate_to`](Self::animate_to) and calls `on_end` when the target is
+    /// reached.
+    ///
+    /// `on_end` is not called if the animation is stopped or replaced before.
     pub fn animate_to_then(self, target: T, motion: Motion, on_end: impl FnOnce() + 'static) {
         self.start(target.to_lanes(), Drive::Motion(motion), None, Some(Box::new(on_end)));
     }
 
+    /// Moves the value to `target`, beginning with the given velocity per second.
     pub fn fling_to(self, target: T, velocity: T, motion: Motion) {
         self.start(target.to_lanes(), Drive::Motion(motion), Some(velocity.to_lanes()), None);
     }
 
+    /// Moves the value like [`fling_to`](Self::fling_to) and calls `on_end` when the target is
+    /// reached.
+    ///
+    /// `on_end` is not called if the animation is stopped or replaced before.
     pub fn fling_to_then(
         self,
         target: T,
@@ -515,10 +643,14 @@ impl<T: Animate> Anim<T> {
         self.start(target, Drive::Landing(motion), Some(velocity), Some(Box::new(on_end)));
     }
 
+    /// Limits where [`decay`](Self::decay) can move the value. By default there is no limit.
+    ///
+    /// For values of several numbers, the limits apply to each of them.
     pub fn set_bounds(self, min: f32, max: f32) {
         self.track.peek().bounds.set((min, max));
     }
 
+    /// Lets the value move on with a velocity per second and slow down like scrolling content.
     #[doc(alias = "animateDecay")]
     pub fn decay(self, velocity: T) {
         let (track, velocity) = (self.track.peek(), velocity.to_lanes());
@@ -556,12 +688,14 @@ impl<T: Animate> Anim<T> {
         }
     }
 
+    /// Sets the value without an animation and stops a running one.
     pub fn snap_to(self, value: T) {
         if self.track.is_alive() {
             self.settle(value.to_lanes());
         }
     }
 
+    /// Stops a running animation at the current value.
     pub fn stop(self) {
         if self.track.is_alive() {
             self.settle(self.track.peek().lanes.get());

@@ -17,21 +17,32 @@ use crate::text::{Family, TextSpec};
 
 pub(crate) const ROBOTO: &str = "Roboto";
 
+/// A text for which the system should name a font, see
+/// [`Fonts::find_with`](crate::Fonts::find_with).
 #[derive(Clone, Copy, Debug)]
 pub struct FontWish<'a> {
+    /// The text, beginning with the first character that needs a font.
     pub text: &'a str,
+    /// The family that the text should have.
     pub family: &'a Family,
+    /// The weight, where normal text has 400 and bold text 700.
     pub weight: f32,
+    /// Whether the letters should be slanted.
     pub italic: bool,
 }
 
+/// A font of the system that can show a text.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SystemFont {
+    /// The file of the font.
     pub file: PathBuf,
+    /// The index of the font in the file, which is `0` unless the file contains several fonts.
     pub index: u32,
+    /// The number of bytes at the beginning of the text that the font can show.
     pub len: usize,
 }
 
+/// A function that names a font for a text, or returns `None` if there is none.
 pub type FindFont = fn(&FontWish<'_>) -> Option<SystemFont>;
 
 static FIND: OnceLock<FindFont> = OnceLock::new();

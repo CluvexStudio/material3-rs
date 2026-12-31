@@ -20,6 +20,26 @@ const IMPACT: f32 = 13.0;
 const RELAXING: f32 = 4.0;
 const RELAXED: f32 = 1.0;
 
+/// The scroll position of an element, which can be read and changed from outside.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let scroll = ui.scroll_state();
+/// Column::new().modifier(Modifier::new().fill().vertical_scroll(scroll)).show(ui, |ui| {
+///     for chapter in 1..=20 {
+///         let text = TextSpec::new(format!("Chapter {chapter}"), TextStyle::default());
+///         ui.text_node(Modifier::new().padding(16.0), text, Color::BLACK);
+///     }
+///     let up = TextSpec::new("Back to the top", TextStyle::default());
+///     let to_top = move || scroll.animate_to(0.0, Motion::DEFAULT);
+///     let click = Click::new(ui.interaction(), to_top);
+///     ui.text_node(Modifier::new().padding(16.0).click(click), up, Color::BLACK);
+/// });
+/// # }
+/// ```
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ScrollState {
     offset: Anim<f32>,
@@ -28,6 +48,9 @@ pub struct ScrollState {
 }
 
 impl ScrollState {
+    /// Creates a state that lives as long as the thread and starts at `offset` dp.
+    ///
+    /// Inside the interface, use [`Ui::scroll_state`](crate::Ui::scroll_state) instead.
     pub fn new(offset: f32) -> Self {
         Self {
             offset: Anim::new(offset),
@@ -42,27 +65,40 @@ impl ScrollState {
         self.viewport.dispose();
     }
 
+    /// Returns the distance from the beginning in dp and subscribes the reader to it.
     pub fn offset(self) -> f32 {
         self.offset.get()
     }
 
+    /// Returns the distance from the beginning in dp without subscribing to it.
     pub fn peek(self) -> f32 {
         self.offset.peek()
     }
 
+    /// Returns the largest possible offset in dp. It is `0.0` before the first layout.
     pub fn max(self) -> f32 {
         let max = self.max.get();
         if max.is_finite() { max } else { 0.0 }
     }
 
+    /// Returns the visible extent in dp.
     pub fn viewport(self) -> f32 {
         self.viewport.get()
     }
 
+    /// Returns whether an animation of the offset is running, such as that of
+    /// [`animate_to`](Self::animate_to).
+    ///
+    /// It returns `false` while the user scrolls and while released content moves on.
+    ///
+    /// The caller is not updated when this changes.
     pub fn is_scrolling(self) -> bool {
         self.offset.is_running()
     }
 
+    /// Scrolls by `delta` dp at once and returns the distance that was possible.
+    ///
+    /// A positive value moves towards the end.
     pub fn scroll_by(self, delta: f32) -> f32 {
         let from = self.offset.peek();
         let to = (from + delta).clamp(0.0, self.max.peek());
@@ -72,14 +108,17 @@ impl ScrollState {
         to - from
     }
 
+    /// Jumps to an offset in dp. It is limited to the possible range.
     pub fn scroll_to(self, offset: f32) {
         self.offset.snap_to(offset.clamp(0.0, self.max.peek()));
     }
 
+    /// Scrolls to an offset in dp with an animation. It is limited to the possible range.
     pub fn animate_to(self, offset: f32, motion: Motion) {
         self.offset.animate_to(offset.clamp(0.0, self.max.peek()), motion);
     }
 
+    /// Stops a running animation at the current offset.
     pub fn stop(self) {
         self.offset.stop();
     }
@@ -102,37 +141,62 @@ impl ScrollState {
     }
 }
 
+/// What makes content scroll.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ScrollSource {
+    /// A finger or a pen that drags the content.
     User,
+    /// A mouse wheel or a touchpad.
     Wheel,
+    /// The movement that goes on after the content was released.
     Fling,
 }
 
+/// Something that a [`Scroller`] can scroll, such as a [`ScrollState`].
+///
+/// All distances are in dp, and positive ones lead towards the end.
 pub trait Scrollable {
+    /// Scrolls by `delta` at once and returns the distance that was possible.
     fn scroll_by(&self, delta: f32) -> f32;
 
+    /// Scrolls by `distance` with an animation. By default it scrolls at once.
     fn glide_by(&self, distance: f32) {
         self.scroll_by(distance);
     }
 
+    /// Stops a running animation, since a finger has touched the content.
     fn stop(&self) {}
 
+    /// Handles a turn of the mouse wheel. If it returns `false`, the content scrolls by `distance`
+    /// as usual.
     fn notch(&self, distance: f32) -> bool {
         let _ = distance;
         false
     }
 
+    /// Returns the offset and the largest possible offset, or `None` if they are not known.
+    ///
+    /// Without them, the content does not stretch at its ends and screen readers cannot scroll it.
     fn position(&self) -> Option<(f32, f32)> {
         None
     }
 
+    /// Returns how far the released content moves until it rests, or `None` to let it run out
+    /// freely.
+    ///
+    /// `distance` is how far it would move by itself and `velocity` its speed in dp per second.
     fn settle(&self, distance: f32, velocity: f32) -> Option<f32> {
         let _ = (distance, velocity);
         None
     }
 }
 
+/// Returns the index of the item at which released content comes to rest, for
+/// [`Scrollable::settle`].
+///
+/// `place` returns the distance to each of the `count` items, in ascending order, and `step` is the
+/// usual distance between two of them. The content would move by `distance` by itself and passes at
+/// most `max_fling` items. If `velocity` is below 400 dp per second, the closest item is chosen.
 pub fn resting_place(
     count: usize,
     step: f32,
@@ -181,6 +245,8 @@ impl Scrollable for ScrollState {
     }
 }
 
+/// Passes the scrolling of an element to a [`Scrollable`], for
+/// [`Modifier::scroller`](crate::Modifier::scroller).
 pub struct Scroller {
     pub(crate) target: Rc<dyn Scrollable>,
     pub(crate) axis: Axis,
@@ -190,20 +256,24 @@ pub struct Scroller {
 }
 
 impl Scroller {
+    /// Creates a scroller that scrolls `target` along `axis`.
     pub fn new(target: impl Scrollable + 'static, axis: Axis) -> Self {
         Self { target: Rc::new(target), axis, enabled: true, reverse: false, overscroll: true }
     }
 
+    /// Sets whether the element reacts to scrolling. The default is `true`.
     pub fn enabled(mut self, enabled: bool) -> Self {
         self.enabled = enabled;
         self
     }
 
+    /// Sets whether the content begins at the bottom or at the end edge. The default is `false`.
     pub fn reversed(mut self, reverse: bool) -> Self {
         self.reverse = reverse;
         self
     }
 
+    /// Sets whether the content stretches when it is pulled beyond its ends. The default is `true`.
     #[doc(alias = "OverscrollEffect")]
     pub fn overscroll(mut self, overscroll: bool) -> Self {
         self.overscroll = overscroll;
@@ -240,23 +310,35 @@ impl Scroller {
     }
 }
 
+/// Takes part in the scrolling of the elements inside, for
+/// [`Modifier::nested_scroll`](crate::Modifier::nested_scroll).
+///
+/// An app bar that shrinks while the content below it scrolls works like this. All distances are in
+/// dp, and positive ones move the content up or towards the start edge. By default nothing is used.
 #[doc(alias = "NestedScrollConnection")]
 pub trait NestedScroll {
+    /// Runs before the content scrolls by `delta` and returns how much of it is used here.
     fn pre_scroll(&self, axis: Axis, delta: f32, source: ScrollSource) -> f32 {
         let _ = (axis, delta, source);
         0.0
     }
 
+    /// Runs after the content has scrolled by `consumed` and returns how much of the rest `left` is
+    /// used here.
     fn post_scroll(&self, axis: Axis, consumed: f32, left: f32, source: ScrollSource) -> f32 {
         let _ = (axis, consumed, left, source);
         0.0
     }
 
+    /// Runs when the content is released and returns how much of its velocity in dp per second is
+    /// used here.
     fn pre_fling(&self, axis: Axis, velocity: f32) -> f32 {
         let _ = (axis, velocity);
         0.0
     }
 
+    /// Runs when the content has come to rest and returns how much of the remaining velocity is
+    /// used here.
     fn post_fling(&self, axis: Axis, left: f32) -> f32 {
         let _ = (axis, left);
         0.0

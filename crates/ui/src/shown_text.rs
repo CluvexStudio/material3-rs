@@ -37,6 +37,11 @@ fn moved(place: usize, at: usize, from: usize, to: usize, side: Side) -> usize {
     }
 }
 
+/// A text while it is prepared for being shown, for
+/// [`TextInput::display`](crate::TextInput::display).
+///
+/// It can be read like a `str`. Changes affect only what is visible, and the cursor skips what has
+/// been added. All indices are in bytes and refer to the text as changed so far.
 #[doc(alias = "TextFieldBuffer")]
 #[doc(alias = "TransformedText")]
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -75,15 +80,18 @@ impl ShownText {
         shown
     }
 
+    /// Adds a text at an index.
     pub fn insert(&mut self, at: usize, text: &str) {
         self.replace(at..at, text);
     }
 
+    /// Adds a text at the end.
     pub fn push_str(&mut self, text: &str) {
         let end = self.text.len();
         self.change(end..end, text, Side::Before);
     }
 
+    /// Replaces a range with another text.
     pub fn replace(&mut self, range: Range<usize>, with: &str) {
         let place = |at: usize| self.text.floor_char_boundary(at);
         let range = place(range.start)..place(range.end.max(range.start));
@@ -91,6 +99,7 @@ impl ShownText {
         self.change(range, with, side);
     }
 
+    /// Sets the style of a range.
     #[doc(alias = "addStyle")]
     pub fn style(&mut self, range: Range<usize>, style: SpanStyle) {
         self.spans.push((range, style));

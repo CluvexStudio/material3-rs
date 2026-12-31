@@ -3,6 +3,7 @@ use std::sync::OnceLock;
 
 use parley_data::Properties;
 
+/// A function that returns the indices in bytes at which the words of a text begin.
 pub type FindWords = fn(&str) -> Vec<usize>;
 
 static FIND: OnceLock<FindWords> = OnceLock::new();

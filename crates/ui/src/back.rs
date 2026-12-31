@@ -4,13 +4,29 @@ use crate::motion::{Anim, Motion};
 use crate::state::State;
 use crate::tree::{Core, NodeId};
 
+/// A step of the gesture that goes back.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum BackEvent {
-    Drag { progress: f32, from_left: bool, y: f32 },
+    /// A finger moves in from the edge of the screen.
+    ///
+    /// `progress` is in `0.0..=1.0`, `from_left` tells the edge, and `y` is the distance of the
+    /// finger from the top of the window, in dp.
+    Drag {
+        /// The progress, in `0.0..=1.0`.
+        progress: f32,
+        /// Whether the finger came from the left edge.
+        from_left: bool,
+        /// The distance of the finger from the top of the window, in dp.
+        y: f32,
+    },
+    /// The gesture ends without going back.
     Cancel,
+    /// The user goes back, with the gesture, a button or a key.
     Commit,
 }
 
+/// The progress of the gesture that goes back, for animating what it closes. See
+/// [`Ui::on_back`](crate::Ui::on_back).
 #[derive(Clone, Copy, PartialEq)]
 pub struct BackGesture {
     progress: Anim<f32>,
@@ -36,22 +52,27 @@ impl BackGesture {
         self.finger.dispose();
     }
 
+    /// Returns the progress, in `0.0..=1.0`. It runs back to `0.0` when the gesture ends.
     pub fn progress(self) -> f32 {
         self.progress.get()
     }
 
+    /// Returns whether a finger is performing the gesture.
     pub fn is_active(self) -> bool {
         self.finger.get().is_down
     }
 
+    /// Returns whether the last gesture began at the left edge.
     pub fn is_from_left(self) -> bool {
         self.finger.get().from_left
     }
 
+    /// Returns the distance of the finger from the top of the window, in dp.
     pub fn y(self) -> f32 {
         self.finger.get().y
     }
 
+    /// Returns how far the finger has moved down since the gesture began, in dp.
     pub fn dy(self) -> f32 {
         self.finger.get().dy
     }
