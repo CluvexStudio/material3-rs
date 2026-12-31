@@ -2,8 +2,8 @@
 
 The design tokens of Material 3 Expressive as constants.
 
-They are generated from the source code of Compose Material 3, so sizes, colour roles, shapes, type and
-motion are the same as there. Lengths are `dp` and `sp` as `f32`, colours are `0xAARRGGBB`, and the radii of
+They are generated from the source code of Compose Material 3, so sizes, color roles, shapes, type and
+motion are the same as there. Lengths are `dp` and `sp` as `f32`, colors are `0xAARRGGBB`, and the radii of
 corners are `[top_start, top_end, bottom_end, bottom_start]`, where infinity means completely round.
 
 ```rust
