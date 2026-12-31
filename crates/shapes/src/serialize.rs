@@ -4,6 +4,7 @@ use std::fmt;
 use crate::cubic::Cubic;
 use crate::feature::{Feature, FeatureKind};
 
+/// Writes features as a text for [`parse_features`].
 pub fn serialize_features(features: &[Feature]) -> String {
     let mut text = String::from("V1");
     for feature in features {
@@ -25,6 +26,11 @@ pub fn serialize_features(features: &[Feature]) -> String {
     text
 }
 
+/// Reads features from the format of `FeatureSerializer` in `androidx.graphics.shapes`.
+///
+/// # Errors
+///
+/// Returns an error if the text has no features, or if their numbers are not complete.
 pub fn parse_features(text: &str) -> Result<Vec<Feature>, ParseFeaturesError> {
     let is_tag = |c: char| c.is_ascii_alphabetic();
     let text = skip_version(text);
@@ -70,10 +76,14 @@ fn parse_cubics(text: &str) -> Result<Vec<Cubic>, ParseFeaturesError> {
     Ok(cubics.map(|cubic| Cubic(std::array::from_fn(|i| cubic[i]))).collect())
 }
 
+/// The reason why [`parse_features`] cannot read a text.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ParseFeaturesError {
+    /// There is no feature in the text.
     NoFeatures,
+    /// This part of the text is not a number.
     InvalidNumber(String),
+    /// A feature has this number of coordinates, instead of 2 and 6 more for each curve.
     CoordinateCount(usize),
 }
 

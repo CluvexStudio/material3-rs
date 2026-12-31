@@ -2,15 +2,20 @@ use std::ops::{Add, Div, Mul, Neg, Sub};
 
 use crate::math::{self, lerp};
 
+/// A point, or a vector, in the plane. The y axis points down.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub struct Point {
+    /// The horizontal coordinate.
     pub x: f32,
+    /// The vertical coordinate.
     pub y: f32,
 }
 
 impl Point {
+    /// The origin.
     pub const ZERO: Self = Self::new(0.0, 0.0);
 
+    /// Creates a point.
     pub const fn new(x: f32, y: f32) -> Self {
         Self { x, y }
     }

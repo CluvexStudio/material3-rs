@@ -5,6 +5,16 @@ use crate::math;
 use crate::point::Point;
 use crate::rounding::Rounding;
 
+/// A closed outline that knows its corners.
+///
+/// # Examples
+///
+/// ```
+/// use material3_shapes::{CornerRounding, Point, RoundedPolygon};
+///
+/// let hexagon = RoundedPolygon::regular(6, 100.0, Point::ZERO, CornerRounding::new(20.0, 0.0));
+/// assert_eq!(hexagon.center(), Point::ZERO);
+/// ```
 #[derive(Clone, Debug, PartialEq)]
 pub struct RoundedPolygon {
     features: Vec<Feature>,
@@ -13,6 +23,14 @@ pub struct RoundedPolygon {
 }
 
 impl RoundedPolygon {
+    /// Creates a polygon from its corners in clockwise order.
+    ///
+    /// Without a `center`, it is the average of the corners.
+    ///
+    /// # Panics
+    ///
+    /// Panics if there are fewer than 3 corners, or if [`Rounding::PerVertex`] has another number
+    /// of roundings.
     #[track_caller]
     pub fn from_vertices<'a>(
         vertices: &[Point],
@@ -31,6 +49,14 @@ impl RoundedPolygon {
         Self::assemble(round_corners(vertices, rounding), center)
     }
 
+    /// Creates a polygon from corners and edges in clockwise order.
+    ///
+    /// Without a `center`, it is the average of the points on the outline.
+    ///
+    /// # Panics
+    ///
+    /// Panics if there are fewer than 2 features, or if one does not start where the previous one
+    /// ends.
     #[track_caller]
     pub fn from_features(features: Vec<Feature>, center: Option<Point>) -> Self {
         match Self::try_from_features(features, center) {
@@ -73,24 +99,34 @@ impl RoundedPolygon {
         Ok(Self { features, cubics, center })
     }
 
+    /// Returns the curves of the outline.
     pub fn cubics(&self) -> &[Cubic] {
         &self.cubics
     }
 
+    /// Returns the corners and edges.
     pub fn features(&self) -> &[Feature] {
         &self.features
     }
 
+    /// Returns the center.
     pub fn center(&self) -> Point {
         self.center
     }
 
+    /// Returns the polygon with `f` applied to all points.
+    ///
+    /// # Panics
+    ///
+    /// Panics if `f` tears the outline apart, because it returns different results for the same
+    /// point.
     #[track_caller]
     pub fn transformed(&self, f: impl Fn(f32, f32) -> (f32, f32)) -> Self {
         let features = self.features.iter().map(|feature| feature.transformed(&f));
         Self::assemble(features.collect(), f(self.center.x, self.center.y).into())
     }
 
+    /// Returns the polygon scaled and moved into the square from 0.0 to 1.0. The proportions stay.
     pub fn normalized(&self) -> Self {
         let [left, top, right, bottom] = self.calculate_bounds(true);
         let width = right - left;
@@ -101,6 +137,10 @@ impl RoundedPolygon {
         self.transformed(|x, y| ((x + offset_x) / side, (y + offset_y) / side))
     }
 
+    /// Returns the left, top, right and bottom edge.
+    ///
+    /// With `approximate`, they contain the control points, too. This is faster, but may be too
+    /// large.
     pub fn calculate_bounds(&self, approximate: bool) -> [f32; 4] {
         const START: f32 = f32::from_bits(1);
         self.cubics
@@ -109,6 +149,8 @@ impl RoundedPolygon {
             .fold([f32::MAX, f32::MAX, START, START], union)
     }
 
+    /// Returns the edges of a square that contains the polygon even if it rotates around its
+    /// center.
     pub fn calculate_max_bounds(&self) -> [f32; 4] {
         let Point { x, y } = self.center;
         let radius = self

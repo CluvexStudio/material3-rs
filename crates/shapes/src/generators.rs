@@ -5,14 +5,26 @@ use crate::point::Point;
 use crate::polygon::RoundedPolygon;
 use crate::rounding::{CornerRounding, Rounding};
 
+/// The measures for [`RoundedPolygon::pill_star`]: a star whose points lie around a pill.
+///
+/// By default it is 2.0 wide and 1.0 high, with 8 points.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct PillStar {
+    /// The width.
     pub width: f32,
+    /// The height.
     pub height: f32,
+    /// The number of points.
     pub num_vertices_per_radius: usize,
+    /// How far the inner corners are from the middle, in relation to the points. Above 0.0, at most
+    /// 1.0.
     pub inner_radius_ratio: f32,
+    /// How the points are distributed, from 0.0 (equally at the inner radius) to 1.0 (at the outer
+    /// one).
     pub vertex_spacing: f32,
+    /// Where on the outline the first point is, from 0.0 to 1.0.
     pub start_location: f32,
+    /// The center.
     pub center: Point,
 }
 
@@ -31,6 +43,11 @@ impl Default for PillStar {
 }
 
 impl RoundedPolygon {
+    /// Creates a polygon with equal sides. `radius` is the distance of the corners from the center.
+    ///
+    /// # Panics
+    ///
+    /// Panics if there are fewer than 3 vertices.
     #[track_caller]
     pub fn regular<'a>(
         num_vertices: usize,
@@ -44,6 +61,13 @@ impl RoundedPolygon {
         Self::from_vertices(&vertices, Some(center), rounding)
     }
 
+    /// Creates a circle from a polygon with completely round corners.
+    ///
+    /// More vertices make it more exact, 8 are usually enough.
+    ///
+    /// # Panics
+    ///
+    /// Panics if there are fewer than 3 vertices.
     #[track_caller]
     pub fn circle(num_vertices: usize, radius: f32, center: Point) -> Self {
         assert!(num_vertices >= 3, "a circle must have at least 3 vertices");
@@ -51,6 +75,7 @@ impl RoundedPolygon {
         Self::regular(num_vertices, polygon_radius, center, CornerRounding::new(radius, 0.0))
     }
 
+    /// Creates a rectangle.
     #[track_caller]
     pub fn rectangle<'a>(
         width: f32,
@@ -71,6 +96,14 @@ impl RoundedPolygon {
         Self::from_vertices(&vertices, Some(center), rounding)
     }
 
+    /// Creates a star. The points are at the distance `radius` from the center, the inner corners
+    /// at `inner_radius`.
+    ///
+    /// [`Rounding::Alternating`] rounds points and inner corners in different ways.
+    ///
+    /// # Panics
+    ///
+    /// Panics if a radius is not positive, or if `inner_radius` is not smaller than `radius`.
     #[track_caller]
     pub fn star<'a>(
         num_vertices_per_radius: usize,
@@ -96,6 +129,13 @@ impl RoundedPolygon {
         Self::from_vertices(&vertices, Some(center), rounding)
     }
 
+    /// Creates a rectangle with round ends.
+    ///
+    /// `smoothing` goes from 0.0 to 1.0, as in [`CornerRounding::smoothing`].
+    ///
+    /// # Panics
+    ///
+    /// Panics if the width or the height is not positive.
     #[track_caller]
     pub fn pill(width: f32, height: f32, smoothing: f32, center: Point) -> Self {
         assert_positive_size(width, height);
@@ -106,6 +146,12 @@ impl RoundedPolygon {
         Self::from_vertices(&vertices, Some(center), rounding)
     }
 
+    /// Creates a star whose points lie around a pill.
+    ///
+    /// # Panics
+    ///
+    /// Panics if the width or the height is not positive, or if the ratio of the radii is not above
+    /// 0.0 and at most 1.0.
     #[track_caller]
     pub fn pill_star<'a>(shape: &PillStar, rounding: impl Into<Rounding<'a>>) -> Self {
         assert_positive_size(shape.width, shape.height);

@@ -9,6 +9,14 @@ use crate::math;
 use crate::point::Point;
 use crate::polygon::RoundedPolygon;
 
+/// Reads the path data of an SVG picture and finds its corners.
+///
+/// Only the first closed shape counts. The result can be passed to
+/// [`RoundedPolygon::from_features`](crate::RoundedPolygon::from_features).
+///
+/// # Errors
+///
+/// Returns an error if the path is not valid, or if it does not describe a polygon.
 pub fn parse_svg_path(path: &str) -> Result<Vec<Feature>, SvgPathError> {
     let cubics = parse_cubics(path)?;
     let gap =
@@ -20,11 +28,16 @@ pub fn parse_svg_path(path: &str) -> Result<Vec<Feature>, SvgPathError> {
         .map_err(SvgPathError::NotAPolygon)
 }
 
+/// The reason why [`parse_svg_path`] cannot read a path.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum SvgPathError {
+    /// This part of the path is not a number.
     InvalidNumber(String),
+    /// This letter is not a command.
     UnknownCommand(char),
+    /// This command does not have enough parameters.
     MissingParameters(char),
+    /// The path does not describe a polygon, for this reason.
     NotAPolygon(&'static str),
 }
 

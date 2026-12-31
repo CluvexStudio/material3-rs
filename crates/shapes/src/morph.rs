@@ -4,6 +4,10 @@ use crate::math::{self, PROGRESS_EPSILON, wrap};
 use crate::measure::{MeasuredPolygon, start_at};
 use crate::polygon::{RoundedPolygon, union};
 
+/// The transition between two polygons.
+///
+/// Corners turn into the closest corners of the same kind. Creating a morph takes much longer than
+/// reading it, so keep it for the whole animation.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Morph {
     pairs: Box<[(Cubic, Cubic)]>,
@@ -13,6 +17,7 @@ pub struct Morph {
 }
 
 impl Morph {
+    /// Prepares the transition from `start` to `end`.
     pub fn new(start: &RoundedPolygon, end: &RoundedPolygon) -> Self {
         let pairs = match_cubics(start, end);
         Self {
@@ -23,22 +28,32 @@ impl Morph {
         }
     }
 
+    /// Returns the outline at `progress`, from 0.0 (start) to 1.0 (end).
+    ///
+    /// Values outside of this range exaggerate the shapes, which suits springs that overshoot.
     pub fn cubics(&self, progress: f32) -> Vec<Cubic> {
         let mut cubics = Vec::with_capacity(self.pairs.len());
         self.for_each_cubic(progress, |cubic| cubics.push(*cubic));
         cubics
     }
 
+    /// Calls `f` for each curve of the outline at `progress`, without allocating memory.
     pub fn for_each_cubic(&self, progress: f32, mut f: impl FnMut(&Cubic)) {
         for (start, end) in &self.pairs {
             f(&start.lerp(end, progress));
         }
     }
 
+    /// Returns the left, top, right and bottom edge of both polygons together.
+    ///
+    /// With `approximate`, they contain the control points, too. This is faster, but may be too
+    /// large.
     pub fn bounds(&self, approximate: bool) -> [f32; 4] {
         if approximate { self.approximate_bounds } else { self.exact_bounds }
     }
 
+    /// Returns the edges of a square that contains both polygons even if they rotate around their
+    /// centers.
     pub fn max_bounds(&self) -> [f32; 4] {
         self.max_bounds
     }

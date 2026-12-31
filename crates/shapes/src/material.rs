@@ -7,21 +7,18 @@ use crate::polygon::RoundedPolygon;
 use crate::rounding::CornerRounding;
 
 macro_rules! material_shapes {
-    ($($name:ident,)*) => {
+    ($($(#[$doc:meta])* $name:ident,)*) => {
+        /// The shapes of Material 3 Expressive.
         #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
         pub enum MaterialShape {
-            $($name,)*
+            $($(#[$doc])* $name,)*
         }
 
-        impl From<MaterialShape> for RoundedPolygon {
-    fn from(shape: MaterialShape) -> Self {
-        shape.polygon().clone()
-    }
-}
-
-impl MaterialShape {
+        impl MaterialShape {
+            /// All shapes in the order of their declaration.
             pub const ALL: [Self; 35] = [$(Self::$name,)*];
 
+            /// Returns the name, such as `SoftBurst`.
             pub const fn name(self) -> &'static str {
                 match self {
                     $(Self::$name => stringify!($name),)*
@@ -32,44 +29,86 @@ impl MaterialShape {
 }
 
 material_shapes! {
+    /// A circle.
     Circle,
+    /// A square with rounded corners.
     Square,
+    /// A square that leans to one side.
     Slanted,
+    /// A square with a round top.
     Arch,
+    /// A quarter of a circle.
     Fan,
+    /// The head of an arrow that points up.
     Arrow,
+    /// Half of a circle.
     SemiCircle,
+    /// A diagonal ellipse.
     Oval,
+    /// A diagonal pill.
     Pill,
+    /// A triangle with rounded corners.
     Triangle,
+    /// A diamond with rounded corners.
     Diamond,
+    /// A wide hexagon with rounded corners.
     ClamShell,
+    /// A pentagon with rounded corners.
     Pentagon,
+    /// A cut gem with seven corners.
     Gem,
+    /// A sun with 8 short rays.
     Sunny,
+    /// A sun with 8 longer rays.
     VerySunny,
+    /// A cookie with 4 bulges.
     Cookie4Sided,
+    /// A cookie with 6 bulges.
     Cookie6Sided,
+    /// A cookie with 7 bulges.
     Cookie7Sided,
+    /// A cookie with 9 bulges.
     Cookie9Sided,
+    /// A cookie with 12 bulges.
     Cookie12Sided,
+    /// A ghost with a round head and a wavy hem.
     Ghostish,
+    /// A clover with 4 leaves.
     Clover4Leaf,
+    /// A clover with 8 leaves.
     Clover8Leaf,
+    /// A star with 12 sharp points.
     Burst,
+    /// A star with 10 blunt points.
     SoftBurst,
+    /// A star with 15 long, sharp points.
     Boom,
+    /// A star with 16 long, blunt points.
     SoftBoom,
+    /// A flower with 8 petals.
     Flower,
+    /// A cloud.
     Puffy,
+    /// A diamond with wavy sides.
     PuffyDiamond,
+    /// A circle with an edge of steps.
     PixelCircle,
+    /// A triangle that points to the right, with edges of steps.
     PixelTriangle,
+    /// The two halves of a bun.
     Bun,
+    /// A heart.
     Heart,
 }
 
+impl From<MaterialShape> for RoundedPolygon {
+    fn from(shape: MaterialShape) -> Self {
+        shape.polygon().clone()
+    }
+}
+
 impl MaterialShape {
+    /// Returns the outline, which fits into the square from 0.0 to 1.0. It is computed only once.
     pub fn polygon(self) -> &'static RoundedPolygon {
         static POLYGONS: [OnceLock<RoundedPolygon>; MaterialShape::ALL.len()] =
             [const { OnceLock::new() }; MaterialShape::ALL.len()];

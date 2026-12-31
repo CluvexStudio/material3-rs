@@ -4,11 +4,15 @@ use std::ops::{Add, Div, Mul};
 use crate::math::{self, DISTANCE_EPSILON, lerp};
 use crate::point::{Point, is_convex};
 
+/// A cubic Bézier curve.
+///
+/// The numbers are x and y of the start, the first control point, the second one, and the end.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 #[repr(transparent)]
 pub struct Cubic(pub [f32; 8]);
 
 impl Cubic {
+    /// Creates a curve from its start, its control points and its end.
     pub const fn new(anchor0: Point, control0: Point, control1: Point, anchor1: Point) -> Self {
         Self([
             anchor0.x, anchor0.y, control0.x, control0.y, control1.x, control1.y, anchor1.x,
@@ -16,10 +20,15 @@ impl Cubic {
         ])
     }
 
+    /// Creates a straight line.
     pub fn straight_line(start: Point, end: Point) -> Self {
         Self::new(start, start.lerp(end, 1.0 / 3.0), start.lerp(end, 2.0 / 3.0), end)
     }
 
+    /// Creates the arc of a circle around `center`, on the shorter way from `start` to `end`.
+    ///
+    /// An arc of up to 90 degrees is very close to the circle. A longer one deviates from it more
+    /// and more.
     #[track_caller]
     pub fn circular_arc(center: Point, start: Point, end: Point) -> Self {
         let to_start = start - center;
@@ -44,18 +53,22 @@ impl Cubic {
         Self::new(at, at, at, at)
     }
 
+    /// Returns the start.
     pub const fn anchor0(&self) -> Point {
         Point::new(self.0[0], self.0[1])
     }
 
+    /// Returns the first control point.
     pub const fn control0(&self) -> Point {
         Point::new(self.0[2], self.0[3])
     }
 
+    /// Returns the second control point.
     pub const fn control1(&self) -> Point {
         Point::new(self.0[4], self.0[5])
     }
 
+    /// Returns the end.
     pub const fn anchor1(&self) -> Point {
         Point::new(self.0[6], self.0[7])
     }
@@ -65,10 +78,12 @@ impl Cubic {
         self.0[7] = anchor1.y;
     }
 
+    /// Returns the point at `t`, from 0.0 (start) to 1.0 (end).
     pub fn point_on_curve(&self, t: f32) -> Point {
         Point::new(self.axis(0).at(t), self.axis(1).at(t))
     }
 
+    /// Divides the curve at `t`, from 0.0 to 1.0, into two.
     pub fn split(&self, t: f32) -> (Self, Self) {
         let u = 1.0 - t;
         let middle = self.point_on_curve(t);
@@ -88,17 +103,23 @@ impl Cubic {
         (first, second)
     }
 
+    /// Returns the same curve in the other direction.
     pub fn reversed(&self) -> Self {
         let [anchor0, control0, control1, anchor1] = self.points();
         Self::new(anchor1, control1, control0, anchor0)
     }
 
+    /// Returns the curve with `f` applied to its four points.
     pub fn transformed(&self, f: impl Fn(f32, f32) -> (f32, f32)) -> Self {
         let [anchor0, control0, control1, anchor1] =
             self.points().map(|point| f(point.x, point.y).into());
         Self::new(anchor0, control0, control1, anchor1)
     }
 
+    /// Returns the left, top, right and bottom edge.
+    ///
+    /// With `approximate`, they contain the control points, too. This is faster, but may be too
+    /// large.
     pub fn calculate_bounds(&self, approximate: bool) -> [f32; 4] {
         if self.is_zero_length() {
             let Point { x, y } = self.anchor0();
