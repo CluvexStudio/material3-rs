@@ -440,33 +440,59 @@ fn delete(gl: &Gl, target: Target) {
     }
 }
 
+/// A graphics card with everything that the renderer keeps on it.
 pub struct Card {
     renderer: Renderer,
     context: Context,
 }
 
 impl Card {
+    /// Connects to the graphics card.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if there is no OpenGL ES 3.0.
     pub fn new(display: Display) -> Result<Self, Error> {
         let context = Context::new(display)?;
         Ok(Self { renderer: Renderer::new(context.gl)?, context })
     }
 
+    /// Releases the graphics card from this thread, so that another library can use it.
     pub fn leave(&self) {
         self.context.leave();
     }
 
+    /// Returns whether the graphics card has been reset. Create a new [`Card`] then.
     pub fn is_lost(&self) -> bool {
         self.context.is_lost()
     }
 
+    /// Returns the largest width and height of a picture in pixels.
     pub fn max_size(&self) -> u32 {
         self.renderer.max_size
     }
 
+    /// Creates the picture of a window with `size` in pixels.
+    ///
+    /// # Safety
+    ///
+    /// `window` has to be valid as long as the surface exists.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if EGL cannot draw into the window.
     pub unsafe fn surface(&self, window: Window, size: (u32, u32)) -> Result<Surface, Error> {
         unsafe { Surface::new(&self.context, window, size) }
     }
 
+    /// Draws `scene` on `background`. [`Surface::show`] shows it.
+    ///
+    /// Returns `false` if nothing has changed since the last picture. There is nothing to show
+    /// then.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the graphics card does not accept the surface.
     pub fn draw(
         &mut self,
         scene: &mut Scene,
@@ -489,6 +515,7 @@ impl Card {
         Ok(true)
     }
 
+    /// Gives back memory that can be filled again, for example while the window is not visible.
     pub fn rest(&mut self) {
         if self.context.enter(None).is_ok() {
             let Renderer { atlas, masks, .. } = &mut self.renderer;

@@ -28,26 +28,43 @@ const EGL_OPENGL_ES3_BIT: c_int = 0x40;
 const EGL_PLATFORM_X11: u32 = 0x31D5;
 const EGL_PLATFORM_WAYLAND: u32 = 0x31D8;
 
+/// The connection to the system that shows windows.
 #[derive(Clone, Copy, Debug)]
 pub enum Display {
+    /// Android, which has only one.
     Android,
+    /// A `wl_display`.
     Wayland(Pointer),
+    /// A `Display` of Xlib.
     X11(Pointer),
 }
 
 unsafe impl Send for Display {}
 
+/// A window of the system.
 #[derive(Clone, Copy, Debug)]
 pub enum Window {
+    /// An `ANativeWindow`.
     Android(Pointer),
+    /// A `wl_surface`.
     Wayland(Pointer),
-    X11 { window: c_ulong, visual: c_ulong },
+    /// A window of X11.
+    X11 {
+        /// The number of the window.
+        window: c_ulong,
+        /// The number of its visual.
+        visual: c_ulong,
+    },
 }
 
+/// The reason why nothing can be drawn.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Error {
+    /// There is no OpenGL ES 3.0.
     Missing,
+    /// This function of EGL has failed with this error code.
     Failed(&'static str, i32),
+    /// The graphics card has been reset. Create a new [`Card`](super::Card).
     Lost,
 }
 
@@ -273,6 +290,7 @@ fn choose(
     })
 }
 
+/// The picture in a window.
 pub struct Surface {
     egl: &'static Egl,
     display: Pointer,
@@ -284,6 +302,15 @@ pub struct Surface {
 }
 
 impl Surface {
+    /// Creates the picture of a window. See [`Card::surface`](super::Card::surface).
+    ///
+    /// # Safety
+    ///
+    /// `window` has to be valid as long as the surface exists.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if EGL cannot draw into the window.
     pub unsafe fn new(
         context: &Context,
         window: Window,
@@ -317,12 +344,15 @@ impl Surface {
         Ok(new)
     }
 
+    /// Changes the size in pixels. Only Wayland needs this, other systems notice the size of the
+    /// window.
     pub fn resize(&self, (width, height): (u32, u32)) {
         if let Some((library, window)) = self.wayland {
             unsafe { (library.resize)(window, width as c_int, height as c_int, 0, 0) };
         }
     }
 
+    /// Returns the width and height in pixels.
     pub fn size(&self) -> (u32, u32) {
         let get = |attribute| {
             let mut value = 0;
@@ -332,6 +362,7 @@ impl Surface {
         (get(EGL_WIDTH), get(EGL_HEIGHT))
     }
 
+    /// Makes the next picture complete, instead of drawing only what has changed.
     pub fn invalidate(&mut self) {
         self.damage.forget();
     }
@@ -367,6 +398,11 @@ impl Surface {
         age.max(0) as usize
     }
 
+    /// Shows what was drawn.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::Lost`] if the graphics card has been reset, or another error of EGL.
     pub fn show(&mut self) -> Result<(), Error> {
         let is_shown = unsafe {
             match (self.changed.take(), self.partial.show) {

@@ -20,6 +20,7 @@ struct Globals {
     size: [f32; 2],
 }
 
+/// Draws scenes with a device of `wgpu`.
 pub struct Renderer {
     device: wgpu::Device,
     queue: wgpu::Queue,
@@ -57,6 +58,7 @@ struct LayerTexture {
 }
 
 impl Renderer {
+    /// Creates a renderer for targets of this format.
     pub fn new(device: &wgpu::Device, queue: &wgpu::Queue, format: wgpu::TextureFormat) -> Self {
         let shader = device.create_shader_module(wgpu::include_wgsl!("shader.wgsl"));
         let texture_entry = |binding| wgpu::BindGroupLayoutEntry {
@@ -176,10 +178,12 @@ impl Renderer {
         }
     }
 
+    /// Returns the format of the targets.
     pub fn format(&self) -> wgpu::TextureFormat {
         self.format
     }
 
+    /// Draws `scene` on `background` into `target`. Call [`Scene::finish`] before.
     pub fn render(&mut self, scene: &mut Scene, target: &wgpu::TextureView, background: Color) {
         self.frame += 1;
         let known = self.masks.texture.clone();

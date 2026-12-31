@@ -3,12 +3,18 @@ use std::sync::{Arc, Weak};
 
 use crate::geom::{Affine, Point, Rect};
 
+/// One step of a [`Path`]. It starts where the previous one ends.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Verb {
+    /// Starts a new outline at this point.
     Move(Point),
+    /// A straight line to this point.
     Line(Point),
+    /// A quadratic Bézier curve with a control point and an end.
     Quad(Point, Point),
+    /// A cubic Bézier curve with two control points and an end.
     Cubic(Point, Point, Point),
+    /// A straight line back to the start of the outline.
     Close,
 }
 
@@ -19,6 +25,20 @@ struct Data {
     bounds: Rect,
 }
 
+/// Outlines of lines and curves.
+///
+/// A clone shares the outlines. Two paths are equal if one is a clone of the other.
+///
+/// # Examples
+///
+/// ```
+/// use material3_render::{Path, Point};
+///
+/// let triangle = Path::build(|path| {
+///     path.move_to((0.0, 0.0)).line_to((10.0, 0.0)).line_to((5.0, 8.0)).close();
+/// });
+/// assert!(triangle.contains(Point::new(5.0, 3.0)));
+/// ```
 #[derive(Clone, Debug)]
 pub struct Path(Arc<Data>);
 
@@ -37,12 +57,18 @@ impl PartialEq for Path {
 }
 
 impl Path {
+    /// Creates a path from the steps that `f` adds.
     pub fn build(f: impl FnOnce(&mut PathBuilder)) -> Self {
         let mut builder = PathBuilder::default();
         f(&mut builder);
         builder.finish()
     }
 
+    /// Creates a path from the path data of an SVG picture, the attribute `d`.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the data is not valid.
     pub fn from_svg(data: &str) -> Result<Self, SvgError> {
         let mut builder = PathBuilder::default();
         crate::svg::parse(data, &mut builder)?;
@@ -57,18 +83,22 @@ impl Path {
         PathWatch(Arc::downgrade(&self.0))
     }
 
+    /// Returns the steps.
     pub fn verbs(&self) -> &[Verb] {
         &self.0.verbs
     }
 
+    /// Returns whether there are no steps.
     pub fn is_empty(&self) -> bool {
         self.0.verbs.is_empty()
     }
 
+    /// Returns a rectangle that contains all points, also the control points.
     pub fn bounds(&self) -> Rect {
         self.0.bounds
     }
 
+    /// Returns the path with `m` applied to all points.
     pub fn transformed(&self, m: &Affine) -> Self {
         Self::build(|b| {
             for verb in self.verbs() {
@@ -83,6 +113,7 @@ impl Path {
         })
     }
 
+    /// Returns whether `p` is inside. Areas that are surrounded in opposite directions are outside.
     pub fn contains(&self, p: Point) -> bool {
         if !self.bounds().contains(p) {
             return false;
@@ -106,9 +137,12 @@ impl Path {
     }
 }
 
+/// The reason why [`Path::from_svg`] cannot read some path data.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SvgError {
+    /// The position of the mistake in bytes.
     pub offset: usize,
+    /// What is wrong there.
     pub message: &'static str,
 }
 
@@ -120,6 +154,7 @@ impl std::fmt::Display for SvgError {
 
 impl std::error::Error for SvgError {}
 
+/// Adds steps to a [`Path`]. See [`Path::build`].
 #[derive(Default)]
 pub struct PathBuilder {
     verbs: Vec<Verb>,
@@ -128,6 +163,7 @@ pub struct PathBuilder {
 }
 
 impl PathBuilder {
+    /// Returns the end of the last step.
     pub fn current(&self) -> Point {
         self.current
     }
@@ -136,21 +172,25 @@ impl PathBuilder {
         self.verbs.is_empty()
     }
 
+    /// Starts a new outline.
     pub fn move_to(&mut self, p: impl Into<Point>) -> &mut Self {
         self.push(Verb::Move(p.into()));
         self
     }
 
+    /// Adds a straight line.
     pub fn line_to(&mut self, p: impl Into<Point>) -> &mut Self {
         self.push(Verb::Line(p.into()));
         self
     }
 
+    /// Adds a quadratic Bézier curve with the control point `c`.
     pub fn quad_to(&mut self, c: impl Into<Point>, p: impl Into<Point>) -> &mut Self {
         self.push(Verb::Quad(c.into(), p.into()));
         self
     }
 
+    /// Adds a cubic Bézier curve with the control points `c0` and `c1`.
     pub fn cubic_to(
         &mut self,
         c0: impl Into<Point>,
@@ -161,11 +201,13 @@ impl PathBuilder {
         self
     }
 
+    /// Closes the outline with a straight line to its start.
     pub fn close(&mut self) -> &mut Self {
         self.push(Verb::Close);
         self
     }
 
+    /// Adds a rectangle.
     pub fn rect(&mut self, r: Rect) -> &mut Self {
         self.move_to((r.x0, r.y0))
             .line_to((r.x1, r.y0))
@@ -174,6 +216,10 @@ impl PathBuilder {
             .close()
     }
 
+    /// Adds a rounded rectangle with the radii top left, top right, bottom right and bottom left.
+    ///
+    /// They have to fit into the rectangle. [`Radii::resolve`](crate::Radii::resolve) makes sure of
+    /// that.
     pub fn rrect(&mut self, r: Rect, [tl, tr, br, bl]: [f32; 4]) -> &mut Self {
         const K: f32 = 1.0 - 0.552_284_8;
         self.move_to((r.x0 + tl, r.y0));
@@ -188,12 +234,17 @@ impl PathBuilder {
         self.close()
     }
 
+    /// Adds a circle.
     pub fn circle(&mut self, center: Point, radius: f32) -> &mut Self {
         let r =
             Rect::new(center.x - radius, center.y - radius, center.x + radius, center.y + radius);
         self.rrect(r, [radius; 4])
     }
 
+    /// Adds a part of a circle, with a line from the current point to its start.
+    ///
+    /// `start` and `sweep` are in radians, clockwise from the right. A negative `sweep` goes
+    /// counterclockwise.
     pub fn arc(&mut self, center: Point, radius: f32, start: f32, sweep: f32) -> &mut Self {
         let first = center + Point::from_angle(start) * radius;
         if self.verbs.is_empty() || matches!(self.verbs.last(), Some(Verb::Close)) {
@@ -213,6 +264,7 @@ impl PathBuilder {
         self
     }
 
+    /// Adds a step.
     pub fn push(&mut self, verb: Verb) {
         match verb {
             Verb::Move(p) => (self.start, self.current) = (p, p),
@@ -222,6 +274,7 @@ impl PathBuilder {
         self.verbs.push(verb);
     }
 
+    /// Returns the path.
     pub fn finish(self) -> Path {
         static NEXT_ID: AtomicU64 = AtomicU64::new(1);
         let mut bounds = Rect::new(f32::MAX, f32::MAX, f32::MIN, f32::MIN);
@@ -252,34 +305,48 @@ impl PathBuilder {
     }
 }
 
+/// The ends of a line.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum Cap {
+    /// The line ends exactly at its last point.
     #[default]
     Butt,
+    /// Half a circle is added.
     Round,
+    /// Half a square is added.
     Square,
 }
 
+/// The corners of a line.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum Join {
+    /// Both edges are extended until they meet. Very sharp corners are cut off.
     #[default]
     Miter,
+    /// The corner is round.
     Round,
+    /// The corner is cut off.
     Bevel,
 }
 
+/// How the line of a path is drawn.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Stroke {
+    /// The width of the line.
     pub width: f32,
+    /// The ends.
     pub cap: Cap,
+    /// The corners.
     pub join: Join,
 }
 
 impl Stroke {
+    /// Creates a line with exact ends and pointed corners.
     pub const fn new(width: f32) -> Self {
         Self { width, cap: Cap::Butt, join: Join::Miter }
     }
 
+    /// Creates a line with round ends and corners.
     pub const fn round(width: f32) -> Self {
         Self { width, cap: Cap::Round, join: Join::Round }
     }
@@ -492,12 +559,15 @@ fn arc(out: &mut Vec<Point>, center: Point, from: Point, sweep: f32) {
     }
 }
 
+/// Measures the first outline of a path.
 pub struct PathMeasure {
     points: Vec<Point>,
     lengths: Vec<f32>,
 }
 
 impl PathMeasure {
+    /// Measures `path`. Curves are replaced with lines that deviate from them by at most
+    /// `tolerance`.
     pub fn new(path: &Path, tolerance: f32) -> Self {
         let mut contour =
             flatten(path, &Affine::IDENTITY, tolerance).into_iter().next().unwrap_or_default();
@@ -515,6 +585,7 @@ impl PathMeasure {
         Self { points: contour.points, lengths }
     }
 
+    /// Returns the length of the outline.
     pub fn length(&self) -> f32 {
         self.lengths.last().copied().unwrap_or(0.0)
     }
@@ -527,10 +598,14 @@ impl PathMeasure {
         (i, self.points[i - 1].lerp(self.points[i], t))
     }
 
+    /// Returns the point at this distance from the start, or `None` if the outline has no length.
+    ///
+    /// Distances outside of the outline give its start or its end.
     pub fn position(&self, distance: f32) -> Option<Point> {
         (self.points.len() > 1).then(|| self.locate(distance).1)
     }
 
+    /// Adds the part between two distances from the start to `out`.
     pub fn segment(&self, from: f32, to: f32, out: &mut PathBuilder) {
         if self.points.len() < 2 || to <= from {
             return;

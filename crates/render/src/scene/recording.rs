@@ -9,6 +9,7 @@ use super::{
 
 const MOST: f32 = u16::MAX as f32;
 
+/// Commands of a [`Scene`] that can be drawn again without computing them anew.
 pub struct Recording {
     scene: u32,
     transform: Affine,
@@ -24,16 +25,22 @@ pub struct Recording {
 }
 
 impl Recording {
+    /// Returns the number of quads.
     pub fn len(&self) -> usize {
         self.prims.len()
     }
 
+    /// Returns whether nothing was recorded.
     pub fn is_empty(&self) -> bool {
         self.prims.is_empty()
     }
 }
 
 impl Scene {
+    /// Records what `draw` draws, without showing it. [`replay`](Self::replay) does that.
+    ///
+    /// `bounds` has to contain everything that is drawn. Without it, only what is visible now is
+    /// recorded, and the recording is only valid at this place.
     pub fn record(&mut self, bounds: Option<Rect>, draw: impl FnOnce(&mut Self)) -> Recording {
         let (here, visible) = (self.state.transform, self.state.scissor);
         let device = bounds.map_or(visible, |bounds| here.map_rect(&bounds));
@@ -100,6 +107,10 @@ impl Scene {
         recording
     }
 
+    /// Draws a recording at the current position.
+    ///
+    /// Returns `false` without drawing anything if the recording is not valid any more, for example
+    /// because the scale has changed. Record it again then.
     pub fn replay(&mut self, recording: &Recording) -> bool {
         const LEAST: f32 = 1.0 / 64.0;
         let (now, then) = (self.state.transform, recording.transform);

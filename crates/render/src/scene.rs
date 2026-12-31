@@ -15,15 +15,54 @@ mod recording;
 
 pub use recording::Recording;
 
+/// The colors of a gradient with their places from 0.0 to 1.0, in ascending order.
 pub type Stops = Arc<[(f32, Color)]>;
 
+/// What an area is filled with.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Brush {
+    /// One color.
     Solid(Color),
-    Linear { start: Point, end: Point, stops: Stops },
-    Radial { center: Point, radius: f32, stops: Stops },
-    Sweep { center: Point, start_angle: f32, stops: Stops },
-    Image { image: Image, source: Rect, target: Rect, alpha: f32, tint: Option<Color> },
+    /// A gradient along a line.
+    Linear {
+        /// Where the gradient begins.
+        start: Point,
+        /// Where the gradient ends.
+        end: Point,
+        /// The colors.
+        stops: Stops,
+    },
+    /// A gradient from the center of a circle to its edge.
+    Radial {
+        /// The center of the circle.
+        center: Point,
+        /// The radius of the circle.
+        radius: f32,
+        /// The colors.
+        stops: Stops,
+    },
+    /// A gradient around a point.
+    Sweep {
+        /// The point.
+        center: Point,
+        /// Where the gradient begins, in radians clockwise from the right.
+        start_angle: f32,
+        /// The colors.
+        stops: Stops,
+    },
+    /// A picture.
+    Image {
+        /// The picture.
+        image: Image,
+        /// The part of the picture that is shown, in its pixels.
+        source: Rect,
+        /// Where this part is drawn.
+        target: Rect,
+        /// The opacity from 0.0 to 1.0.
+        alpha: f32,
+        /// The color that replaces those of the picture, which only keeps its transparency.
+        tint: Option<Color>,
+    },
 }
 
 impl From<Color> for Brush {
@@ -32,11 +71,18 @@ impl From<Color> for Brush {
     }
 }
 
+/// The font of some glyphs and how it is modified.
 pub struct GlyphRun<'a> {
+    /// The font.
     pub font: &'a FontData,
+    /// The size of the font.
     pub size: f32,
+    /// The position on each axis of a variable font, normalized to -16384..=16384. It may be empty.
     pub coords: &'a [i16],
+    /// Whether the outlines are thickened, for a font without a bold style.
     pub embolden: bool,
+    /// How far the glyphs lean to the right, in relation to their height, for a font without an
+    /// italic style.
     pub skew: f32,
 }
 
@@ -144,6 +190,26 @@ struct Composite {
     clip: Option<Rounded>,
 }
 
+/// The drawing commands of one picture.
+///
+/// A scene is filled with commands between [`begin`](Self::begin) and [`finish`](Self::finish), and
+/// then drawn by a renderer. It keeps the shapes of glyphs and paths, so use the same scene again
+/// for the next picture.
+///
+/// # Examples
+///
+/// ```
+/// use material3_render::{Brush, Color, Point, Radii, Rect, Scene, cpu};
+///
+/// let mut scene = Scene::new();
+/// let (width, height, scale) = (200, 100, 2.0);
+/// scene.begin(width, height, scale);
+/// let button = Rect::new(10.0, 10.0, 90.0, 40.0);
+/// scene.fill_rrect(button, Radii::FULL, &Brush::Solid(Color::rgb(0x6750a4)));
+/// scene.finish();
+/// let pixels = cpu::render(&scene, Color::WHITE);
+/// assert_eq!(pixels.len(), 200 * 100 * 4);
+/// ```
 pub struct Scene {
     pub(crate) prims: Vec<Prim>,
     pub(crate) mask_refs: Vec<MaskRef>,
@@ -167,6 +233,7 @@ impl Default for Scene {
 }
 
 impl Scene {
+    /// Creates an empty scene.
     pub fn new() -> Self {
         let mut scene = Self {
             prims: Vec::new(),
@@ -193,6 +260,8 @@ impl Scene {
         scene
     }
 
+    /// Starts a new picture of `width` by `height` pixels. One unit of all commands is `scale`
+    /// pixels long.
     pub fn begin(&mut self, width: u32, height: u32, scale: f32) {
         self.masks.begin_frame();
         self.prims.clear();
@@ -214,6 +283,11 @@ impl Scene {
         };
     }
 
+    /// Ends the picture.
+    ///
+    /// # Panics
+    ///
+    /// Panics if [`save`](Self::save) was called more often than [`restore`](Self::restore).
     pub fn finish(&mut self) {
         assert!(
             self.stack.is_empty() && self.state.composites.is_empty(),
@@ -224,23 +298,32 @@ impl Scene {
         }
     }
 
+    /// Returns the width and height of the picture in pixels.
     pub fn size(&self) -> (u32, u32) {
         self.size
     }
 
+    /// Returns the number of quads that the picture consists of.
     pub fn len(&self) -> usize {
         self.prims.len()
     }
 
+    /// Returns whether nothing was drawn.
     pub fn is_empty(&self) -> bool {
         self.prims.is_empty()
     }
 
+    /// Remembers the transformation, the clips and the opacity until [`restore`](Self::restore).
     pub fn save(&mut self) {
         let inner = State { composites: Vec::new(), ..self.state.clone() };
         self.stack.push(std::mem::replace(&mut self.state, inner));
     }
 
+    /// Returns to the state of the last [`save`](Self::save), and ends the layers since then.
+    ///
+    /// # Panics
+    ///
+    /// Panics if there is no saved state.
     pub fn restore(&mut self) {
         let outer = self.stack.pop().expect("restore without save");
         let inner = std::mem::replace(&mut self.state, outer);
@@ -249,40 +332,54 @@ impl Scene {
         }
     }
 
+    /// Applies `m` to the coordinates of everything that follows.
     pub fn transform(&mut self, m: Affine) {
         self.state.transform = self.state.transform * m;
     }
 
+    /// Moves everything that follows.
     pub fn translate(&mut self, x: f32, y: f32) {
         let t = &mut self.state.transform;
         (t.e, t.f) = (t.a * x + t.c * y + t.e, t.b * x + t.d * y + t.f);
     }
 
+    /// Returns the transformation from the current coordinates to pixels.
     pub fn current_transform(&self) -> Affine {
         self.state.transform
     }
 
+    /// Returns where `p` is in the window, in pixels.
+    ///
+    /// A [`Recording`] in which this was called is only valid at the same place.
     pub fn place_in_window(&mut self, p: Point) -> Point {
         self.is_place_used = true;
         self.state.transform.apply(p) + self.shift
     }
 
+    /// Replaces the transformation from coordinates to pixels.
     pub fn set_transform(&mut self, m: Affine) {
         self.state.transform = m;
     }
 
+    /// Multiplies the opacity of everything that follows by `alpha`.
+    ///
+    /// Where things overlap, they shine through. Use [`layer`](Self::layer) to fade them as a
+    /// whole.
     pub fn fade(&mut self, alpha: f32) {
         self.state.alpha *= alpha.clamp(0.0, 1.0);
     }
 
+    /// Returns whether nothing of `rect` is visible.
     pub fn is_clipped_out(&self, rect: &Rect) -> bool {
         !self.state.transform.map_rect(rect).intersects(&self.state.scissor)
     }
 
+    /// Limits everything that follows to `rect`.
     pub fn clip_rect(&mut self, rect: Rect) {
         self.clip_rrect(rect, Radii::ZERO);
     }
 
+    /// Limits everything that follows to a rounded rectangle.
     pub fn clip_rrect(&mut self, rect: Rect, radii: Radii) {
         if !self.state.transform.is_axis_aligned() {
             let radii = radii.resolve(rect.size());
@@ -321,12 +418,16 @@ impl Scene {
         self.state.clip = Some(clip);
     }
 
+    /// Limits everything that follows to the inside of `path`.
     pub fn clip_path(&mut self, path: &Path) {
         let bounds = self.state.transform.map_rect(&path.bounds());
         let (mask, at) = self.masks.path(path, None, &self.state.transform, &self.state.scissor);
         self.push_layer(bounds.expand(1.0), 1.0, Some((mask, at)));
     }
 
+    /// Draws everything until [`restore`](Self::restore) as one picture with the opacity `alpha`.
+    ///
+    /// `bounds` has to contain all of it. With an `alpha` of 1.0, this has no effect.
     pub fn layer(&mut self, bounds: Rect, alpha: f32) {
         let alpha = alpha.clamp(0.0, 1.0);
         if alpha < 1.0 {
@@ -335,6 +436,12 @@ impl Scene {
         }
     }
 
+    /// Stretches everything until [`restore`](Self::restore), like a list that is pulled beyond its
+    /// end.
+    ///
+    /// `by` is in relation to the size of `area`. Positive values stretch to the right and down,
+    /// negative ones to the left and up. The opposite edge of `area` stays in its place. While the
+    /// coordinates are rotated, this has no effect.
     pub fn stretch(&mut self, area: Rect, by: Point) {
         let transform = self.state.transform;
         if by == Point::ZERO || area.is_empty() || !transform.is_axis_aligned() {
@@ -407,14 +514,17 @@ impl Scene {
         prim(&self.state.scissor, &self.state.clip)
     }
 
+    /// Fills a rectangle.
     pub fn fill_rect(&mut self, rect: Rect, brush: &Brush) {
         self.fill_rrect(rect, Radii::ZERO, brush);
     }
 
+    /// Fills a rounded rectangle.
     pub fn fill_rrect(&mut self, rect: Rect, radii: Radii, brush: &Brush) {
         self.rrect(rect, radii, coverage::FILL, 0.0, brush);
     }
 
+    /// Draws the border of a rounded rectangle. It lies inside of `rect` and is `width` thick.
     pub fn stroke_rrect(&mut self, rect: Rect, radii: Radii, width: f32, brush: &Brush) {
         let width = width * self.state.transform.mean_scale();
         if width > 0.0 {
@@ -422,6 +532,7 @@ impl Scene {
         }
     }
 
+    /// Fills a rounded rectangle that fades out towards its edge within the distance `blur`.
     pub fn shadow(&mut self, rect: Rect, radii: Radii, blur: f32, color: Color) {
         let blur = (blur * self.state.transform.mean_scale()).max(0.01);
         self.rrect(rect, radii, coverage::SHADOW, blur, &Brush::Solid(color));
@@ -505,10 +616,12 @@ impl Scene {
         prim.flags |= kind << 4 | (self.ramps.find(stops) as u32) << 8;
     }
 
+    /// Fills the inside of a path. Areas that the path surrounds in opposite directions stay empty.
     pub fn fill_path(&mut self, path: &Path, brush: &Brush) {
         self.path(path, None, brush);
     }
 
+    /// Draws the line of a path.
     pub fn stroke_path(&mut self, path: &Path, stroke: &Stroke, brush: &Brush) {
         if stroke.width > 0.0 {
             self.path(path, Some(stroke), brush);
@@ -550,6 +663,9 @@ impl Scene {
         self.push_mask(mask, at, base, |_| (paint, Source::None));
     }
 
+    /// Draws glyphs, each with its number in the font and the start of its baseline.
+    ///
+    /// Emoji keep their own colors. A [`Brush::Image`] counts as black.
     pub fn glyphs(
         &mut self,
         run: &GlyphRun<'_>,

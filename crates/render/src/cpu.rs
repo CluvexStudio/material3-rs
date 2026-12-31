@@ -14,6 +14,10 @@ struct Target {
     pixels: Vec<Pixel>,
 }
 
+/// Draws `scene` on `background` without a graphics card.
+///
+/// Returns the pixels from left to right and from top to bottom, with 4 bytes (RGBA) for each. Call
+/// [`Scene::finish`] before.
 pub fn render(scene: &Scene, background: Color) -> Vec<u8> {
     let mut targets: Vec<Option<Target>> = scene.layers.iter().map(|_| None).collect();
     let masks = scene.mask_of_prims();

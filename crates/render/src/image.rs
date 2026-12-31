@@ -3,6 +3,9 @@ use std::sync::atomic::{AtomicU64, Ordering};
 
 use crate::geom::Size;
 
+/// A picture in memory.
+///
+/// A clone shares the pixels. Two pictures are equal if one is a clone of the other.
 #[doc(alias = "ImageBitmap")]
 #[derive(Clone)]
 pub struct Image(Arc<ImageData>);
@@ -15,6 +18,9 @@ struct ImageData {
 }
 
 impl Image {
+    /// Creates a picture from its pixels, with 4 bytes (RGBA) for each.
+    ///
+    /// Returns `None` if a side is 0, or if the number of bytes does not match.
     pub fn from_rgba8(width: u32, height: u32, mut pixels: Vec<u8>) -> Option<Self> {
         for pixel in pixels.as_chunks_mut::<4>().0 {
             let alpha = pixel[3] as u16;
@@ -41,6 +47,7 @@ impl Image {
         Self(Arc::new(ImageData { id, width, height, pixels }))
     }
 
+    /// Returns the pixels with 4 bytes (RGBA) for each.
     pub fn to_rgba8(&self) -> Vec<u8> {
         let end = self.0.width as usize * self.0.height as usize * 4;
         let mut pixels = self.0.pixels[..end].to_vec();
@@ -55,10 +62,14 @@ impl Image {
         pixels
     }
 
+    /// Returns the width and height in pixels.
     pub fn size(&self) -> Size {
         Size::new(self.0.width as f32, self.0.height as f32)
     }
 
+    /// Returns the picture halved as often as its longer side stays at least `side` pixels long.
+    ///
+    /// This saves memory if a large picture is only shown in a small size.
     pub fn shrink(&self, side: u32) -> Self {
         let level = |level| self.dimensions(level).0.max(self.dimensions(level).1);
         let last = (1..self.levels()).take_while(|&i| level(i) >= side).last();

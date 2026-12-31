@@ -5,6 +5,7 @@ use image::{DynamicImage, ImageDecoder, ImageReader};
 
 use crate::image::Image;
 
+/// The reason why [`Image::decode`] cannot read a picture.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ImageError(String);
 
@@ -17,6 +18,11 @@ impl std::fmt::Display for ImageError {
 impl std::error::Error for ImageError {}
 
 impl Image {
+    /// Reads a PNG, JPEG or WebP file. Photos are turned upright.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the file has another format or is damaged.
     pub fn decode(file: &[u8]) -> Result<Self, ImageError> {
         let error = |error: image::ImageError| ImageError(error.to_string());
         let reader = ImageReader::new(Cursor::new(file)).with_guessed_format();
