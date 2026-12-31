@@ -6,6 +6,11 @@ use crate::math::Vec3;
 const MAX_ITERATIONS: usize = 10;
 const MIN_MOVEMENT_DISTANCE: f64 = 3.0;
 
+/// Groups `pixels` around `starting_clusters` and returns the average color and the size of each
+/// group.
+///
+/// This is a weighted k-means algorithm in L\*a\*b\*. There are at most `max_colors` groups, and
+/// not more than starting clusters or different colors.
 pub fn wsmeans(pixels: &[u32], starting_clusters: &[u32], max_colors: usize) -> Vec<(u32, u32)> {
     let counts = count_pixels(pixels);
     let points: Vec<Vec3> = counts.iter().map(|&(argb, _)| lab_from_argb(argb)).collect();

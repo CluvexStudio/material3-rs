@@ -1,9 +1,9 @@
 # material3-color
 
-Google's HCT colour science and the dynamic colour schemes of Material 3, without any dependencies.
+Google's HCT color science and the dynamic color schemes of Material 3, without any dependencies.
 
-A `DynamicScheme` has a colour for each `Role` in a user interface. They all follow from a source
-colour, which may be one that `extract_seed_colors` finds in a picture:
+A `DynamicScheme` has a color for each `Role` in a user interface. They all follow from a source
+color, which may be one that `extract_seed_colors` finds in a picture:
 
 ```rust
 use material3_color::{DynamicScheme, Hct, Platform, Role, SpecVersion, Variant};
@@ -22,7 +22,7 @@ assert_eq!(scheme.color(Role::Primary), 0xff6850a5);
 assert_eq!(scheme.color(Role::OnPrimary), 0xfffdf7ff);
 ```
 
-Colours are ARGB numbers, which the constructors of schemes and palettes take as opaque.
+Colors are ARGB numbers, which the constructors of schemes and palettes take as opaque.
 
 This is a port of the Kotlin version of Google's Material Color Utilities.
 

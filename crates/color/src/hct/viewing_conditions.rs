@@ -4,22 +4,36 @@ use super::cam16::XYZ_TO_CAM16RGB;
 use crate::convert::{WHITE_POINT_D65, y_from_lstar};
 use crate::math::{Vec3, lerp, transform};
 
+/// The surroundings in which a color is seen, as factors of CAM16.
+///
+/// Use [`new`](Self::new) to compute the factors from the light in a room.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ViewingConditions {
+    /// The luminance of the background in relation to white.
     pub n: f64,
+    /// The achromatic response to white.
     pub aw: f64,
+    /// The influence of the background on the brightness.
     pub nbb: f64,
+    /// The influence of the background on the colorfulness.
     pub ncb: f64,
+    /// The influence of the surroundings on the lightness.
     pub c: f64,
+    /// The influence of the surroundings on the colorfulness.
     pub nc: f64,
+    /// The adaptation of each kind of cones in the eye to white.
     pub rgb_d: [f64; 3],
+    /// The adaptation to the luminance.
     pub fl: f64,
+    /// The fourth root of [`fl`](Self::fl).
     pub fl_root: f64,
+    /// The exponent for the lightness that follows from the background.
     pub z: f64,
     pub(crate) chroma_scale: f64,
 }
 
 impl ViewingConditions {
+    /// A screen in an averagely lit room, as sRGB assumes it.
     pub const DEFAULT: Self = Self {
         n: 0.18418651851244416,
         aw: 29.980997194447333,
@@ -34,6 +48,13 @@ impl ViewingConditions {
         chroma_scale: 0.8834525670408592,
     };
 
+    /// Computes the factors.
+    ///
+    /// - `white_point`: the color of white in XYZ, such as [`WHITE_POINT_D65`].
+    /// - `adapting_luminance`: how bright the room is, as the light in lux multiplied by 0.0586.
+    /// - `background_lstar`: the lightness L\* of the area around the color.
+    /// - `surround`: 0.0 for a dark room, 1.0 for a dim one, 2.0 for the usual light.
+    /// - `discounting_illuminant`: whether the eye fully compensates for the color of the light.
     pub fn new(
         white_point: [f64; 3],
         adapting_luminance: f64,
@@ -81,6 +102,7 @@ impl ViewingConditions {
         }
     }
 
+    /// Returns the usual conditions with the lightness `lstar` around the color.
     pub fn with_background_lstar(lstar: f64) -> Self {
         Self::new(WHITE_POINT_D65, 200.0 / PI * y_from_lstar(50.0) / 100.0, lstar, 2.0, false)
     }

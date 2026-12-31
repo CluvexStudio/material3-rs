@@ -3,6 +3,7 @@ use crate::hct::Hct;
 use crate::hct::solver::solve_to_argb;
 use crate::math::sanitize_degrees;
 
+/// Returns how warm an ARGB color is. Cool colors have values below 0.0, warm ones above.
 pub fn raw_temperature(argb: u32) -> f64 {
     let [_, a, b] = lab_from_argb(argb);
     let hue = sanitize_degrees(b.atan2(a).to_degrees());
@@ -10,6 +11,7 @@ pub fn raw_temperature(argb: u32) -> f64 {
     -0.5 + 0.02 * chroma.powf(1.07) * sanitize_degrees(hue - 50.0).to_radians().cos()
 }
 
+/// The temperatures of all hues that have the chroma and tone of one color.
 #[derive(Clone, Debug)]
 pub struct TemperatureCache {
     input: Hct,
@@ -20,6 +22,7 @@ pub struct TemperatureCache {
 }
 
 impl TemperatureCache {
+    /// Computes the temperatures for the chroma and tone of `input`.
     pub fn new(input: Hct) -> Self {
         let with_temperature = |argb| (argb, raw_temperature(argb));
         let by_hue: Vec<_> = (0..=360)
@@ -49,6 +52,7 @@ impl TemperatureCache {
         Self { input, input_temperature, by_hue, coldest, warmest }
     }
 
+    /// Returns the temperature of the input between the coldest (0.0) and the warmest hue (1.0).
     pub fn relative_temperature(&self) -> f64 {
         self.relative(self.input_temperature)
     }
@@ -58,6 +62,7 @@ impl TemperatureCache {
         if range == 0.0 { 0.5 } else { (temperature - self.coldest.1) / range }
     }
 
+    /// Returns the complementary color: it is as warm as the input is cool.
     pub fn complement(&self) -> Hct {
         let (coldest_hue, warmest_hue) = (self.coldest.0.hue(), self.warmest.0.hue());
         let (start_hue, end_hue) = if is_between(self.input.hue(), coldest_hue, warmest_hue) {
@@ -84,6 +89,10 @@ impl TemperatureCache {
         Hct::from_argb(answer)
     }
 
+    /// Returns `count` neighboring colors with the input in the middle.
+    ///
+    /// They are neighbors on a color wheel with `divisions` parts, between which the temperature
+    /// changes equally.
     pub fn analogous_colors(&self, count: usize, divisions: usize) -> Vec<Hct> {
         let start_hue = self.input.hue().round() as usize;
         let at = |addend: usize| self.by_hue[(start_hue + addend) % 360];

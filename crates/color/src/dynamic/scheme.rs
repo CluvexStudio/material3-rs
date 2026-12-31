@@ -3,6 +3,26 @@ use super::resolver::Resolver;
 use super::{Platform, Role, SpecVersion, Variant};
 use crate::{CorePalettes, Hct};
 
+/// The colors of a user interface, computed from one source color.
+///
+/// # Examples
+///
+/// ```
+/// use material3_color::{DynamicScheme, Hct, Platform, Role, SpecVersion, Variant};
+///
+/// let source = Hct::from_argb(0xff6750a4);
+/// let (is_dark, contrast_level) = (true, 0.0);
+/// let scheme = DynamicScheme::new(
+///     source,
+///     Variant::TonalSpot,
+///     is_dark,
+///     contrast_level,
+///     Platform::Phone,
+///     SpecVersion::Spec2025,
+/// );
+/// let (background, text) = (scheme.color(Role::Surface), scheme.color(Role::OnSurface));
+/// # assert_ne!(background, text);
+/// ```
 #[derive(Clone, Debug, PartialEq)]
 pub struct DynamicScheme {
     pub(super) source: Hct,
@@ -17,6 +37,10 @@ pub struct DynamicScheme {
 }
 
 impl DynamicScheme {
+    /// Computes a scheme.
+    ///
+    /// `contrast_level` goes from -1.0 (low) to 1.0 (high), and 0.0 is the usual contrast. An older
+    /// edition than `spec_version` is used if that has no rules for the variant and the platform.
     pub fn new(
         source: Hct,
         variant: Variant,
@@ -35,6 +59,10 @@ impl DynamicScheme {
         )
     }
 
+    /// Computes a scheme from two source colors.
+    ///
+    /// [`Variant::Cmf`] takes the tertiary colors from the second one, and so does
+    /// [`Variant::Content`] on a watch. The other variants ignore it.
     pub fn from_two_sources(
         sources: [Hct; 2],
         variant: Variant,
@@ -60,6 +88,8 @@ impl DynamicScheme {
         .resolved()
     }
 
+    /// Computes a scheme with the given palettes instead of those that follow from the source
+    /// color.
     pub fn from_palettes(
         palettes: CorePalettes,
         source: Hct,
@@ -88,6 +118,7 @@ impl DynamicScheme {
         Self { colors, ..self }
     }
 
+    /// Returns the color for `role` as ARGB.
     pub fn color(&self, role: Role) -> u32 {
         let palette = match role {
             Role::PrimaryPaletteKeyColor => self.palettes.primary,
@@ -101,30 +132,37 @@ impl DynamicScheme {
         palette.tone(palette.key_color().tone())
     }
 
+    /// Returns the source color.
     pub const fn source(&self) -> Hct {
         self.source
     }
 
+    /// Returns the variant.
     pub const fn variant(&self) -> Variant {
         self.variant
     }
 
+    /// Returns whether this is a dark scheme.
     pub const fn is_dark(&self) -> bool {
         self.is_dark
     }
 
+    /// Returns the contrast level.
     pub const fn contrast_level(&self) -> f64 {
         self.contrast_level
     }
 
+    /// Returns the platform.
     pub const fn platform(&self) -> Platform {
         self.platform
     }
 
+    /// Returns the edition of the rules that was used, which may be older than the requested one.
     pub const fn spec_version(&self) -> SpecVersion {
         self.spec_version
     }
 
+    /// Returns the palettes that the colors are taken from.
     pub const fn palettes(&self) -> &CorePalettes {
         &self.palettes
     }

@@ -8,8 +8,14 @@ const WEIGHT_CHROMA_BELOW: f64 = 0.1;
 const CUTOFF_CHROMA: f64 = 5.0;
 const CUTOFF_EXCITED_PROPORTION: f64 = 0.01;
 
+/// Google Blue, for pictures without any color that suits as a source.
 pub const FALLBACK_COLOR: u32 = 0xff4285f4;
 
+/// Returns up to `max` of the colors, the best one first. Their hues differ as much as possible.
+///
+/// `populations` has ARGB colors with their number of pixels. Common and colorful ones are better.
+/// With `filter`, colors that are nearly gray or rare are left out. If nothing remains, the result
+/// is `fallback` alone.
 pub fn score(populations: &[(u32, u32)], max: usize, fallback: u32, filter: bool) -> Vec<u32> {
     if max == 0 {
         return Vec::new();

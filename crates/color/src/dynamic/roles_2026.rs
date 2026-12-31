@@ -95,7 +95,7 @@ impl Resolver<'_> {
 
     fn base_tone_2026(&self, accent: Accent) -> f64 {
         match accent {
-            Accent::Primary if self.is_source_greyish() => self.by_mode(80.0, 40.0),
+            Accent::Primary if self.is_source_grayish() => self.by_mode(80.0, 40.0),
             Accent::Primary => self.scheme.source.tone(),
             Accent::Secondary if self.scheme.is_dark => self.lowest_tone(accent, 0.0, 100.0),
             Accent::Secondary | Accent::Error => self.highest_tone(accent, 0.0, 100.0),
@@ -108,7 +108,7 @@ impl Resolver<'_> {
             if tone > 55.0 { clamp(tone, 61.0, 90.0) } else { clamp(tone, lowest, 49.0) }
         };
         match (accent, is_dark) {
-            (Accent::Primary, false) if self.is_source_greyish() => 90.0,
+            (Accent::Primary, false) if self.is_source_grayish() => 90.0,
             (Accent::Primary, _) => near(self.scheme.source.tone(), 30.0),
             (Accent::Secondary, true) => self.lowest_tone(accent, 20.0, 49.0),
             (Accent::Secondary, false) => self.highest_tone(accent, 61.0, 90.0),
@@ -118,7 +118,7 @@ impl Resolver<'_> {
         }
     }
 
-    fn is_source_greyish(&self) -> bool {
+    fn is_source_grayish(&self) -> bool {
         self.scheme.source.chroma() <= 12.0
     }
 }

@@ -3,6 +3,10 @@ use std::ops::{Add, Sub};
 const INDEX_BITS: u32 = 5;
 const SIDE: usize = (1 << INDEX_BITS) + 1;
 
+/// Divides the colors of `pixels` into at most `max_colors` boxes and returns the average color of
+/// each.
+///
+/// This is the algorithm of Xiaolin Wu. The alpha component is ignored.
 pub fn wu(pixels: &[u32], max_colors: usize) -> Vec<u32> {
     if max_colors == 0 {
         return Vec::new();
