@@ -4,7 +4,7 @@ use std::{env, fs};
 
 pub fn compile(root: &Path) -> Result<(), String> {
     let sdk = crate::android_sdk();
-    let java = env::var_os("JAVA_HOME").map_or("/opt/android-studio/jbr".into(), PathBuf::from);
+    let java = env::var_os("JAVA_HOME").map(|home| PathBuf::from(home).join("bin/javac"));
     let platform = sdk.join("platforms/android-36/android.jar");
     let d8 = sdk.join("build-tools/36.0.0/d8");
 
@@ -14,7 +14,7 @@ pub fn compile(root: &Path) -> Result<(), String> {
         fs::remove_dir_all(&classes).map_err(|e| e.to_string())?;
     }
     fs::create_dir_all(&classes).map_err(|e| e.to_string())?;
-    let mut javac = Command::new(java.join("bin/javac"));
+    let mut javac = Command::new(java.unwrap_or("javac".into()));
     javac.args(["--release", "11", "-Xlint:-options", "-nowarn", "-classpath"]).arg(&platform);
     run(javac.arg("-d").arg(&classes).arg(directory.join("Bridge.java")))?;
 
@@ -22,7 +22,7 @@ pub fn compile(root: &Path) -> Result<(), String> {
     let mut files: Vec<_> = files.flatten().map(|file| file.path()).collect();
     files.sort();
     let mut d8 = Command::new(d8);
-    d8.env("JAVA_HOME", &java).args(["--release", "--min-api", "26", "--lib"]).arg(&platform);
+    d8.args(["--release", "--min-api", "26", "--lib"]).arg(&platform);
     run(d8.arg("--output").arg(&classes).args(files))?;
     let dex = directory.join("bridge.dex");
     let size = fs::copy(classes.join("classes.dex"), &dex).map_err(|e| e.to_string())?;
