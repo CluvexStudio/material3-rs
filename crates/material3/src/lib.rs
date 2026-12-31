@@ -1,3 +1,5 @@
+#![doc = include_str!("guide.md")]
+
 #[cfg(feature = "accessibility")]
 mod access;
 #[cfg(target_os = "android")]
