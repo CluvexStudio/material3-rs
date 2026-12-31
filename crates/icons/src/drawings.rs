@@ -18,10 +18,15 @@ const LETTERS: usize = 93;
 
 type Point = [f32; 2];
 
+/// Receives the outline of a symbol from [`IconData::trace`](crate::IconData::trace).
 pub trait Pen {
+    /// Starts a new outline.
     fn move_to(&mut self, x: f32, y: f32);
+    /// Draws a straight line.
     fn line_to(&mut self, x: f32, y: f32);
+    /// Draws a quadratic Bézier curve with the control point `cx` and `cy`.
     fn quad_to(&mut self, cx: f32, cy: f32, x: f32, y: f32);
+    /// Closes the outline.
     fn close(&mut self);
 }
 

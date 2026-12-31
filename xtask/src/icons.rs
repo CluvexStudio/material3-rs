@@ -8,13 +8,15 @@ use skrifa::{FontRef, MetadataProvider};
 
 const MIRRORED: &str = include_str!("../data/mirrored-icons.txt");
 const STYLES: [&str; 3] = ["Rounded", "Outlined", "Sharp"];
+const PICTURES: &str = "https://fonts.gstatic.com/s/i/short-term/release/materialsymbols";
 const DRAWINGS: [(f32, f32); 6] =
     [(0.0, 400.0), (1.0, 400.0), (0.0, 100.0), (0.0, 700.0), (1.0, 100.0), (1.0, 700.0)];
 
 pub fn generate(fonts: &Path, output: &Path) -> Result<(), String> {
     for style in STYLES {
         let font = find(fonts, style)?;
-        let (count, code) = style_of(&font).map_err(|e| format!("{}: {e}", font.display()))?;
+        let (count, code) =
+            style_of(&font, style).map_err(|e| format!("{}: {e}", font.display()))?;
         let file = output.join(style.to_lowercase()).with_extension("rs");
         std::fs::write(&file, code).map_err(|e| format!("{}: {e}", file.display()))?;
         println!("{count} icons -> {}", file.display());
@@ -33,7 +35,7 @@ fn find(directory: &Path, style: &str) -> Result<PathBuf, String> {
     paths.find(is_it).ok_or(format!("{start}[...].ttf is not in {}", directory.display()))
 }
 
-fn style_of(path: &Path) -> Result<(usize, String), String> {
+fn style_of(path: &Path, style: &str) -> Result<(usize, String), String> {
     let read = |path: &Path| std::fs::read(path).map_err(|e| e.to_string());
     let data = read(path)?;
     let names =
@@ -66,9 +68,21 @@ fn style_of(path: &Path) -> Result<(usize, String), String> {
                 format!("IconData::symbol(\"{icon}\"){suffix}")
             }
         };
-        writeln!(out, "pub const {constant}: IconData = {value};").unwrap();
+        let side = if is_mirrored { ", mirrored in right-to-left layouts" } else { "" };
+        let picture = format!("{PICTURES}{}/{name}/default/48px.svg", style.to_lowercase());
+        writeln!(
+            out,
+            "/// `{name}`{side}\n///\n\
+             /// <img alt=\"\" style=\"background: white\" src=\"{picture}\">\n\
+             pub const {constant}: IconData = {value};"
+        )
+        .unwrap();
     }
-    out += &format!("\npub static ALL: [(&str, IconData); {}] = [\n", icons.len());
+    out += &format!(
+        "\n/// All icons of this style with their names, in alphabetical order.\n\
+         pub static ALL: [(&str, IconData); {}] = [\n",
+        icons.len()
+    );
     for name in icons.keys() {
         out += &format!("    ({name:?}, {}),\n", constant(name));
     }
