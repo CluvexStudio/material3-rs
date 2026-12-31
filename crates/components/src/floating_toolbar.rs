@@ -15,19 +15,26 @@ use crate::setters::{Slot, setters, slots};
 use crate::surface::{Elevation, Surface};
 use crate::theme::Material;
 
+/// The colors of a [`FloatingToolbar`].
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct FloatingToolbarColors {
+    /// The color of the container.
     pub container: Color,
+    /// The color of the text and the icons.
     pub content: Color,
+    /// The color of the container of the floating action button.
     pub fab_container: Color,
+    /// The color of the icon in the floating action button.
     pub fab_content: Color,
 }
 
 impl FloatingToolbarColors {
+    /// Returns the default colors in the color scheme `c`.
     pub fn standard(c: &ColorScheme) -> Self {
         Self::new(c, standard_toolbar::CONTAINER_COLOR, ColorKey::PrimaryContainer)
     }
 
+    /// Returns the colors of toolbars with [`FloatingToolbar::vibrant`].
     pub fn vibrant(c: &ColorScheme) -> Self {
         Self::new(c, vibrant_toolbar::CONTAINER_COLOR, fab::VIBRANT_CONTAINER_COLOR)
     }
@@ -49,6 +56,22 @@ const FAB_SIZES: [f32; 2] = [fab::CONTAINER_WIDTH, fab::MEDIUM_CONTAINER_WIDTH];
 const FAB_ELEVATION: Elevation =
     Elevation { hovered: elevation::LEVEL3, ..Elevation::flat(elevation::LEVEL2) };
 
+/// A toolbar with actions for the current screen that floats above the content.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// FloatingToolbar::horizontal()
+///     .fab(Fab::new(icons::ADD, "Add a page").on_click(|| println!("add")))
+///     .show(ui, |ui| {
+///         IconButton::standard(icons::UNDO, "Undo").on_click(|| println!("undo")).show(ui);
+///         IconButton::standard(icons::REDO, "Redo").on_click(|| println!("redo")).show(ui);
+///     });
+/// # }
+/// ```
 #[doc(alias = "HorizontalFloatingToolbar")]
 #[doc(alias = "VerticalFloatingToolbar")]
 #[must_use = "call `show` to add the toolbar"]
@@ -90,72 +113,99 @@ impl<'a> FloatingToolbar<'a> {
         }
     }
 
+    /// Creates a toolbar whose actions are next to each other.
     pub fn horizontal() -> Self {
         Self::new(Axis::Horizontal)
     }
 
+    /// Creates a toolbar whose actions are above each other.
     pub fn vertical() -> Self {
         Self::new(Axis::Vertical)
     }
 
     setters!(modifier);
     slots! {
+        /// Sets the content before the actions, which is only visible while the toolbar is
+        /// expanded.
+        ///
+        /// It does not appear in a toolbar with a [`fab`](Self::fab).
         #[doc(alias = "leadingContent")]
         leading
+        /// Sets the content after the actions, which is only visible while the toolbar is expanded.
+        ///
+        /// It does not appear in a toolbar with a [`fab`](Self::fab).
         #[doc(alias = "trailingContent")]
         trailing
     }
 
+    /// Sets whether the toolbar shows everything. The default is `true`.
+    ///
+    /// A collapsed toolbar shows only its [`fab`](Self::fab). Without one, it hides the leading and
+    /// the trailing content.
     pub fn expanded(mut self, expanded: bool) -> Self {
         self.expanded = expanded;
         self
     }
 
+    /// Sets the floating action button next to the toolbar.
+    ///
+    /// The toolbar determines its colors, its elevation and its size, which grows when the toolbar
+    /// collapses.
     #[doc(alias = "floatingActionButton")]
     pub fn fab(mut self, fab: Fab) -> Self {
         self.fab = Some(fab);
         self
     }
 
+    /// Places the floating action button before the toolbar instead of behind it.
     #[doc(alias = "floatingActionButtonPosition")]
     pub fn fab_at_start(mut self) -> Self {
         self.fab_at_start = true;
         self
     }
 
+    /// Uses more noticeable colors. [`colors`](Self::colors) takes precedence.
     pub fn vibrant(mut self) -> Self {
         self.vibrant = true;
         self
     }
 
+    /// Sets the colors. By default they follow from the theme.
     pub fn colors(mut self, colors: FloatingToolbarColors) -> Self {
         self.colors = Some(colors);
         self
     }
 
+    /// Sets the space around the content. The default is 8 dp on all sides.
     #[doc(alias = "contentPadding")]
     pub fn padding(mut self, padding: impl Into<Insets>) -> Self {
         self.padding = padding.into();
         self
     }
 
+    /// Sets the shape. By default it follows from the theme.
     pub fn shape(mut self, shape: impl Into<Val<Shape>>) -> Self {
         self.shape = Some(shape.into());
         self
     }
 
+    /// Sets the height of the shadow while the toolbar is expanded, in dp.
+    ///
+    /// The default is 0, and 1 next to a floating action button.
     #[doc(alias = "expandedShadowElevation")]
     pub fn elevation(mut self, elevation: f32) -> Self {
         self.elevation = Some(elevation);
         self
     }
 
+    /// Sets the height of the shadow while the toolbar is collapsed, in dp. The default is 0.
     #[doc(alias = "collapsedShadowElevation")]
     pub fn collapsed_elevation(mut self, elevation: f32) -> Self {
         self.collapsed_elevation = elevation;
         self
     }
 
+    /// Moves the toolbar out of the window while the content scrolls, as `scroll` determines.
     #[doc(alias = "scrollBehavior")]
     #[doc(alias = "FloatingToolbarExitDirection")]
     pub fn scroll(mut self, scroll: BarScroll) -> Self {
@@ -163,6 +213,7 @@ impl<'a> FloatingToolbar<'a> {
         self
     }
 
+    /// Adds the toolbar to the interface. `content` adds the actions.
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>, content: impl FnOnce(&mut Ui<'_>)) {
         ui.component(|ui| self.build(ui, content));

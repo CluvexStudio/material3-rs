@@ -10,15 +10,34 @@ const DISTANCE: f32 = 56.0;
 const FLING: f32 = 125.0;
 const MOTION: Motion = Motion::tween(0.3, Easing::FAST_OUT_SLOW_IN);
 
+/// The direction in which a [`SwipeToDismiss`] is swiped.
 #[doc(alias = "SwipeToDismissBoxValue")]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SwipeDirection {
+    /// From the start to the end of the line, so to the right in left-to-right languages.
     StartToEnd,
+    /// From the end to the start of the line.
     EndToStart,
 }
 
 const DIRECTIONS: [SwipeDirection; 2] = [SwipeDirection::StartToEnd, SwipeDirection::EndToStart];
 
+/// The position of a [`SwipeToDismiss`], to read it and to move the content.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let swipe = SwipeState::new(ui);
+/// SwipeToDismiss::new()
+///     .state(swipe)
+///     .end_to_start(|ui| ui.icon(icons::DELETE), || println!("deleted"))
+///     .show(ui, |ui| ListItem::new("Old message").show(ui));
+/// Button::text("Delete").on_click(move || swipe.dismiss(SwipeDirection::EndToStart)).show(ui);
+/// # }
+/// ```
 #[doc(alias = "SwipeToDismissBoxState")]
 #[derive(Clone, Copy, PartialEq)]
 pub struct SwipeState {
@@ -27,6 +46,7 @@ pub struct SwipeState {
 }
 
 impl SwipeState {
+    /// Creates the state and keeps it in the interface.
     #[doc(alias = "rememberSwipeToDismissBoxState")]
     #[track_caller]
     pub fn new(ui: &mut Ui<'_>) -> Self {
@@ -41,35 +61,62 @@ impl SwipeState {
         })
     }
 
+    /// Returns the direction in which the content is moved, or `None` if it is in its place.
     #[doc(alias = "dismissDirection")]
     pub fn direction(self) -> Option<SwipeDirection> {
         self.direction.get()
     }
 
+    /// Returns the direction in which the content leaves or has left, or `None` if it stays.
+    ///
+    /// While the content is swiped, this is the closer one of the two.
     #[doc(alias = "targetValue")]
     pub fn target(self) -> Option<SwipeDirection> {
         self.position.target()
     }
 
+    /// Returns how far the content is moved to the end of the line in dp.
+    ///
+    /// It is negative if the content is moved to the start.
     #[doc(alias = "requireOffset")]
     pub fn offset(self) -> f32 {
         self.position.offset()
     }
 
+    /// Returns how far the content is moved, from 0.0 in its place to 1.0 when it has left.
     pub fn progress(self) -> f32 {
         let direction = self.direction();
         direction.map_or(0.0, |_| self.position.progress(None, direction))
     }
 
+    /// Moves the content out of its place with an animation. The direction has to be one that the
+    /// [`SwipeToDismiss`] allows.
     pub fn dismiss(self, direction: SwipeDirection) {
         self.position.animate_to(Some(direction), MOTION);
     }
 
+    /// Moves the content back to its place with an animation.
     pub fn reset(self) {
         self.position.animate_to(None, MOTION);
     }
 }
 
+/// A container whose content is swiped to the side to remove it, usually an item of a list.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let is_there = ui.remember(|| true);
+/// if is_there.get() {
+///     SwipeToDismiss::new()
+///         .end_to_start(|ui| ui.icon(icons::DELETE), move || is_there.set(false))
+///         .show(ui, |ui| ListItem::new("Buy a lamp").show(ui));
+/// }
+/// # }
+/// ```
 #[doc(alias = "SwipeToDismissBox")]
 #[must_use = "call `show` to add it"]
 pub struct SwipeToDismiss<'a> {
@@ -88,6 +135,7 @@ impl Default for SwipeToDismiss<'_> {
 }
 
 impl<'a> SwipeToDismiss<'a> {
+    /// Creates the container. It cannot be swiped until a direction is set.
     pub fn new() -> Self {
         Self {
             state: None,
@@ -99,6 +147,10 @@ impl<'a> SwipeToDismiss<'a> {
         }
     }
 
+    /// Allows swiping from the start to the end.
+    ///
+    /// `background` becomes visible behind the content. `on_dismiss` runs when the content has
+    /// left.
     #[doc(alias = "enableDismissFromStartToEnd")]
     pub fn start_to_end(
         self,
@@ -108,6 +160,10 @@ impl<'a> SwipeToDismiss<'a> {
         self.side(0, background, on_dismiss)
     }
 
+    /// Allows swiping from the end to the start.
+    ///
+    /// `background` becomes visible behind the content. `on_dismiss` runs when the content has
+    /// left.
     #[doc(alias = "enableDismissFromEndToStart")]
     pub fn end_to_start(
         self,
@@ -128,17 +184,23 @@ impl<'a> SwipeToDismiss<'a> {
         self
     }
 
+    /// Sets the state, to read and change the position from outside.
     pub fn state(mut self, state: SwipeState) -> Self {
         self.state = Some(state);
         self
     }
 
+    /// Sets how far the content has to be swiped to leave when it is let go.
+    ///
+    /// `distance` receives the width of the content and returns the way, both in dp. The default is
+    /// 56 dp. A fast swipe is enough on a shorter way.
     #[doc(alias = "positionalThreshold")]
     pub fn threshold(mut self, distance: fn(f32) -> f32) -> Self {
         self.threshold = distance;
         self
     }
 
+    /// Sets whether the user can swipe. The default is `true`.
     #[doc(alias = "gesturesEnabled")]
     pub fn gestures(mut self, enabled: bool) -> Self {
         self.gestures = enabled;
@@ -147,6 +209,7 @@ impl<'a> SwipeToDismiss<'a> {
 
     setters!(modifier);
 
+    /// Adds the container with its content to the interface.
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>, content: impl FnOnce(&mut Ui<'_>)) {
         ui.component(|ui| self.build(ui, content));

@@ -11,7 +11,9 @@ use crate::theme::{Material, Theme};
 const CORNER: f32 = 4.0;
 const OBJECT: char = '\u{fffc}';
 
+/// A part of a text: a range of bytes, or a `&str`, which means its first occurrence.
 pub trait Part {
+    /// Returns the bytes of `text` that belong to the part, or `None` if it is not in the text.
     fn within(&self, text: &str) -> Option<Range<usize>>;
 }
 

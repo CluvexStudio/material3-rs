@@ -22,23 +22,37 @@ const ICON_SPACE: f32 = 8.0;
 const ICON: u32 = 0;
 const LABEL: u32 = 1;
 
+/// The colors of a [`SegmentedButton`] in its states.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SegmentedButtonColors {
+    /// The color of the container.
     pub container: Color,
+    /// The color of the text and the icons.
     pub content: Color,
+    /// The color of the border.
     pub border: Color,
+    /// The color of the container if the segment is selected.
     pub selected_container: Color,
+    /// The color of the text and the icons if the segment is selected.
     pub selected_content: Color,
+    /// The color of the border if the segment is selected.
     pub selected_border: Color,
+    /// The color of the container if the segment is disabled.
     pub disabled_container: Color,
+    /// The color of the text and the icons if the segment is disabled.
     pub disabled_content: Color,
+    /// The color of the border if the segment is disabled.
     pub disabled_border: Color,
+    /// The color of the container if the segment is disabled and selected.
     pub disabled_selected_container: Color,
+    /// The color of the text and the icons if the segment is disabled and selected.
     pub disabled_selected_content: Color,
+    /// The color of the border if the segment is disabled and selected.
     pub disabled_selected_border: Color,
 }
 
 impl SegmentedButtonColors {
+    /// Returns the default colors in the color scheme `c`.
     pub fn new(c: &ColorScheme) -> Self {
         let border = c.get(t::OUTLINE_COLOR);
         let disabled_content =
@@ -76,6 +90,7 @@ impl SegmentedButtonColors {
     }
 }
 
+/// An option in a [`SegmentedButton`].
 #[derive(Clone)]
 #[must_use]
 pub struct Segment {
@@ -92,6 +107,7 @@ pub struct Segment {
 }
 
 impl Segment {
+    /// Creates a segment with a label.
     pub fn new(label: impl Into<Rc<str>>) -> Self {
         Self {
             label: label.into(),
@@ -107,27 +123,38 @@ impl Segment {
         }
     }
 
+    /// Creates a segment with an icon. Screen readers announce `label`.
     pub fn icon_only(icon: impl ToIcon, label: impl Into<Rc<str>>) -> Self {
         Self { icon: icon.to_icon(), shows_label: false, ..Self::new(label) }
     }
 
     setters!(modifier enabled interaction on_click);
 
+    /// Sets the icon in front of the label.
     pub fn icon(mut self, icon: impl ToIcon) -> Self {
         self.icon = icon.to_icon();
         self
     }
 
+    /// Sets the icon of a selected segment, which replaces the usual one. The default is a check
+    /// mark.
+    ///
+    /// Segments created with [`Segment::icon_only`] keep their icon by default.
     pub fn selected_icon(mut self, icon: impl ToIcon) -> Self {
         self.selected_icon = icon.to_icon();
         self
     }
 
+    /// Sets whether this is the selected segment. The default is `false`.
     pub fn selected(mut self, selected: bool) -> Self {
         self.selected = selected;
         self
     }
 
+    /// Makes the segment switch between on and off, so that several segments can be selected.
+    ///
+    /// `checked` is the current state. `on_change` receives the new state when the segment is
+    /// clicked. It takes precedence over [`selected`](Self::selected).
     pub fn toggle(mut self, checked: bool, on_change: impl Fn(bool) + 'static) -> Self {
         self.toggle = Some((checked, Rc::new(on_change)));
         self
@@ -220,6 +247,23 @@ fn growing_icon(ui: &mut Ui<'_>, icon: IconSource, visible: bool) {
     });
 }
 
+/// A row of two to five options, of which one or several can be selected.
+///
+/// All segments have the same width.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let view = ui.remember(|| 0);
+/// let segments = ["List", "Grid", "Map"].into_iter().enumerate().map(|(i, name)| {
+///     Segment::new(name).selected(view.get() == i).on_click(move || view.set(i))
+/// });
+/// SegmentedButton::new(segments).label("View").show(ui);
+/// # }
+/// ```
 #[doc(alias = "SingleChoiceSegmentedButtonRow")]
 #[doc(alias = "MultiChoiceSegmentedButtonRow")]
 #[derive(Clone)]
@@ -242,6 +286,7 @@ struct Look {
 }
 
 impl SegmentedButton {
+    /// Creates a button from its segments.
     pub fn new(segments: impl IntoIterator<Item = Segment>) -> Self {
         Self {
             segments: segments.into_iter().collect(),
@@ -256,26 +301,32 @@ impl SegmentedButton {
 
     setters!(modifier label);
 
+    /// Sets the colors. By default they follow from the theme.
     pub fn colors(mut self, colors: SegmentedButtonColors) -> Self {
         self.colors = Some(colors);
         self
     }
 
+    /// Sets the outer corners. By default they are fully round.
     pub fn corners(mut self, corners: impl Into<Corners>) -> Self {
         self.corners = Some(corners.into());
         self
     }
 
+    /// Sets the width of the border in dp. The default is 1.
     pub fn border_width(mut self, width: f32) -> Self {
         self.border_width = width;
         self
     }
 
+    /// Sets the space around the content. The default is 12 dp at the sides and 8 dp above and
+    /// below.
     pub fn padding(mut self, padding: impl Into<Insets>) -> Self {
         self.padding = padding.into();
         self
     }
 
+    /// Adds the button to the interface.
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>) {
         ui.component(|ui| {

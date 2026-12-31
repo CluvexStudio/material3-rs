@@ -14,6 +14,7 @@ use crate::surface::{Elevation, Surface};
 use crate::text::Text;
 use crate::theme::{Content, Material};
 
+/// The size of a [`Fab`] or an [`ExtendedFab`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 #[doc(alias = "SmallFloatingActionButton")]
 #[doc(alias = "MediumFloatingActionButton")]
@@ -22,10 +23,14 @@ use crate::theme::{Content, Material};
 #[doc(alias = "MediumExtendedFloatingActionButton")]
 #[doc(alias = "LargeExtendedFloatingActionButton")]
 pub enum FabSize {
+    /// 40 dp high. An extended button is 56 dp high.
     Small,
+    /// 56 dp high.
     #[default]
     Regular,
+    /// 80 dp high.
     Medium,
+    /// 96 dp high.
     Large,
 }
 
@@ -171,51 +176,67 @@ pub(crate) fn pop(
 
 macro_rules! base_setters {
     () => {
+        /// Adds a modifier, for example for the size or the position. Several calls add up.
         pub fn modifier(mut self, modifier: Modifier) -> Self {
             self.base.modifier = self.base.modifier.then(modifier);
             self
         }
 
+        /// Sets the size. The default is [`FabSize::Regular`].
         pub fn size(mut self, size: FabSize) -> Self {
             self.base.size = size;
             self
         }
 
+        /// Calls `f` when the component is clicked, also with the keyboard or by a screen reader.
         pub fn on_click(mut self, f: impl Fn() + 'static) -> Self {
             self.base.on_click = Some(Rc::new(f));
             self
         }
 
+        /// Shows or hides the button with an animation. The default is `true`.
         pub fn visible(mut self, visible: bool) -> Self {
             self.base.visible = visible;
             self
         }
 
+        /// Sets the point from which the button grows when it appears. The default is
+        /// [`Align::BOTTOM_END`].
         pub fn origin(mut self, origin: Align) -> Self {
             self.base.origin = origin;
             self
         }
 
+        /// Sets the color of the container. The default is
+        /// [`ColorScheme::primary_container`](crate::ColorScheme::primary_container).
         pub fn color(mut self, color: impl Into<Val<Color>>) -> Self {
             self.base.color = Some(color.into());
             self
         }
 
+        /// Sets the color of texts and icons inside. By default it matches the color of the
+        /// container.
         pub fn content_color(mut self, color: impl Into<Val<Color>>) -> Self {
             self.base.content_color = Some(color.into());
             self
         }
 
+        /// Sets the shape. By default it follows from the theme and the size.
         pub fn shape(mut self, shape: impl Into<Val<Shape>>) -> Self {
             self.base.shape = Some(shape.into());
             self
         }
 
+        /// Sets the height of the shadow in dp, or an [`Elevation`] with a height for every state.
+        ///
+        /// The default is 6 dp, and 8 dp while the mouse is over the button.
         pub fn elevation(mut self, elevation: impl Into<Elevation>) -> Self {
             self.base.elevation = elevation.into();
             self
         }
 
+        /// Reports presses, hovering, dragging and focus to `interaction`, so that others can
+        /// follow them.
         pub fn interaction(mut self, interaction: Interaction) -> Self {
             self.base.interaction = Some(interaction);
             self
@@ -223,6 +244,19 @@ macro_rules! base_setters {
     };
 }
 
+/// A floating action button, for the most important action of a screen.
+///
+/// [`Scaffold::fab`](crate::Scaffold::fab) places it above the content.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// Fab::new(icons::EDIT, "Write a message").on_click(|| println!("write")).show(ui);
+/// # }
+/// ```
 #[doc(alias = "FloatingActionButton")]
 #[derive(Clone)]
 #[must_use = "call `show` to add the button"]
@@ -232,18 +266,21 @@ pub struct Fab {
 }
 
 impl Fab {
+    /// Creates a button with an icon. Screen readers announce `label`.
     pub fn new(icon: impl ToIcon, label: impl Into<Rc<str>>) -> Self {
         Self { base: Base::new(label.into()), icon: icon.to_icon() }
     }
 
     base_setters!();
 
+    /// Adds the button to the interface.
     #[track_caller]
     pub fn show(mut self, ui: &mut Ui<'_>) {
         let icon = self.icon.take();
         ui.component(|ui| self.build(ui, |ui| ui.icon(icon)));
     }
 
+    /// Adds the button with your own content instead of the icon.
     #[track_caller]
     pub fn show_with(self, ui: &mut Ui<'_>, content: impl FnOnce(&mut Ui<'_>)) {
         ui.component(|ui| self.build(ui, content));
@@ -266,6 +303,22 @@ struct Extended {
     trailing: f32,
 }
 
+/// A floating action button with a label, which can collapse to its icon.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let is_at_top = ui.remember(|| true);
+/// ExtendedFab::new("Compose")
+///     .icon(icons::EDIT)
+///     .expanded(is_at_top.get())
+///     .on_click(|| println!("compose"))
+///     .show(ui);
+/// # }
+/// ```
 #[doc(alias = "ExtendedFloatingActionButton")]
 #[derive(Clone)]
 #[must_use = "call `show` to add the button"]
@@ -276,22 +329,28 @@ pub struct ExtendedFab {
 }
 
 impl ExtendedFab {
+    /// Creates a button with a label.
     pub fn new(label: impl Into<Rc<str>>) -> Self {
         Self { base: Base::new(label.into()), icon: None, expanded: true }
     }
 
     base_setters!();
 
+    /// Sets the icon in front of the label.
     pub fn icon(mut self, icon: impl ToIcon) -> Self {
         self.icon = icon.to_icon();
         self
     }
 
+    /// Sets whether the label is visible next to the icon. The default is `true`.
+    ///
+    /// A button without an icon always shows its label.
     pub fn expanded(mut self, expanded: bool) -> Self {
         self.expanded = expanded;
         self
     }
 
+    /// Adds the button to the interface.
     #[track_caller]
     pub fn show(mut self, ui: &mut Ui<'_>) {
         ui.component(|ui| match self.icon.take() {
@@ -300,6 +359,7 @@ impl ExtendedFab {
         });
     }
 
+    /// Adds the button with your own content instead of the icon. The label stays.
     #[track_caller]
     pub fn show_with(self, ui: &mut Ui<'_>, icon: impl FnOnce(&mut Ui<'_>)) {
         ui.component(|ui| self.build(ui, Some(icon)));

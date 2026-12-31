@@ -12,6 +12,26 @@ enum Kind {
     ExitAlways,
 }
 
+/// The way in which a bar reacts when the content of the screen scrolls.
+///
+/// A bar in a [`Scaffold`](crate::Scaffold) follows the content by itself. In other layouts, hand
+/// the value to [`Modifier::nested_scroll`](material3_ui::Modifier::nested_scroll) of a node around
+/// the content.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let scroll = BarScroll::enter_always(ui);
+/// Scaffold::new()
+///     .top_bar(|ui| TopAppBar::small("Lakes").scroll(scroll).show(ui))
+///     .show(ui, |ui| {
+///         LazyList::column(50).show(ui, |ui, i| ListItem::new(format!("Lake {i}")).show(ui));
+///     });
+/// # }
+/// ```
 #[doc(alias = "TopAppBarScrollBehavior")]
 #[doc(alias = "BottomAppBarScrollBehavior")]
 #[doc(alias = "FloatingToolbarScrollBehavior")]
@@ -27,24 +47,29 @@ pub struct BarScroll {
 }
 
 impl BarScroll {
+    /// The bar stays. Only its color changes while content is behind it.
     #[doc(alias = "pinnedScrollBehavior")]
     #[track_caller]
     pub fn pinned(ui: &mut Ui<'_>) -> Self {
         Self::new(ui, Kind::Pinned)
     }
 
+    /// The bar leaves when the content scrolls down and returns as soon as it scrolls up.
     #[doc(alias = "enterAlwaysScrollBehavior")]
     #[track_caller]
     pub fn enter_always(ui: &mut Ui<'_>) -> Self {
         Self::new(ui, Kind::EnterAlways)
     }
 
+    /// The bar collapses when the content scrolls down and returns when the content is back at its
+    /// top.
     #[doc(alias = "exitUntilCollapsedScrollBehavior")]
     #[track_caller]
     pub fn exit_until_collapsed(ui: &mut Ui<'_>) -> Self {
         Self::new(ui, Kind::ExitUntilCollapsed)
     }
 
+    /// The bar moves away together with the content and returns with it, for bars at the bottom.
     #[doc(alias = "exitAlwaysScrollBehavior")]
     #[track_caller]
     pub fn exit_always(ui: &mut Ui<'_>) -> Self {
@@ -68,31 +93,37 @@ impl BarScroll {
         })
     }
 
+    /// Adapts the behavior to content that starts at the bottom, such as a chat.
     #[doc(alias = "reverseLayout")]
     pub fn reversed(self) -> Self {
         Self { reversed: true, ..self }
     }
 
+    /// Returns how much of the bar is hidden, from 0.0 for nothing to 1.0.
     #[doc(alias = "collapsedFraction")]
     pub fn collapsed(self) -> f32 {
         self.collapsed.get().clamp(0.0, 1.0)
     }
 
+    /// Returns whether content is behind the bar.
     #[doc(alias = "overlappedFraction")]
     pub fn is_over_content(self) -> bool {
         self.content.get().abs() > 0.5
     }
 
+    /// Shows the whole bar with an animation.
     pub fn expand(self) {
         self.collapsed.animate_to(0.0, self.settling);
     }
 
+    /// Hides the bar with an animation. A [`pinned`](Self::pinned) bar stays.
     pub fn collapse(self) {
         if !self.is_pinned() {
             self.collapsed.animate_to(1.0, self.settling);
         }
     }
 
+    /// Sets whether the bar reacts to scrolling. The default is `true`.
     #[doc(alias = "canScroll")]
     pub fn set_enabled(self, enabled: bool) {
         self.enabled.set(enabled);
@@ -185,6 +216,30 @@ impl NestedScroll for BarScroll {
 
 const THRESHOLD: f32 = 40.0;
 
+/// A connection between scrolling and a state that says whether something is expanded.
+///
+/// The state becomes `false` when the content scrolls down and `true` when it scrolls up. This
+/// suits a [`FloatingToolbar`](crate::FloatingToolbar) or an [`ExtendedFab`](crate::ExtendedFab).
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// use std::rc::Rc;
+/// # fn example(ui: &mut Ui<'_>) {
+///
+/// let is_expanded = ui.remember(|| true);
+/// let collapse = CollapseOnScroll::new(ui, is_expanded);
+/// let modifier = Modifier::new().fill().nested_scroll(Rc::new(collapse));
+/// ui.stack(modifier, |ui| {
+///     LazyList::column(50).show(ui, |ui, i| ListItem::new(format!("Note {i}")).show(ui));
+///     FloatingToolbar::horizontal().expanded(is_expanded.get()).show(ui, |ui| {
+///         IconButton::standard(icons::EDIT, "Edit").show(ui);
+///     });
+/// });
+/// # }
+/// ```
 #[doc(alias = "floatingToolbarVerticalNestedScroll")]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CollapseOnScroll {
@@ -195,15 +250,18 @@ pub struct CollapseOnScroll {
 }
 
 impl CollapseOnScroll {
+    /// Creates a connection that changes `expanded`.
     #[track_caller]
     pub fn new(ui: &mut Ui<'_>, expanded: State<bool>) -> Self {
         Self { expanded, travelled: ui.remember(|| 0.0), threshold: THRESHOLD, reversed: false }
     }
 
+    /// Sets how far the content has to scroll in one direction in dp. The default is 40 dp.
     pub fn threshold(self, threshold: f32) -> Self {
         Self { threshold, ..self }
     }
 
+    /// Exchanges the directions, for content that starts at the bottom, such as a chat.
     #[doc(alias = "reverseLayout")]
     pub fn reversed(self) -> Self {
         Self { reversed: true, ..self }

@@ -8,6 +8,9 @@ use crate::overflow::overflow;
 use crate::setters::{Slot, setters};
 use crate::theme::Material;
 
+/// An action of [`AppBarItems`], which appears in the bar or in its menu.
+///
+/// An [`IconButton`] converts into an item whose menu entry has the same icon, label and function.
 #[must_use = "add it to `AppBarItems`"]
 pub struct AppBarItem<'a> {
     bar: Slot<'a>,
@@ -16,6 +19,7 @@ pub struct AppBarItem<'a> {
 }
 
 impl<'a> AppBarItem<'a> {
+    /// Creates an item from its content in the bar and its content in the menu.
     #[doc(alias = "customItem")]
     pub fn new(bar: impl FnOnce(&mut Ui<'_>) + 'a, menu: impl FnOnce(&mut Ui<'_>) + 'a) -> Self {
         Self { bar: Box::new(bar), menu: Box::new(menu), has_state: false }
@@ -29,6 +33,26 @@ impl From<IconButton> for AppBarItem<'_> {
     }
 }
 
+/// A row or column of actions, of which those without space move into a menu.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// TopAppBar::small("Photo")
+///     .actions(|ui| {
+///         AppBarItems::row()
+///             .item(IconButton::standard(icons::SHARE, "Share"))
+///             .item(IconButton::standard(icons::EDIT, "Edit"))
+///             .item(IconButton::standard(icons::DELETE, "Delete"))
+///             .max_items(2)
+///             .show(ui);
+///     })
+///     .show(ui);
+/// # }
+/// ```
 #[doc(alias = "AppBarScope")]
 #[must_use = "call `show` to add the items"]
 pub struct AppBarItems<'a> {
@@ -40,11 +64,13 @@ pub struct AppBarItems<'a> {
 }
 
 impl<'a> AppBarItems<'a> {
+    /// Creates items beside each other.
     #[doc(alias = "AppBarRow")]
     pub fn row() -> Self {
         Self::along(Axis::Horizontal)
     }
 
+    /// Creates items below each other.
     #[doc(alias = "AppBarColumn")]
     pub fn column() -> Self {
         Self::along(Axis::Vertical)
@@ -56,22 +82,27 @@ impl<'a> AppBarItems<'a> {
 
     setters!(modifier);
 
+    /// Adds an item at the end.
     pub fn item(mut self, item: impl Into<AppBarItem<'a>>) -> Self {
         self.items.push(item.into());
         self
     }
 
+    /// Adds several items at the end.
     pub fn items(mut self, items: impl IntoIterator<Item = impl Into<AppBarItem<'a>>>) -> Self {
         self.items.extend(items.into_iter().map(Into::into));
         self
     }
 
+    /// Sets how many items are visible at most, including the button for the menu. By default the
+    /// space decides.
     #[doc(alias = "maxItemCount")]
     pub fn max_items(mut self, max: usize) -> Self {
         self.max = max;
         self
     }
 
+    /// Sets the button that opens the menu. By default it has an icon with three dots.
     #[doc(alias = "overflowIndicator")]
     #[doc(alias = "AppBarOverflowIndicator")]
     pub fn more_button(mut self, button: IconButton) -> Self {
@@ -79,6 +110,7 @@ impl<'a> AppBarItems<'a> {
         self
     }
 
+    /// Adds the items to the interface.
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>) {
         ui.component(|ui| self.build(ui));

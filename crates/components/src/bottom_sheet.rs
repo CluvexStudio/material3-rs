@@ -28,13 +28,30 @@ const BACK_EASING: Easing = Easing::Cubic([0.1, 0.1, 0.0, 1.0]);
 const SHEET: u32 = 0;
 const SNACKBAR: u32 = 1;
 
+/// A position in which a [`BottomSheet`] rests.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SheetValue {
+    /// Below the screen.
     Hidden,
+    /// With only its upper part visible. See [`BottomSheet::peek_height`].
     PartiallyExpanded,
+    /// With its whole height.
     Expanded,
 }
 
+/// The position of a [`BottomSheet`], to read it and to move the sheet.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let sheet = SheetState::new(ui);
+/// Button::text("Show all").on_click(move || sheet.expand()).show(ui);
+/// BottomSheet::standard(true).state(sheet).show(ui, |ui| ui.text("Nearby places"));
+/// # }
+/// ```
 #[derive(Clone, Copy, PartialEq)]
 pub struct SheetState {
     position: Anchored<SheetValue>,
@@ -43,6 +60,7 @@ pub struct SheetState {
 }
 
 impl SheetState {
+    /// Creates the state of a sheet and keeps it in the interface.
     #[doc(alias = "rememberBottomSheetState")]
     #[track_caller]
     pub fn new(ui: &mut Ui<'_>) -> Self {
@@ -53,24 +71,35 @@ impl SheetState {
         })
     }
 
+    /// Returns the position in which the sheet rests or to which it moves.
+    ///
+    /// While the sheet is dragged, this is the closest position.
     #[doc(alias = "targetValue")]
     pub fn value(self) -> SheetValue {
         self.position.target()
     }
 
+    /// Returns the distance of the sheet from the top of its space in dp.
     #[doc(alias = "requireOffset")]
     pub fn offset(self) -> f32 {
         self.position.offset()
     }
 
+    /// Returns how far the sheet is between partially expanded, 0.0, and expanded, 1.0.
+    ///
+    /// If the sheet does not have both positions, the result is 1.0.
     pub fn expansion(self) -> f32 {
         self.position.progress(SheetValue::PartiallyExpanded, SheetValue::Expanded)
     }
 
+    /// Moves the sheet to its whole height. A hidden sheet opens this way the next time.
     pub fn expand(self) {
         self.go(SheetValue::Expanded);
     }
 
+    /// Moves the sheet to its partial height. A hidden sheet opens this way the next time.
+    ///
+    /// If the sheet has no partial height, it expands.
     #[doc(alias = "partialExpand")]
     pub fn collapse(self) {
         self.go(SheetValue::PartiallyExpanded);
@@ -113,6 +142,26 @@ impl SheetState {
     }
 }
 
+/// A surface with additional content that comes from the bottom edge of the screen.
+///
+/// A modal sheet covers the screen until it is closed. A standard sheet stays beside the content of
+/// the screen, and both can be used.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let is_open = ui.remember(|| false);
+/// let close = move || is_open.set(false);
+/// Button::text("Share").on_click(move || is_open.set(true)).show(ui);
+/// BottomSheet::modal(is_open.get()).on_dismiss(close).show(ui, |ui| {
+///     ListItem::new("Copy the link").leading_icon(icons::LINK).on_click(close).show(ui);
+///     ListItem::new("Send as mail").leading_icon(icons::MAIL).on_click(close).show(ui);
+/// });
+/// # }
+/// ```
 #[doc(alias = "ModalBottomSheet")]
 #[doc(alias = "BottomSheetScaffold")]
 #[must_use = "call `show` to add the sheet"]
@@ -138,6 +187,8 @@ pub struct BottomSheet<'a> {
 }
 
 impl<'a> BottomSheet<'a> {
+    /// Creates a sheet in front of the screen, with a scrim behind it. It is visible while `open`
+    /// is `true`.
     pub fn modal(open: bool) -> Self {
         Self {
             modal: true,
@@ -161,6 +212,7 @@ impl<'a> BottomSheet<'a> {
         }
     }
 
+    /// Creates a sheet that leaves the screen usable. It is visible while `open` is `true`.
     pub fn standard(open: bool) -> Self {
         Self {
             modal: false,
@@ -170,70 +222,93 @@ impl<'a> BottomSheet<'a> {
         }
     }
 
+    /// Calls `f` when the user closes the sheet by dragging it down, with a click on the scrim or
+    /// the handle, or with the back gesture.
+    ///
+    /// Without it the user cannot close the sheet.
     #[doc(alias = "onDismissRequest")]
     pub fn on_dismiss(mut self, f: impl Fn() + 'static) -> Self {
         self.on_dismiss = Some(Rc::new(f));
         self
     }
 
+    /// Sets the state, to read and change the position of the sheet from outside.
     pub fn state(mut self, state: SheetState) -> Self {
         self.state = Some(state);
         self
     }
 
+    /// Sets the visible height of a partially expanded sheet in dp, without the safe area.
+    ///
+    /// The default is 56 dp for standard sheets and half of the sheet for modal ones.
     #[doc(alias = "sheetPeekHeight")]
     pub fn peek_height(mut self, height: f32) -> Self {
         self.peek_height = Some(height);
         self
     }
 
+    /// Makes the sheet open with its whole height, without a partially expanded position.
     pub fn skip_partially_expanded(mut self) -> Self {
         self.can_peek = false;
         self
     }
 
+    /// Sets whether the sheet can be dragged. The default is `true`.
     #[doc(alias = "sheetGesturesEnabled")]
     pub fn gestures(mut self, enabled: bool) -> Self {
         self.gestures = enabled;
         self
     }
 
+    /// Sets the largest width in dp. The default is 640 dp.
     pub fn max_width(mut self, width: f32) -> Self {
         self.max_width = width;
         self
     }
 
     slots! {
+        /// Sets the content of the drag handle instead of the short bar.
         drag_handle
+        /// Sets the content of the screen behind a standard sheet. Modal sheets ignore it.
         over
+        /// Sets the content that floats above a standard sheet, for snackbars. Modal sheets ignore
+        /// it.
         snackbar
     }
 
+    /// Removes the drag handle.
     pub fn without_drag_handle(mut self) -> Self {
         self.has_handle = false;
         self
     }
 
+    /// Sets the color of the container. By default it follows from the theme.
     pub fn color(mut self, color: impl Into<Val<Color>>) -> Self {
         self.color = Some(color.into());
         self
     }
 
+    /// Sets the color of the text and the icons. By default it follows from the color of the
+    /// container.
     pub fn content_color(mut self, color: impl Into<Val<Color>>) -> Self {
         self.content_color = Some(color.into());
         self
     }
 
+    /// Sets the shape. By default it follows from the theme.
     pub fn shape(mut self, shape: impl Into<Val<Shape>>) -> Self {
         self.shape = Some(shape.into());
         self
     }
 
+    /// Sets the height of the shadow in dp. The default is 1 dp for standard sheets and 0 dp for
+    /// modal ones.
     pub fn elevation(mut self, elevation: f32) -> Self {
         self.elevation = elevation;
         self
     }
 
+    /// Sets the color of the scrim behind a modal sheet. By default it follows from the theme.
     pub fn scrim_color(mut self, color: Color) -> Self {
         self.scrim_color = Some(color);
         self
@@ -241,6 +316,7 @@ impl<'a> BottomSheet<'a> {
 
     setters!(modifier);
 
+    /// Adds the sheet to the interface.
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>, content: impl FnOnce(&mut Ui<'_>)) {
         ui.component(|ui| self.build(ui, content));

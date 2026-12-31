@@ -61,6 +61,24 @@ impl Metrics {
     }
 }
 
+/// A button for an action, with a second button next to it for related actions.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// SplitButton::filled("Send")
+///     .icon(icons::SEND)
+///     .on_click(|| println!("sent"))
+///     .menu(|ui| {
+///         MenuItem::new("Send later").icon(icons::SCHEDULE).show(ui);
+///         MenuItem::new("Save as draft").icon(icons::DRAFT).show(ui);
+///     })
+///     .show(ui);
+/// # }
+/// ```
 #[doc(alias = "SplitButtonLayout")]
 #[must_use = "call `show` to add the button"]
 pub struct SplitButton<'a> {
@@ -83,6 +101,7 @@ pub struct SplitButton<'a> {
 }
 
 impl<'a> SplitButton<'a> {
+    /// Creates a button with the given style and label.
     pub fn new(style: ButtonStyle, label: impl Into<Rc<str>>) -> Self {
         Self {
             label: label.into(),
@@ -104,20 +123,24 @@ impl<'a> SplitButton<'a> {
         }
     }
 
+    /// Creates a button with solid containers. See [`ButtonStyle::Filled`].
     pub fn filled(label: impl Into<Rc<str>>) -> Self {
         Self::new(ButtonStyle::Filled, label)
     }
 
+    /// Creates a button with containers in a softer color. See [`ButtonStyle::Tonal`].
     #[doc(alias = "TonalLeadingButton")]
     pub fn tonal(label: impl Into<Rc<str>>) -> Self {
         Self::new(ButtonStyle::Tonal, label)
     }
 
+    /// Creates a button with a shadow. See [`ButtonStyle::Elevated`].
     #[doc(alias = "ElevatedLeadingButton")]
     pub fn elevated(label: impl Into<Rc<str>>) -> Self {
         Self::new(ButtonStyle::Elevated, label)
     }
 
+    /// Creates a button with a border. See [`ButtonStyle::Outlined`].
     #[doc(alias = "OutlinedLeadingButton")]
     pub fn outlined(label: impl Into<Rc<str>>) -> Self {
         Self::new(ButtonStyle::Outlined, label)
@@ -125,55 +148,73 @@ impl<'a> SplitButton<'a> {
 
     setters!(modifier enabled interaction on_click);
 
+    /// Sets the size. The default is [`ButtonSize::Small`].
     pub fn size(mut self, size: ButtonSize) -> Self {
         self.size = size;
         self
     }
 
+    /// Sets the icon in front of the label.
     pub fn icon(mut self, icon: impl ToIcon) -> Self {
         self.icon = icon.to_icon();
         self
     }
 
+    /// Shows only the icon. The label is then the name for screen readers.
+    ///
+    /// It has no effect without an [`icon`](Self::icon).
     pub fn icon_only(mut self) -> Self {
         self.shows_label = false;
         self
     }
 
+    /// Sets the colors. By default they follow from the theme and the style.
     pub fn colors(mut self, colors: ButtonColors) -> Self {
         self.colors = Some(colors);
         self
     }
 
     slots! {
+        /// Sets the items of a [`Menu`] that the second button opens and closes.
         menu
     }
 
+    /// Makes the second button switch between open and closed, for a menu of your own.
+    ///
+    /// `open` is the current state. `on_change` receives the new state when the button is clicked.
+    /// [`menu`](Self::menu) takes precedence.
     pub fn toggle(mut self, open: bool, on_change: impl Fn(bool) + 'static) -> Self {
         self.toggle = Some((open, Rc::new(on_change)));
         self
     }
 
+    /// Calls `f` when the second button is clicked.
     pub fn on_trailing_click(mut self, f: impl Fn() + 'static) -> Self {
         self.on_trailing_click = Some(Rc::new(f));
         self
     }
 
+    /// Sets the icon of the second button, which turns upside down while it is open. The default is
+    /// an arrow.
     pub fn trailing_icon(mut self, icon: impl ToIcon) -> Self {
         self.trailing_icon = icon.to_icon();
         self
     }
 
+    /// Sets the name of the second button that screen readers announce.
     pub fn trailing_label(mut self, label: impl Into<Rc<str>>) -> Self {
         self.trailing_label = Some(label.into());
         self
     }
 
+    /// Sets whether the second button reacts to input. By default it follows
+    /// [`enabled`](Self::enabled).
     pub fn trailing_enabled(mut self, enabled: bool) -> Self {
         self.trailing_enabled = Some(enabled);
         self
     }
 
+    /// Adds the button to the interface.
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>) {
         ui.component(|ui| self.build(ui));

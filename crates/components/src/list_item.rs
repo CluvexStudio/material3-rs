@@ -33,29 +33,43 @@ const OVERLINE: u32 = 2;
 const HEADLINE: u32 = 3;
 const SUPPORTING: u32 = 4;
 
+/// The colors of the parts of a [`ListItem`] in one state.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ListItemPalette {
+    /// The color of the container.
     pub container: Color,
+    /// The color of the headline.
     pub headline: Color,
+    /// The color of the content in front of the text.
     pub leading: Color,
+    /// The color of the content behind the text.
     pub trailing: Color,
+    /// The color of the text above the headline.
     pub overline: Color,
+    /// The color of the text below the headline.
     pub supporting: Color,
 }
 
+/// The colors of a [`ListItem`] in its states.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ListItemColors {
+    /// The colors if no other state applies.
     pub rest: ListItemPalette,
+    /// The colors if the item is selected or on.
     pub selected: ListItemPalette,
+    /// The colors while the item is dragged.
     pub dragged: ListItemPalette,
+    /// The colors if the item is disabled.
     pub disabled: ListItemPalette,
 }
 
 impl ListItemColors {
+    /// Returns the default colors.
     pub fn new(colors: &ColorScheme) -> Self {
         Self::on(colors, list::ITEM_CONTAINER_COLOR)
     }
 
+    /// Returns the default colors of items with [`ListItem::segment`].
     pub fn segmented(colors: &ColorScheme) -> Self {
         Self::on(colors, list::ITEM_SEGMENTED_CONTAINER_COLOR)
     }
@@ -114,17 +128,27 @@ impl ListItemColors {
     }
 }
 
+/// The shapes of a [`ListItem`] in its states. The item morphs from one to the other.
+///
+/// If several states apply, the order is pressed, dragged, selected, focused, hovered.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ListItemShapes {
+    /// The shape if no other state applies.
     pub rest: Corners,
+    /// The shape if the item is selected or on.
     pub selected: Corners,
+    /// The shape while the item is pressed.
     pub pressed: Corners,
+    /// The shape while the item has the keyboard focus.
     pub focused: Corners,
+    /// The shape while the mouse is over the item.
     pub hovered: Corners,
+    /// The shape while the item is dragged.
     pub dragged: Corners,
 }
 
 impl ListItemShapes {
+    /// Returns the default shapes in the given theme.
     pub fn new(theme: &Theme) -> Self {
         Self {
             rest: theme.corners(list::ITEM_CONTAINER_EXPRESSIVE_SHAPE),
@@ -137,6 +161,25 @@ impl ListItemShapes {
     }
 }
 
+/// A row in a list, with a headline and optional content around it.
+///
+/// It is as wide as its space, and at least 56, 72 or 88 dp high for one, two or three lines of
+/// text.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// ListItem::new("Storage")
+///     .supporting("12 GB of 128 GB used")
+///     .leading_icon(icons::STORAGE)
+///     .trailing_icon(icons::CHEVRON_RIGHT)
+///     .on_click(|| println!("open the storage settings"))
+///     .show(ui);
+/// # }
+/// ```
 #[doc(alias = "SegmentedListItem")]
 #[must_use = "call `show` to add the item"]
 pub struct ListItem<'a> {
@@ -163,8 +206,10 @@ pub struct ListItem<'a> {
 }
 
 impl<'a> ListItem<'a> {
+    /// The usual space between items with [`ListItem::segment`], in dp.
     pub const SEGMENT_GAP: f32 = list::SEGMENTED_GAP;
 
+    /// Creates an item with a headline.
     pub fn new(headline: impl Into<Text>) -> Self {
         Self {
             headline: headline.into(),
@@ -195,82 +240,113 @@ impl<'a> ListItem<'a> {
 
     setters!(modifier enabled interaction on_click on_long_click);
 
+    /// Sets the text above the headline.
     pub fn overline(mut self, text: impl Into<Text>) -> Self {
         self.overline = Some(text.into());
         self
     }
 
+    /// Sets the text below the headline.
     pub fn supporting(mut self, text: impl Into<Text>) -> Self {
         self.supporting = Some(text.into());
         self
     }
 
     slots! {
+        /// Sets the content in front of the text. It replaces [`leading_icon`](Self::leading_icon).
         leading
+        /// Sets the content behind the text. It replaces [`trailing_icon`](Self::trailing_icon).
         trailing
     }
 
+    /// Sets the icon in front of the text. It replaces [`leading`](Self::leading).
     pub fn leading_icon(self, icon: impl ToIcon) -> Self {
         let icon = icon.to_icon();
         self.leading(move |ui| ui.icon(icon))
     }
 
+    /// Sets the icon behind the text. It replaces [`trailing`](Self::trailing).
     pub fn trailing_icon(self, icon: impl ToIcon) -> Self {
         let icon = icon.to_icon();
         self.trailing(move |ui| ui.icon(icon))
     }
 
+    /// Makes the item switch between on and off.
+    ///
+    /// `checked` is the current state. `on_change` receives the new state when the item is clicked,
+    /// before the function of [`on_click`](Self::on_click) runs.
     pub fn toggle(mut self, checked: bool, on_change: impl Fn(bool) + 'static) -> Self {
         self.toggle = Some((checked, Rc::new(on_change)));
         self
     }
 
+    /// Marks the item as one choice out of several, and says whether it is the selected one.
+    ///
+    /// Screen readers announce it like a radio button. [`toggle`](Self::toggle) takes precedence.
     pub fn selected(mut self, selected: bool) -> Self {
         self.selected = Some(selected);
         self
     }
 
+    /// Makes the item number `index`, counted from 0, in a group of `count` items.
+    ///
+    /// The group has a container of its own, with round corners at its first and its last item.
+    /// Place the items [`ListItem::SEGMENT_GAP`] apart.
     pub fn segment(mut self, index: usize, count: usize) -> Self {
         self.segment = Some((index, count));
         self
     }
 
+    /// Sets the color of the container. Selected and dragged items keep the color of their state.
     pub fn color(mut self, color: Color) -> Self {
         self.color = Some(color);
         self
     }
 
+    /// Sets the colors. By default they follow from the theme.
     pub fn colors(mut self, colors: ListItemColors) -> Self {
         self.colors = Some(colors);
         self
     }
 
+    /// Sets the shapes of the states. By default they follow from the theme.
     pub fn shapes(mut self, shapes: ListItemShapes) -> Self {
         self.shapes = Some(shapes);
         self
     }
 
+    /// Sets the height of the shadow in dp, or an [`Elevation`] of which `rest` and `dragged`
+    /// apply.
+    ///
+    /// The default is 0 dp, and 8 dp while the item is dragged.
     pub fn elevation(mut self, elevation: impl Into<Elevation>) -> Self {
         self.elevation = elevation.into();
         self
     }
 
+    /// Sets the vertical alignment. By default the content is centered, and at the top of tall
+    /// items.
     pub fn align(mut self, align: Cross) -> Self {
         self.align = Some(align);
         self
     }
 
+    /// Sets the space around the content.
     pub fn padding(mut self, padding: impl Into<Insets>) -> Self {
         self.padding = Some(padding.into());
         self
     }
 
+    /// Adds the item to the interface.
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>) {
         let headline = self.headline.clone();
         ui.component(|ui| self.build(ui, None, |ui, part| headline.modifier(part).show(ui)));
     }
 
+    /// Adds the item with your own content instead of the headline.
+    ///
+    /// The headline is then only the name for screen readers.
     #[track_caller]
     pub fn show_with(self, ui: &mut Ui<'_>, content: impl FnOnce(&mut Ui<'_>)) {
         let name = Some(self.headline.text.clone());

@@ -29,15 +29,21 @@ const BUTTON_SPACE: f32 = 8.0;
 
 const INITIAL_SCALE: f32 = 0.8;
 
+/// The colors of a [`Dialog`].
 #[derive(Clone, Debug, PartialEq)]
 pub struct DialogColors {
+    /// The color of the container.
     pub container: Val<Color>,
+    /// The color of the icon.
     pub icon: Val<Color>,
+    /// The color of the title.
     pub title: Val<Color>,
+    /// The color of the text and of your own content.
     pub text: Val<Color>,
 }
 
 impl DialogColors {
+    /// Returns the default colors in the color scheme `colors`.
     pub fn new(colors: &ColorScheme) -> Self {
         Self {
             container: colors.get(dialog::CONTAINER_COLOR).into(),
@@ -48,6 +54,26 @@ impl DialogColors {
     }
 }
 
+/// A window in front of the screen that asks for a decision or gives important information.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let is_open = ui.remember(|| false);
+/// let close = move || is_open.set(false);
+/// Button::text("Delete").on_click(move || is_open.set(true)).show(ui);
+/// Dialog::new(is_open.get())
+///     .title("Delete this album?")
+///     .text("Its photos stay in your library.")
+///     .confirm("Delete", close)
+///     .cancel("Cancel", close)
+///     .on_dismiss(close)
+///     .show(ui);
+/// # }
+/// ```
 #[doc(alias = "AlertDialog")]
 #[doc(alias = "BasicAlertDialog")]
 #[must_use = "call `show` to add the dialog"]
@@ -67,6 +93,7 @@ pub struct Dialog<'a> {
 }
 
 impl<'a> Dialog<'a> {
+    /// Creates a dialog that is visible while `open` is `true`.
     pub fn new(open: bool) -> Self {
         Self {
             open,
@@ -84,6 +111,8 @@ impl<'a> Dialog<'a> {
         }
     }
 
+    /// Calls `f` when the user wants to close the dialog with a click outside of it, the escape key
+    /// or the back gesture.
     pub fn on_dismiss(mut self, f: impl Fn() + 'static) -> Self {
         self.on_dismiss = Some(Rc::new(f));
         self
@@ -91,58 +120,74 @@ impl<'a> Dialog<'a> {
 
     setters!(modifier);
 
+    /// Sets the largest width in dp.
+    ///
+    /// The default is 320 dp in windows narrower than 600 dp and 560 dp in others.
     pub fn max_width(mut self, width: f32) -> Self {
         self.max_width = Some(width);
         self
     }
 
+    /// Sets the colors. By default they follow from the theme.
     pub fn colors(mut self, colors: DialogColors) -> Self {
         self.colors = Some(colors);
         self
     }
 
+    /// Sets the shape. By default it follows from the theme.
     pub fn shape(mut self, shape: impl Into<Val<Shape>>) -> Self {
         self.shape = Some(shape.into());
         self
     }
 
+    /// Sets the icon above the title. With an icon, the title is centered.
     pub fn icon(mut self, icon: impl ToIcon) -> Self {
         self.icon = icon.to_icon();
         self
     }
 
+    /// Sets the title, which is also the name for screen readers.
     pub fn title(mut self, title: impl Into<Rc<str>>) -> Self {
         self.title = Some(title.into());
         self
     }
 
+    /// Sets the text below the title. It scrolls if it is too long for the window.
     pub fn text(mut self, text: impl Into<Rc<str>>) -> Self {
         self.text = Some(text.into());
         self
     }
 
     slots! {
+        /// Sets the content below the text, for example a list of options.
         content
     }
 
+    /// Sets the button that confirms, with its label. `f` runs on a click and has to close the
+    /// dialog.
     pub fn confirm(self, label: impl Into<Rc<str>>, f: impl Fn() + 'static) -> Self {
         self.confirm_button(Button::text(label).on_click(f))
     }
 
+    /// Sets the button that confirms. It replaces [`confirm`](Self::confirm).
     pub fn confirm_button(mut self, button: Button) -> Self {
         self.confirm = Some(button);
         self
     }
 
+    /// Sets the button that cancels, with its label. `f` runs on a click and has to close the
+    /// dialog.
     pub fn cancel(self, label: impl Into<Rc<str>>, f: impl Fn() + 'static) -> Self {
         self.cancel_button(Button::text(label).on_click(f))
     }
 
+    /// Sets the button that cancels. It replaces [`cancel`](Self::cancel).
     pub fn cancel_button(mut self, button: Button) -> Self {
         self.cancel = Some(button);
         self
     }
 
+    /// Adds the dialog to the interface.
     #[track_caller]
     pub fn show(mut self, ui: &mut Ui<'_>) {
         let colors = self.colors.clone().unwrap_or_else(|| DialogColors::new(&ui.colors()));
@@ -192,6 +237,9 @@ impl<'a> Dialog<'a> {
         });
     }
 
+    /// Adds the dialog with your own content instead of the icon, the texts and the buttons.
+    ///
+    /// The title is then only the name for screen readers.
     #[track_caller]
     pub fn show_with(self, ui: &mut Ui<'_>, content: impl FnOnce(&mut Ui<'_>)) {
         let motion = ui.theme().motion;

@@ -14,34 +14,58 @@ use crate::surface::{Elevation, Surface};
 use crate::text::Text;
 use crate::theme::{Content, Material, Theme};
 
+/// The shapes of a [`Chip`] in its states. The chip morphs from one to the other.
 pub type ChipShapes = ButtonShapes;
 
+/// The purpose of a [`Chip`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ChipKind {
+    /// A shortcut to an action that fits the content, such as adding an event to the calendar.
     Assist,
+    /// A suggested input, such as a possible answer to a message.
     Suggestion,
+    /// A filter for the content, which can be on or off.
     Filter,
+    /// Something that the user has entered, such as the recipient of a message.
     Input,
 }
 
+/// The colors of a [`Chip`] in its states.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ChipColors {
+    /// The color of the container.
     pub container: Color,
+    /// The color of the border. A transparent color means no border.
     pub border: Color,
+    /// The color of the label.
     pub label: Color,
+    /// The color of the icon in front of the label.
     pub leading_icon: Color,
+    /// The color of the icon behind the label.
     pub trailing_icon: Color,
+    /// The color of the container if the chip is selected.
     pub selected_container: Color,
+    /// The color of the border if the chip is selected.
     pub selected_border: Color,
+    /// The color of the label if the chip is selected.
     pub selected_label: Color,
+    /// The color of the icon in front of the label if the chip is selected.
     pub selected_leading_icon: Color,
+    /// The color of the icon behind the label if the chip is selected.
     pub selected_trailing_icon: Color,
+    /// The color of the container if the chip is disabled.
     pub disabled_container: Color,
+    /// The color of the border if the chip is disabled.
     pub disabled_border: Color,
+    /// The color of the label if the chip is disabled.
     pub disabled_label: Color,
+    /// The color of the icon in front of the label if the chip is disabled.
     pub disabled_leading_icon: Color,
+    /// The color of the icon behind the label if the chip is disabled.
     pub disabled_trailing_icon: Color,
+    /// The color of the container if the chip is disabled and selected.
     pub disabled_selected_container: Color,
+    /// The color of the border if the chip is disabled and selected.
     pub disabled_selected_border: Color,
 }
 
@@ -65,6 +89,9 @@ impl ChipColors {
 }
 
 impl ChipKind {
+    /// Returns the colors of this kind in the color scheme `c`.
+    ///
+    /// `elevated` selects the colors of chips with a shadow.
     pub fn colors(self, c: &ColorScheme, elevated: bool) -> ChipColors {
         use filter_chip as t;
         let faded = |key, opacity| c.get(key).with_alpha(opacity);
@@ -181,6 +208,22 @@ const LEADING: u32 = 0;
 const LABEL: u32 = 1;
 const TRAILING: u32 = 2;
 
+/// A small element for an action, a filter or an input.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let is_on = ui.remember(|| false);
+/// Chip::filter("Vegetarian", is_on.get())
+///     .leading_icon(is_on.get().then_some(icons::CHECK))
+///     .on_change(move |on| is_on.set(on))
+///     .show(ui);
+/// Chip::assist("Add to calendar").leading_icon(icons::EVENT).show(ui);
+/// # }
+/// ```
 #[doc(alias = "AssistChip")]
 #[doc(alias = "SuggestionChip")]
 #[doc(alias = "FilterChip")]
@@ -229,18 +272,22 @@ impl<'a> Chip<'a> {
         }
     }
 
+    /// Creates a chip for an action. See [`ChipKind::Assist`].
     pub fn assist(label: impl Into<Rc<str>>) -> Self {
         Self::new(ChipKind::Assist, label.into(), false)
     }
 
+    /// Creates a chip for a suggested input. See [`ChipKind::Suggestion`].
     pub fn suggestion(label: impl Into<Rc<str>>) -> Self {
         Self::new(ChipKind::Suggestion, label.into(), false)
     }
 
+    /// Creates a chip for a filter that is on or off. See [`ChipKind::Filter`].
     pub fn filter(label: impl Into<Rc<str>>, selected: bool) -> Self {
         Self::new(ChipKind::Filter, label.into(), selected)
     }
 
+    /// Creates a chip for something that the user has entered. See [`ChipKind::Input`].
     pub fn input(label: impl Into<Rc<str>>, selected: bool) -> Self {
         Self::new(ChipKind::Input, label.into(), selected)
     }
@@ -248,21 +295,31 @@ impl<'a> Chip<'a> {
     setters!(modifier enabled interaction on_click on_change);
 
     slots! {
+        /// Sets the content in front of the label. It takes precedence over
+        /// [`leading_icon`](Self::leading_icon).
         leading
+        /// Sets a picture in front of the label, which is cut to a circle. Its usual size is 24 dp.
+        ///
+        /// It takes precedence over [`leading`](Self::leading).
         avatar
+        /// Sets the content behind the label. It takes precedence over
+        /// [`trailing_icon`](Self::trailing_icon).
         trailing
     }
 
+    /// Sets the icon in front of the label.
     pub fn leading_icon(mut self, icon: impl ToIcon) -> Self {
         self.leading_icon = icon.to_icon();
         self
     }
 
+    /// Sets the icon behind the label.
     pub fn trailing_icon(mut self, icon: impl ToIcon) -> Self {
         self.trailing_icon = icon.to_icon();
         self
     }
 
+    /// Gives the chip a container with a shadow instead of a border.
     #[doc(alias = "ElevatedAssistChip")]
     #[doc(alias = "ElevatedFilterChip")]
     #[doc(alias = "ElevatedSuggestionChip")]
@@ -271,21 +328,27 @@ impl<'a> Chip<'a> {
         self
     }
 
+    /// Sets the colors. By default they follow from the theme and the kind.
     pub fn colors(mut self, colors: ChipColors) -> Self {
         self.colors = Some(colors);
         self
     }
 
+    /// Sets the shapes of the states. By default they follow from the theme and the kind.
     pub fn shapes(mut self, shapes: ChipShapes) -> Self {
         self.shapes = Some(shapes);
         self
     }
 
+    /// Sets the space between the label and what is next to it, in dp.
+    ///
+    /// The default is 4 for filters and inputs, and 8 for the other kinds.
     pub fn spaced(mut self, gap: f32) -> Self {
         self.gap = Some(gap);
         self
     }
 
+    /// Adds the chip to the interface.
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>) {
         let label = self.label.clone();
@@ -294,6 +357,9 @@ impl<'a> Chip<'a> {
         });
     }
 
+    /// Adds the chip with your own content instead of the label.
+    ///
+    /// The label is then only the name for screen readers.
     #[track_caller]
     pub fn show_with(self, ui: &mut Ui<'_>, content: impl FnOnce(&mut Ui<'_>)) {
         let name = self.label.clone();

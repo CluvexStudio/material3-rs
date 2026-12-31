@@ -104,26 +104,34 @@ impl Frame {
 
 macro_rules! frame_setters {
     () => {
+        /// Calls `f` when the dialog should close: after a click on one of its buttons or outside
+        /// of it, or with the escape key or the back gesture.
         pub fn on_dismiss(mut self, f: impl Fn() + 'static) -> Self {
             self.frame.on_dismiss = Some(Rc::new(f));
             self
         }
 
+        /// Sets the label of the button that confirms. The default is "OK" in the current language.
         pub fn confirm(mut self, label: impl Into<Rc<str>>) -> Self {
             self.frame.confirm = Some(label.into());
             self
         }
 
+        /// Sets the label of the button that cancels. An empty text removes the button.
+        ///
+        /// The default is "Cancel" in the current language.
         pub fn cancel(mut self, label: impl Into<Rc<str>>) -> Self {
             self.frame.cancel = Some(label.into());
             self
         }
 
+        /// Adds a modifier, for example for the size or the position. Several calls add up.
         pub fn modifier(mut self, modifier: Modifier) -> Self {
             self.frame.modifier = self.frame.modifier.then(modifier);
             self
         }
 
+        /// Sets the shape. By default it follows from the theme.
         pub fn shape(mut self, shape: impl Into<Shape>) -> Self {
             self.frame.shape = Some(shape.into());
             self
@@ -185,6 +193,24 @@ impl Dates {
     }
 }
 
+/// A dialog with a [`DatePicker`] or a [`DateRangePicker`].
+///
+/// The `on_change` function of the picker runs only when the user confirms the choice. In windows
+/// lower than 472 dp the picker starts with the text field, unless its mode is set or cannot be
+/// switched.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let (date, is_open) = (ui.remember(|| None), ui.remember(|| false));
+/// Button::text("Choose a date").on_click(move || is_open.set(true)).show(ui);
+/// let picker = DatePicker::new(date.get()).on_change(move |new| date.set(new));
+/// DatePickerDialog::new(is_open.get(), picker).on_dismiss(move || is_open.set(false)).show(ui);
+/// # }
+/// ```
 #[derive(Clone)]
 #[must_use = "call `show` to add the dialog"]
 pub struct DatePickerDialog {
@@ -193,16 +219,19 @@ pub struct DatePickerDialog {
 }
 
 impl DatePickerDialog {
+    /// Creates a dialog in which one date is chosen. It is visible while `open` is `true`.
     pub fn new(open: bool, picker: DatePicker) -> Self {
         Self { frame: Frame::new(open), dates: Dates::Day(picker) }
     }
 
+    /// Creates a dialog in which a range of dates is chosen. It is visible while `open` is `true`.
     pub fn range(open: bool, picker: DateRangePicker) -> Self {
         Self { frame: Frame::new(open), dates: Dates::Range(picker) }
     }
 
     frame_setters!();
 
+    /// Adds the dialog to the interface.
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>) {
         ui.component(|ui| ui.scope(move |ui| self.clone().build(ui)));
@@ -242,6 +271,23 @@ impl DatePickerDialog {
     }
 }
 
+/// A dialog with a [`TimePicker`].
+///
+/// The `on_change` function of the picker runs only when the user confirms the choice. If the
+/// window is too small for the clock, the dialog shows text fields instead.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let (time, is_open) = (ui.remember(|| Time::new(8, 30)), ui.remember(|| false));
+/// Button::text("Set the alarm").on_click(move || is_open.set(true)).show(ui);
+/// let picker = TimePicker::new(time).on_change(move |new| time.set(new));
+/// TimePickerDialog::new(is_open.get(), picker).on_dismiss(move || is_open.set(false)).show(ui);
+/// # }
+/// ```
 #[doc(alias = "VibrantTimePickerDialog")]
 #[derive(Clone)]
 #[must_use = "call `show` to add the dialog"]
@@ -254,28 +300,35 @@ pub struct TimePickerDialog {
 }
 
 impl TimePickerDialog {
+    /// Creates a dialog in which a time is chosen. It is visible while `open` is `true`.
     pub fn new(open: bool, picker: TimePicker) -> Self {
         Self { frame: Frame::new(open), picker, switchable: true, title: None, color: None }
     }
 
     frame_setters!();
 
+    /// Sets whether there is a button that switches to typing and back. The default is `true`.
     #[doc(alias = "DisplayModeToggle")]
     pub fn switchable(mut self, switchable: bool) -> Self {
         self.switchable = switchable;
         self
     }
 
+    /// Sets the title. The default is a text such as "Select time" in the current language.
+    ///
+    /// With [`TimePicker::expressive`] the title is only the name for screen readers.
     pub fn title(mut self, title: impl Into<Rc<str>>) -> Self {
         self.title = Some(title.into());
         self
     }
 
+    /// Sets the color of the container. By default it follows from the theme.
     pub fn color(mut self, color: Color) -> Self {
         self.color = Some(color);
         self
     }
 
+    /// Adds the dialog to the interface.
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>) {
         ui.component(|ui| ui.scope(move |ui| self.clone().build(ui)));

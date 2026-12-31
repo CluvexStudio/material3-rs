@@ -12,6 +12,30 @@ use crate::theme::Material;
 
 const TALL_ITEM_SPACE: f32 = 8.0;
 
+/// A bar at the bottom of a screen that switches between three to five destinations.
+///
+/// It suits narrow windows. A [`NavigationRail`](crate::NavigationRail) suits wider ones, and
+/// [`NavigationSuite`](crate::NavigationSuite) chooses between them.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let page = ui.remember(|| "Home");
+/// NavigationBar::new().show(ui, |ui| {
+///     for (icon, name) in [(icons::HOME, "Home"), (icons::SEARCH, "Search")] {
+///         ui.key(name, |ui| {
+///             NavigationItem::new(icon, name)
+///                 .selected(page.get() == name)
+///                 .on_click(move || page.set(name))
+///                 .show(ui);
+///         });
+///     }
+/// });
+/// # }
+/// ```
 #[doc(alias = "ShortNavigationBar")]
 #[must_use = "call `show` to add the bar"]
 pub struct NavigationBar {
@@ -31,6 +55,7 @@ impl Default for NavigationBar {
 }
 
 impl NavigationBar {
+    /// Creates a bar that is 64 dp high.
     pub fn new() -> Self {
         Self {
             tall: false,
@@ -43,31 +68,42 @@ impl NavigationBar {
         }
     }
 
+    /// Makes the bar 80 dp high, as in earlier versions of Material 3.
+    ///
+    /// The icons are then always above the labels.
     pub fn tall(mut self) -> Self {
         self.tall = true;
         self
     }
 
+    /// Moves the items closer to the middle instead of sharing the whole width.
     pub fn centered(mut self) -> Self {
         self.centered = true;
         self
     }
 
+    /// Sets the place of the icons. The default is [`IconPosition::Top`].
     pub fn icon_position(mut self, position: IconPosition) -> Self {
         self.icon_position = position;
         self
     }
 
+    /// Sets which items show their label. The default is [`NavigationLabels::Always`].
     pub fn labels(mut self, labels: NavigationLabels) -> Self {
         self.labels = labels;
         self
     }
 
+    /// Sets the color of the container. By default it follows from the theme.
     pub fn color(mut self, color: impl Into<Val<Color>>) -> Self {
         self.color = Some(color.into());
         self
     }
 
+    /// Sets the color of the text and the icons. By default it follows from the color of the
+    /// container.
+    ///
+    /// A [`NavigationItem`](crate::NavigationItem) has colors of its own.
     pub fn content_color(mut self, color: impl Into<Val<Color>>) -> Self {
         self.content_color = Some(color.into());
         self
@@ -75,6 +111,7 @@ impl NavigationBar {
 
     setters!(modifier);
 
+    /// Adds the bar to the interface. `items` adds every [`NavigationItem`](crate::NavigationItem).
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>, items: impl FnOnce(&mut Ui<'_>)) {
         ui.component(|ui| self.build(ui, items));

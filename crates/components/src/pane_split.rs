@@ -11,11 +11,15 @@ use crate::theme::Material;
 const KEY_STEP: f32 = 16.0;
 const FLING: f32 = 76.0;
 
+/// A place of the border between two panes. It is limited to the width of the scaffold.
 #[doc(alias = "PaneExpansionAnchor")]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum SplitAt {
+    /// A part of the width of the scaffold, from 0.0 at its start to 1.0 at its end.
     Fraction(f32),
+    /// A distance from the start of the scaffold in dp.
     Start(f32),
+    /// A distance from the end of the scaffold in dp.
     End(f32),
 }
 
@@ -30,6 +34,29 @@ impl SplitAt {
     }
 }
 
+/// The places of the borders between the panes of a [`PaneScaffold`](crate::PaneScaffold).
+///
+/// There is one place for every two panes. The application can read, store and change them.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let split = PaneSplit::new(ui);
+/// let panes = Panes::list_detail().navigator::<u32>(ui);
+/// Button::text("Equal widths")
+///     .on_click(move || split.set(Pane::LIST, Pane::DETAIL, SplitAt::Fraction(0.5)))
+///     .show(ui);
+/// PaneScaffold::new(panes)
+///     .list(|ui| ui.text("Messages"))
+///     .detail(|ui| ui.text("Message"))
+///     .resizable()
+///     .split(split)
+///     .show(ui);
+/// # }
+/// ```
 #[doc(alias = "PaneExpansionState")]
 #[derive(Clone, Copy, PartialEq)]
 pub struct PaneSplit {
@@ -39,6 +66,7 @@ pub struct PaneSplit {
 }
 
 impl PaneSplit {
+    /// Creates the state and keeps it in the interface. No border has a place of its own at first.
     #[track_caller]
     pub fn new(ui: &mut Ui<'_>) -> Self {
         ui.component(|ui| Self {
@@ -48,10 +76,16 @@ impl PaneSplit {
         })
     }
 
+    /// Returns the place of the border between two panes.
+    ///
+    /// With `None` the border follows from the widths of the panes.
     pub fn get(self, a: Pane, b: Pane) -> Option<SplitAt> {
         self.chosen.with(|chosen| chosen[missing(a, b) as usize])
     }
 
+    /// Sets the place of the border between two panes.
+    ///
+    /// With `None` the border follows from the widths of the panes again.
     pub fn set(self, a: Pane, b: Pane, at: impl Into<Option<SplitAt>>) {
         let (missing, at) = (missing(a, b) as usize, at.into());
         if self.chosen.peek_with(|chosen| chosen[missing] != at) {

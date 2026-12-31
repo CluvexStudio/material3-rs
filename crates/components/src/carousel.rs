@@ -15,6 +15,19 @@ const GLIDE: Motion = Motion::spring(1.0, 1500.0);
 const LONG_WAY: f32 = 3.0;
 const SMALL_WIDTHS: (f32, f32) = (40.0, 56.0);
 
+/// The position of a [`Carousel`], to read it and to scroll.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let photos = CarouselState::new(ui, 0);
+/// Carousel::hero(5).state(photos).show(ui, |ui, item| ui.text(format!("Photo {}", item.index)));
+/// Button::text("Next").on_click(move || photos.animate_to(photos.target() + 1)).show(ui);
+/// # }
+/// ```
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CarouselState {
     scroll: Anim<f32>,
@@ -24,6 +37,8 @@ pub struct CarouselState {
 }
 
 impl CarouselState {
+    /// Creates the state of a carousel that starts at the item `first`, and keeps it in the
+    /// interface.
     #[track_caller]
     pub fn new(ui: &mut Ui<'_>, first: usize) -> Self {
         ui.component(|ui| Self {
@@ -34,20 +49,24 @@ impl CarouselState {
         })
     }
 
+    /// Returns the index of the item at which the carousel is.
     pub fn current(self) -> usize {
         self.current.get()
     }
 
+    /// Returns the index of the item to which the carousel scrolls, or else of the current one.
     pub fn target(self) -> usize {
         self.goal.get().unwrap_or_else(|| self.current())
     }
 
+    /// Jumps to an item. If `index` is too large, it goes to the last one.
     pub fn scroll_to(self, index: usize) {
         if let Some((_, rest)) = self.choose(index) {
             self.scroll.snap_to(rest);
         }
     }
 
+    /// Scrolls to an item with an animation. If `index` is too large, it goes to the last one.
     pub fn animate_to(self, index: usize) {
         let Some((strategy, rest)) = self.choose(index) else { return };
         let way = rest - self.scroll.peek();
@@ -152,13 +171,16 @@ impl Scrollable for Gestures {
     }
 }
 
+/// The item of a [`Carousel`] whose content is being added.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CarouselItem {
+    /// The index of the item, counted from 0.
     pub index: usize,
     state: CarouselState,
 }
 
 impl CarouselItem {
+    /// Returns the visible width of the item in dp. It changes while the carousel scrolls.
     pub fn width(self) -> f32 {
         let scroll = self.state.scroll.get();
         self.state.strategy.with(|strategy| {
@@ -166,10 +188,14 @@ impl CarouselItem {
         })
     }
 
+    /// Returns the width of a large item in dp. The content always has at least this width.
     pub fn full_width(self) -> f32 {
         self.state.strategy.with(|s| s.as_ref().map_or(0.0, |s| s.item_size()))
     }
 
+    /// Returns how much of the content is cut off on each side in dp.
+    ///
+    /// Text can move by this distance to stay visible in small items.
     pub fn inset(self) -> f32 {
         (self.full_width() - self.width()) / 2.0
     }
@@ -181,6 +207,26 @@ impl CarouselItem {
     }
 }
 
+/// A row of items that become smaller towards its edges, usually pictures.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// Carousel::multi_browse(8, 200.0)
+///     .spaced(8.0)
+///     .label("Landscapes")
+///     .modifier(Modifier::new().fill_width().height(200.0))
+///     .show(ui, |ui, item| {
+///         let color = ui.colors().primary_container;
+///         ui.stack(Modifier::new().fill().background(color, Shape::RECT), |ui| {
+///             ui.text(format!("Picture {}", item.index + 1));
+///         });
+///     });
+/// # }
+/// ```
 #[doc(alias = "HorizontalMultiBrowseCarousel")]
 #[doc(alias = "HorizontalUncontainedCarousel")]
 #[doc(alias = "HorizontalCenteredHeroCarousel")]
@@ -198,18 +244,27 @@ pub struct Carousel {
 }
 
 impl Carousel {
+    /// Creates a carousel with large, medium and small items, to look through many at once.
+    ///
+    /// The large items are about `item_width` dp wide, adapted so that whole items fill the row.
     pub fn multi_browse(count: usize, item_width: f32) -> Self {
         Self::new(count, Kind::MultiBrowse(item_width), Some(1))
     }
 
+    /// Creates a carousel whose items are all `item_width` dp wide and are cut off at the edge.
+    ///
+    /// It scrolls freely instead of stopping at an item.
     pub fn uncontained(count: usize, item_width: f32) -> Self {
         Self::new(count, Kind::Uncontained(item_width), None)
     }
 
+    /// Creates a carousel with a large item and a small one that shows what comes next.
     pub fn hero(count: usize) -> Self {
         Self::new(count, Kind::Hero { size: None, centered: false }, Some(1))
     }
 
+    /// Creates a carousel with a large item between two small ones. With fewer than three items it
+    /// looks like [`hero`](Self::hero).
     pub fn centered_hero(count: usize) -> Self {
         Self::new(count, Kind::Hero { size: None, centered: true }, Some(1))
     }
@@ -232,11 +287,16 @@ impl Carousel {
 
     setters!(modifier label);
 
+    /// Sets the state, to read and change the position from outside.
     pub fn state(mut self, state: CarouselState) -> Self {
         self.state = Some(state);
         self
     }
 
+    /// Sets the width of the large items in dp.
+    ///
+    /// By default the large item of a [`hero`](Self::hero) carousel takes all the space that is
+    /// left.
     pub fn item_width(mut self, width: f32) -> Self {
         self.plan.kind = match self.plan.kind {
             Kind::MultiBrowse(_) => Kind::MultiBrowse(width),
@@ -246,43 +306,54 @@ impl Carousel {
         self
     }
 
+    /// Sets the smallest and the largest width of small items in dp. The default is `40.0..=56.0`.
     pub fn small_widths(mut self, widths: RangeInclusive<f32>) -> Self {
         let least = widths.start().max(0.0);
         self.plan.small = (least, widths.end().max(least));
         self
     }
 
+    /// Sets the space between the items in dp. The default is 0 dp.
     pub fn spaced(mut self, gap: f32) -> Self {
         self.plan.spacing = gap.max(0.0);
         self
     }
 
+    /// Sets the space around the items. The items scroll through it at the start and the end.
     pub fn padding(mut self, padding: impl Into<Insets>) -> Self {
         self.padding = padding.into();
         self.plan.padding = (self.padding.start, self.padding.end);
         self
     }
 
+    /// Sets how many items a fling scrolls by at most, but at least 1. The carousel then stops at
+    /// items.
+    ///
+    /// The default is 1, and no limit for [`uncontained`](Self::uncontained) carousels.
     pub fn max_fling(mut self, items: usize) -> Self {
         self.max_fling = Some(items.max(1));
         self
     }
 
+    /// Sets whether the user can scroll. The default is `true`.
     pub fn scrollable(mut self, scrollable: bool) -> Self {
         self.scrollable = scrollable;
         self
     }
 
+    /// Sets the shape of the items. By default it follows from the theme.
     pub fn shape(mut self, shape: impl Into<Val<Shape>>) -> Self {
         self.shape = Some(shape.into());
         self
     }
 
+    /// Sets a border around every item, with its width in dp.
     pub fn border(mut self, width: impl Into<Val<f32>>, color: impl Into<Val<Color>>) -> Self {
         self.border = Some((width.into(), color.into()));
         self
     }
 
+    /// Adds the carousel to the interface. `content` adds the content of every visible item.
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>, content: impl Fn(&mut Ui<'_>, CarouselItem) + 'static) {
         ui.component(|ui| {
@@ -356,6 +427,25 @@ fn show_middle(cx: &mut MeasureCx<'_>, c: Constraints) -> Size {
     Size::new(c.min_width, height)
 }
 
+/// An item of a [`LazyList`](material3_ui::LazyList) that shrinks at the edges like in a
+/// [`Carousel`].
+///
+/// Its content moves more slowly than the list.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let list = ui.lazy_state();
+/// LazyList::row(10).state(list).show(ui, move |ui, i| {
+///     Parallax::new(list, i).modifier(Modifier::new().size(240.0, 160.0)).show(ui, |ui| {
+///         ui.text(format!("Picture {}", i + 1));
+///     });
+/// });
+/// # }
+/// ```
 #[doc(alias = "carouselParallaxScrollEffect")]
 #[must_use = "call `show` to add the item"]
 pub struct Parallax {
@@ -367,22 +457,26 @@ pub struct Parallax {
 }
 
 impl Parallax {
+    /// Creates the item at `index` of the list with the state `list`.
     pub fn new(list: LazyState, index: usize) -> Self {
         Self { list, index, modifier: Modifier::new(), shape: None, border: None }
     }
 
     setters!(modifier);
 
+    /// Sets the shape. By default it follows from the theme.
     pub fn shape(mut self, shape: impl Into<Val<Shape>>) -> Self {
         self.shape = Some(shape.into());
         self
     }
 
+    /// Sets a border around the item, with its width in dp.
     pub fn border(mut self, width: impl Into<Val<f32>>, color: impl Into<Val<Color>>) -> Self {
         self.border = Some((width.into(), color.into()));
         self
     }
 
+    /// Adds the item to the interface.
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>, content: impl FnOnce(&mut Ui<'_>)) {
         ui.component(|ui| {

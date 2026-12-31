@@ -25,13 +25,20 @@ const GROUP_PADDING: f32 = 2.0;
 const GROUP_LABEL_HEIGHT: f32 = 32.0;
 const GROUP_LABEL_PADDING: Insets = Insets::new(12.0, 0.0, 4.0, 0.0);
 
+/// The side of an element at which its [`Menu`] opens.
+///
+/// If there is not enough space, the menu opens at the opposite side.
 #[doc(alias = "MenuAnchorPosition")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum MenuPosition {
+    /// Below the element.
     #[default]
     Below,
+    /// Above the element.
     Above,
+    /// Before the element in the direction of reading.
     Start,
+    /// Behind the element in the direction of reading.
     End,
 }
 
@@ -205,16 +212,19 @@ impl Container {
 
 macro_rules! container {
     () => {
+        /// Sets the color of the container. By default it follows from the theme.
         pub fn color(mut self, color: impl Into<Val<Color>>) -> Self {
             self.container.color = Some(color.into());
             self
         }
 
+        /// Sets the height of the shadow in dp. The default is 3.
         pub fn elevation(mut self, elevation: f32) -> Self {
             self.container.elevation = Some(elevation);
             self
         }
 
+        /// Adds a border with a width in dp and a color.
         pub fn border(mut self, width: f32, color: impl Into<Val<Color>>) -> Self {
             self.container.border = Some((width, color.into()));
             self
@@ -222,6 +232,27 @@ macro_rules! container {
     };
 }
 
+/// A list of actions or options that opens on top of the content.
+///
+/// It opens next to the element that contains it. The arrow keys, and the first letters of the
+/// items, move the focus.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let is_open = ui.remember(|| false);
+/// Stack::new().show(ui, |ui| {
+///     Button::tonal("Edit").on_click(move || is_open.set(true)).show(ui);
+///     Menu::new(is_open.get()).on_dismiss(move || is_open.set(false)).show(ui, |ui| {
+///         MenuItem::new("Undo").shortcut("Ctrl+Z").on_click(|| println!("undo")).show(ui);
+///         MenuItem::new("Redo").shortcut("Ctrl+Y").on_click(|| println!("redo")).show(ui);
+///     });
+/// });
+/// # }
+/// ```
 #[doc(alias = "DropdownMenu")]
 #[doc(alias = "DropdownMenuPopup")]
 #[derive(Clone)]
@@ -243,6 +274,7 @@ pub struct Menu {
 }
 
 impl Menu {
+    /// Creates a menu that is open or closed.
     pub fn new(open: bool) -> Self {
         Self {
             open,
@@ -265,6 +297,10 @@ impl Menu {
         Self { field: Some(FieldMenu { overhang, modal }), margin: Point::ZERO, ..Self::new(open) }
     }
 
+    /// Creates a menu that is open or closed and consists of [`MenuGroup`]s.
+    ///
+    /// Every group has its own container, so the color, the elevation, the border and the shape of
+    /// the menu have no effect.
     pub fn grouped(open: bool) -> Self {
         let margin = Point::new(HORIZONTAL_MARGIN, VERTICAL_MARGIN);
         Self { grouped: true, margin, ..Self::new(open) }
@@ -273,36 +309,45 @@ impl Menu {
     setters!(modifier label);
     container!();
 
+    /// Calls `f` when the menu should close: after a click on an item or outside, or when the user
+    /// goes back.
     pub fn on_dismiss(mut self, f: impl Fn() + 'static) -> Self {
         self.on_dismiss = Some(Rc::new(f));
         self
     }
 
+    /// Sets the side at which the menu opens. The default is [`MenuPosition::Below`].
     pub fn position(mut self, position: MenuPosition) -> Self {
         self.position = position;
         self
     }
 
+    /// Moves the menu by a distance in dp. A positive `x` moves it in the direction of reading.
     pub fn offset(mut self, x: f32, y: f32) -> Self {
         self.offset = Point::new(x, y);
         self
     }
 
+    /// Uses more colorful groups and items.
     pub fn vibrant(mut self) -> Self {
         self.vibrant = true;
         self
     }
 
+    /// Sets the state that scrolls a menu that is higher than the window.
     pub fn scroll(mut self, state: ScrollState) -> Self {
         self.scroll = Some(state);
         self
     }
 
+    /// Sets the shape. By default it follows from the theme.
     pub fn shape(mut self, shape: impl Into<Shape>) -> Self {
         self.shape = Some(shape.into());
         self
     }
 
+    /// Adds the menu to the interface. `content` adds the items, and runs only while the menu is
+    /// visible.
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>, content: impl FnOnce(&mut Ui<'_>)) {
         let motion = ui.theme().motion;
@@ -424,12 +469,34 @@ fn navigate(event: &KeyEvent) -> bool {
     true
 }
 
+/// The shapes of a [`MenuGroup`] in its states. The group morphs from one to the other.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct MenuGroupShapes {
+    /// The usual shape.
     pub rest: Corners,
+    /// The shape after the mouse has left the group.
     pub inactive: Corners,
 }
 
+/// A group of items in a [`Menu::grouped`], with its own container.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let (is_open, by_name) = (ui.remember(|| true), ui.remember(|| true));
+/// Menu::grouped(is_open.get()).on_dismiss(move || is_open.set(false)).show(ui, |ui| {
+///     MenuGroup::new().label("Sort by").show(ui, |ui| {
+///         let item = MenuItem::new("Name").selected(by_name.get());
+///         item.on_click(move || by_name.set(true)).show(ui);
+///         let item = MenuItem::new("Date").selected(!by_name.get());
+///         item.on_click(move || by_name.set(false)).show(ui);
+///     });
+/// });
+/// # }
+/// ```
 #[doc(alias = "DropdownMenuGroup")]
 #[derive(Clone)]
 #[must_use = "call `show` to add the group"]
@@ -448,8 +515,11 @@ impl Default for MenuGroup {
 }
 
 impl MenuGroup {
+    /// The space around a [`Divider`](crate::Divider) between items: 12 dp at the sides, 2 dp above
+    /// and below.
     pub const DIVIDER_PADDING: Insets = Insets::symmetric(12.0, 2.0);
 
+    /// Creates a group without a heading.
     pub fn new() -> Self {
         Self {
             label: None,
@@ -463,22 +533,27 @@ impl MenuGroup {
     setters!(modifier);
     container!();
 
+    /// Sets the heading.
     #[doc(alias = "DropdownMenuGroupLabel")]
     pub fn label(mut self, label: impl Into<Rc<str>>) -> Self {
         self.label = Some(label.into());
         self
     }
 
+    /// Sets the shapes of the states. By default they follow from the theme and the position in the
+    /// menu.
     pub fn shapes(mut self, shapes: MenuGroupShapes) -> Self {
         self.shapes = Some(shapes);
         self
     }
 
+    /// Sets the space around the content. The default is 2 dp above and below.
     pub fn padding(mut self, padding: impl Into<Insets>) -> Self {
         self.padding = padding.into();
         self
     }
 
+    /// Adds the group to the interface. `content` adds the items.
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>, content: impl FnOnce(&mut Ui<'_>)) {
         ui.component(|ui| {
@@ -539,19 +614,32 @@ impl MenuGroup {
     }
 }
 
+/// The colors of a [`MenuItem`] in its states.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct MenuItemColors {
+    /// The color of the container.
     pub container: Color,
+    /// The color of the label.
     pub label: Color,
+    /// The color of the content in front of the label.
     pub icon: Color,
+    /// The color of the content behind the label.
     pub trailing: Color,
+    /// The color of the container if the item is disabled.
     pub disabled_container: Color,
+    /// The color of the label if the item is disabled.
     pub disabled_label: Color,
+    /// The color of the content in front of the label if the item is disabled.
     pub disabled_icon: Color,
+    /// The color of the content behind the label if the item is disabled.
     pub disabled_trailing: Color,
+    /// The color of the container if the item is on.
     pub selected_container: Color,
+    /// The color of the label if the item is on.
     pub selected_label: Color,
+    /// The color of the content in front of the label if the item is on.
     pub selected_icon: Color,
+    /// The color of the content behind the label if the item is on.
     pub selected_trailing: Color,
 }
 
@@ -581,10 +669,12 @@ macro_rules! item_colors {
 }
 
 impl MenuItemColors {
+    /// Returns the default colors in the color scheme `c`.
     pub fn standard(c: &ColorScheme) -> Self {
         item_colors!(c, standard_menu)
     }
 
+    /// Returns the colors of items in a [`Menu::vibrant`].
     pub fn vibrant(c: &ColorScheme) -> Self {
         item_colors!(c, vibrant_menu)
     }
@@ -598,9 +688,12 @@ impl MenuItemColors {
     }
 }
 
+/// The shapes of a [`MenuItem`] in its states. The item morphs from one to the other.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct MenuItemShapes {
+    /// The shape of an item that is not on.
     pub rest: Corners,
+    /// The shape of an item that is on.
     pub selected: Corners,
 }
 
@@ -639,6 +732,25 @@ const PRECISE: ItemMetrics = ItemMetrics {
     ..EXPRESSIVE
 };
 
+/// An action or an option in a [`Menu`].
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let is_open = ui.remember(|| true);
+/// Menu::new(is_open.get()).on_dismiss(move || is_open.set(false)).show(ui, |ui| {
+///     MenuItem::new("Copy").icon(icons::CONTENT_COPY).shortcut("Ctrl+C").show(ui);
+///     MenuItem::new("Delete")
+///         .icon(icons::DELETE)
+///         .supporting("Moves to the trash")
+///         .on_click(|| println!("deleted"))
+///         .show(ui);
+/// });
+/// # }
+/// ```
 #[doc(alias = "DropdownMenuItem")]
 #[doc(alias = "CheckableDropdownMenuItem")]
 #[doc(alias = "SelectableDropdownMenuItem")]
@@ -665,6 +777,7 @@ pub struct MenuItem<'a> {
 }
 
 impl<'a> MenuItem<'a> {
+    /// Creates an item with a label.
     pub fn new(label: impl Into<Text>) -> Self {
         Self {
             label: label.into(),
@@ -690,67 +803,95 @@ impl<'a> MenuItem<'a> {
 
     setters!(modifier enabled interaction on_click);
 
+    /// Sets the icon in front of the label.
     pub fn icon(mut self, icon: impl ToIcon) -> Self {
         self.icon = icon.to_icon();
         self
     }
 
+    /// Sets the icon that an item shows while it is on. It replaces [`icon`](Self::icon).
     pub fn selected_icon(mut self, icon: impl ToIcon) -> Self {
         self.selected_icon = icon.to_icon();
         self
     }
 
+    /// Sets the icon behind the label.
     pub fn trailing_icon(mut self, icon: impl ToIcon) -> Self {
         self.trailing_icon = icon.to_icon();
         self
     }
 
+    /// Sets the text behind the label, usually the keys for the same action.
     #[doc(alias = "DropdownMenuItemTrailingLabel")]
     pub fn shortcut(mut self, shortcut: impl Into<Rc<str>>) -> Self {
         self.shortcut = Some(shortcut.into());
         self
     }
 
+    /// Sets a second line of text below the label.
     pub fn supporting(mut self, text: impl Into<Rc<str>>) -> Self {
         self.supporting = Some(text.into());
         self
     }
 
     slots! {
+        /// Sets the content in front of the label. It follows the [`icon`](Self::icon) if there is
+        /// one.
         leading
+        /// Sets the content at the end of the item, behind the shortcut and the trailing icon.
         trailing
     }
 
+    /// Makes the item switch between on and off.
+    ///
+    /// `checked` is the current state. `on_change` receives the new state when the item is clicked,
+    /// before the function of [`on_click`](Self::on_click) runs.
     pub fn toggle(mut self, checked: bool, on_change: impl Fn(bool) + 'static) -> Self {
         self.toggle = Some((checked, Rc::new(on_change)));
         self
     }
 
+    /// Marks the item as one choice out of several, and says whether it is the selected one.
+    ///
+    /// Screen readers announce it like a radio button. An opening menu scrolls to the selected
+    /// item. [`toggle`](Self::toggle) takes precedence.
     pub fn selected(mut self, selected: bool) -> Self {
         self.selected = Some(selected);
         self
     }
 
+    /// Sets whether a click also closes the menu.
+    ///
+    /// By default it does, except for items with [`toggle`](Self::toggle) or
+    /// [`selected`](Self::selected).
     pub fn closes(mut self, closes: bool) -> Self {
         self.closes = Some(closes);
         self
     }
 
+    /// Sets the colors. By default they follow from the theme and the menu.
     pub fn colors(mut self, colors: MenuItemColors) -> Self {
         self.colors = Some(colors);
         self
     }
 
+    /// Sets the shapes of the states. By default they follow from the theme and the position in the
+    /// group.
+    ///
+    /// They have no effect on plain items, which are rectangular: those outside a group without a
+    /// state.
     pub fn shapes(mut self, shapes: MenuItemShapes) -> Self {
         self.shapes = Some(shapes);
         self
     }
 
+    /// Sets the space around the content.
     pub fn padding(mut self, padding: impl Into<Insets>) -> Self {
         self.padding = Some(padding.into());
         self
     }
 
+    /// Adds the item to the interface.
     #[track_caller]
     pub fn show(mut self, ui: &mut Ui<'_>) {
         let (label, supporting) = (self.label.clone(), self.supporting.take());
@@ -769,6 +910,9 @@ impl<'a> MenuItem<'a> {
         });
     }
 
+    /// Adds the item with your own content instead of the label and the second line.
+    ///
+    /// The label is then only the name for screen readers.
     #[track_caller]
     pub fn show_with(self, ui: &mut Ui<'_>, content: impl FnOnce(&mut Ui<'_>)) {
         let name = Some(self.label.text.clone());

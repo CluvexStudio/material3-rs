@@ -18,6 +18,35 @@ use crate::theme::Material;
 
 const ITEM_PADDING: Insets = Insets::horizontal(16.0);
 
+/// A text field with a menu of options.
+///
+/// [`Dropdown::new`] lets the user choose one of the options. In [`Dropdown::editable`] the user
+/// can also type, and the menu offers the options that fit.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let size = ui.remember(|| None);
+/// Dropdown::new(&["Small", "Medium", "Large"], size.get())
+///     .label("Size")
+///     .on_select(move |index| size.set(Some(index)))
+///     .show(ui);
+/// # }
+/// ```
+///
+/// A field that can be edited:
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let city = ui.text_state("");
+/// Dropdown::editable(&["Berlin", "Lisbon", "Oslo"], city).label("City").show(ui);
+/// # }
+/// ```
 #[doc(alias = "ExposedDropdownMenuBox")]
 #[doc(alias = "Select")]
 #[doc(alias = "ComboBox")]
@@ -54,27 +83,41 @@ impl Choices {
 }
 
 impl<'a> Dropdown<'a> {
+    /// Creates a dropdown that shows the option at index `selected`. With `None` the field is
+    /// empty.
     pub fn new(options: &[impl AsRef<str>], selected: impl Into<Option<usize>>) -> Self {
         let choices = Choices { selected: selected.into(), ..Choices::new(options) };
         let text = choices.selected.and_then(|i| choices.options.get(i)).cloned();
         Self { field: TextField::choice(text.unwrap_or_default()), choices }
     }
 
+    /// Creates a dropdown in which the user can type. `text` holds the text of the field.
+    ///
+    /// A chosen option replaces the text.
     pub fn editable(options: &[impl AsRef<str>], text: TextState) -> Self {
         let choices = Choices { text: Some(text), ..Choices::new(options) };
         Self { field: TextField::filled(text).single_line(), choices }
     }
 
+    /// Calls `f` with the index of an option when it is chosen in the menu.
     pub fn on_select(mut self, f: impl Fn(usize) + 'static) -> Self {
         self.choices.on_select = Some(Box::new(f));
         self
     }
 
+    /// Sets which options an editable dropdown offers while the user types.
+    ///
+    /// `f` receives the typed text and an option. By default an option fits if it contains the
+    /// text, regardless of upper and lower case.
     pub fn filter(mut self, f: impl Fn(&str, &str) -> bool + 'static) -> Self {
         self.choices.filter = Box::new(f);
         self
     }
 
+    /// Changes the menu item of every option. `f` receives the index of the option and its item.
+    ///
+    /// The dropdown sets what a click does afterwards, so [`MenuItem::on_click`] has no effect
+    /// here.
     pub fn item(
         mut self,
         f: impl Fn(usize, MenuItem<'static>) -> MenuItem<'static> + 'static,
@@ -83,49 +126,64 @@ impl<'a> Dropdown<'a> {
         self
     }
 
+    /// Sets the largest height of the menu in dp. By default there is no limit but the window.
     pub fn menu_height(mut self, max: f32) -> Self {
         self.choices.height = max;
         self
     }
 
+    /// Changes the text field, for options that the dropdown does not have itself.
     pub fn field(mut self, f: impl FnOnce(TextField<'a>) -> TextField<'a>) -> Self {
         self.field = f(self.field);
         self
     }
 
+    /// Gives the field an outline instead of a filled container.
     pub fn outlined(mut self) -> Self {
         self.field.outlined = true;
         self
     }
 
+    /// Sets the label, which is also the name for screen readers.
     pub fn label(self, label: impl Into<Rc<str>>) -> Self {
         self.field(|field| field.label(label))
     }
 
+    /// Sets the text that an empty field shows.
+    ///
+    /// If there is a label inside the field or in its outline, the placeholder appears only with
+    /// focus.
     pub fn placeholder(self, placeholder: impl Into<Rc<str>>) -> Self {
         self.field(|field| field.placeholder(placeholder))
     }
 
+    /// Sets the icon in front of the text.
     pub fn leading_icon(self, icon: impl ToIcon) -> Self {
         self.field(|field| field.leading_icon(icon))
     }
 
+    /// Sets the text below the container, for example a hint or an error message.
     pub fn supporting(self, text: impl Into<Rc<str>>) -> Self {
         self.field(|field| field.supporting(text))
     }
 
+    /// Marks the content as wrong, with the error colors and for screen readers. The default is
+    /// `false`.
     pub fn error(self, error: bool) -> Self {
         self.field(|field| field.error(error))
     }
 
+    /// Sets whether the component reacts to input. The default is `true`.
     pub fn enabled(self, enabled: bool) -> Self {
         self.field(|field| field.enabled(enabled))
     }
 
+    /// Adds a modifier, for example for the size or the position. Several calls add up.
     pub fn modifier(self, modifier: Modifier) -> Self {
         self.field(|field| field.modifier(modifier))
     }
 
+    /// Adds the dropdown to the interface.
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>) {
         ui.component(|ui| self.build(ui));

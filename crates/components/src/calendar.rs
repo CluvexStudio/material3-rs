@@ -38,6 +38,18 @@ const PERSIAN_MONTHS_LATIN: [&str; 12] = [
     "Esfand",
 ];
 
+/// A day of the Gregorian calendar, from the year -9999 to 9999.
+///
+/// [`Calendar`] converts it from and to other calendars. As text it looks like `2026-03-09`.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// let date = Date::new(2026, 2, 28).plus_days(1);
+/// assert_eq!((date.year(), date.month(), date.day()), (2026, 3, 1));
+/// assert_eq!(date.to_string(), "2026-03-01");
+/// ```
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct Date {
     year: i32,
@@ -46,9 +58,16 @@ pub struct Date {
 }
 
 impl Date {
+    /// The first day, 1 January -9999.
     pub const MIN: Self = Self::new(-LAST_YEAR, 1, 1);
+    /// The last day, 31 December 9999.
     pub const MAX: Self = Self::new(LAST_YEAR, 12, 31);
 
+    /// Creates a date. Months and days are counted from 1.
+    ///
+    /// # Panics
+    ///
+    /// Panics if there is no such day or if the year is not in -9999..=9999.
     pub const fn new(year: i32, month: u32, day: u32) -> Self {
         assert!(year >= -LAST_YEAR && year <= LAST_YEAR, "years go from -9999 to 9999");
         assert!(month >= 1 && month <= 12, "months are counted from 1 to 12");
@@ -57,23 +76,28 @@ impl Date {
         Self { year, month, day }
     }
 
+    /// Returns the year.
     pub const fn year(self) -> i32 {
         self.year
     }
 
+    /// Returns the month, from 1 to 12.
     pub const fn month(self) -> u32 {
         self.month
     }
 
+    /// Returns the day of the month, counted from 1.
     pub const fn day(self) -> u32 {
         self.day
     }
 
+    /// Returns the current day in a time zone that is `utc_offset` hours ahead of UTC.
     pub fn today(utc_offset: f32) -> Self {
         let now = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0.0, |t| t.as_secs_f64());
         Self::from_days(((now / 3600.0 + f64::from(utc_offset)) / 24.0).floor() as i32)
     }
 
+    /// Returns the number of days since 1 January 1970. It is negative for earlier days.
     pub const fn days(self) -> i32 {
         let (year, month) = match self.month {
             1 | 2 => (self.year - 1, self.month + 9),
@@ -84,6 +108,8 @@ impl Date {
         365 * year + leap_days + day_of_year as i32 - 719_469
     }
 
+    /// Returns the day that is `days` days after 1 January 1970, limited to [`MIN`](Self::MIN) and
+    /// [`MAX`](Self::MAX).
     pub const fn from_days(days: i32) -> Self {
         if days < Self::MIN.days() {
             return Self::MIN;
@@ -103,10 +129,14 @@ impl Date {
         }
     }
 
+    /// Returns the day that is `days` days later, or earlier if `days` is negative.
+    ///
+    /// The result is limited to [`MIN`](Self::MIN) and [`MAX`](Self::MAX).
     pub const fn plus_days(self, days: i32) -> Self {
         Self::from_days(self.days().saturating_add(days))
     }
 
+    /// Returns the day of the week, from 0 for Sunday to 6 for Saturday.
     pub const fn weekday(self) -> usize {
         (self.days() + 4).rem_euclid(7) as usize
     }
@@ -118,18 +148,34 @@ impl fmt::Display for Date {
     }
 }
 
+/// A calendar, which divides time into years, months and days.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// let new_year = Calendar::Persian.date(1405, 1, 1).unwrap();
+/// assert_eq!(new_year, Date::new(2026, 3, 21));
+/// ```
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum Calendar {
+    /// The Gregorian calendar.
     #[default]
     Gregorian,
+    /// The Persian solar calendar, which starts the year in March.
     Persian,
 }
 
 impl Calendar {
+    /// Returns the usual calendar of a language: the Persian one for Persian, else the Gregorian
+    /// one.
     pub fn of(locale: &Locale) -> Self {
         if locale.tag == "fa" { Self::Persian } else { Self::Gregorian }
     }
 
+    /// Returns the date of a day in this calendar, or `None` if there is no such day.
+    ///
+    /// Months and days are counted from 1.
     pub fn date(self, year: i32, month: u32, day: u32) -> Option<Date> {
         let exists = (-LAST_YEAR..=LAST_YEAR).contains(&year)
             && (1..=12).contains(&month)
@@ -149,6 +195,7 @@ impl Calendar {
         }
     }
 
+    /// Returns the year, the month and the day of `date` in this calendar.
     pub fn split(self, date: Date) -> (i32, u32, u32) {
         match self {
             Self::Gregorian => (date.year, date.month, date.day),
@@ -165,6 +212,7 @@ impl Calendar {
         }
     }
 
+    /// Returns the number of days in a month. `month` is counted from 1 to 12.
     pub const fn month_length(self, year: i32, month: u32) -> u32 {
         match (self, month) {
             (Self::Gregorian, 2) => {
@@ -181,6 +229,9 @@ impl Calendar {
         }
     }
 
+    /// Returns the date `months` months later, or earlier if `months` is negative.
+    ///
+    /// If that month is too short for the day, the result is its last day.
     pub fn plus_months(self, date: Date, months: i32) -> Date {
         let (year, month, day) = self.split(date);
         let index = (MONTHS_IN_YEAR * year + month as i32 - 1).saturating_add(months);
@@ -189,6 +240,21 @@ impl Calendar {
         self.join(year, month, day.min(self.month_length(year, month)))
     }
 
+    /// Returns `date` as text in the language of `locale`.
+    ///
+    /// In `pattern`, `y` stands for the year, `M` or `L` for the month, `d` for the day and `E` for
+    /// the weekday. Repeated letters set the smallest number of digits. Months are written as names
+    /// from three letters on, short with `MMM` and whole with `MMMM`, and weekdays are whole with
+    /// `EEEE`. Text between single quotes stays as it is.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// # use material3_components::*;
+    /// let date = Date::new(2026, 3, 9);
+    /// let english = Locale::find("en").unwrap();
+    /// assert_eq!(Calendar::Gregorian.format(date, "d MMMM y", english), "9 March 2026");
+    /// ```
     pub fn format(self, date: Date, pattern: &str, locale: &Locale) -> String {
         let (year, month, day) = self.split(date);
         let mut text = String::new();
@@ -220,6 +286,10 @@ impl Calendar {
         }
     }
 
+    /// Reads a date from `text`, which must match `pattern` as in [`format`](Self::format).
+    ///
+    /// Returns `None` if the text does not match, there is no such day, or the pattern has no year,
+    /// month or day.
     pub fn parse(self, text: &str, pattern: &str, locale: &Locale) -> Option<Date> {
         let (mut year, mut month, mut day) = (None, None, None);
         let mut rest = text;

@@ -13,24 +13,33 @@ use crate::theme::{Material, Theme};
 
 const KEY_STEP: f32 = 16.0;
 
+/// The look of a [`DragHandle`] in one state.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DragHandleStyle {
+    /// The width and the height in dp.
     pub size: Size,
+    /// The color of the handle.
     pub color: Color,
+    /// The corners of the handle.
     pub shape: Corners,
 }
 
+/// The looks of a [`DragHandle`] in its states. The handle changes smoothly from one to the other.
 #[doc(alias = "DragHandleSizes")]
 #[doc(alias = "DragHandleColors")]
 #[doc(alias = "DragHandleShapes")]
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DragHandleStyles {
+    /// The look of a handle that is not used.
     pub rest: DragHandleStyle,
+    /// The look while the handle is pressed or has the focus of the keyboard.
     pub pressed: DragHandleStyle,
+    /// The look while the handle is dragged.
     pub dragged: DragHandleStyle,
 }
 
 impl DragHandleStyles {
+    /// Returns the default styles in `theme`.
     pub fn new(theme: &Theme) -> Self {
         let style = |width, height, color, shape| DragHandleStyle {
             size: Size::new(width, height),
@@ -55,6 +64,26 @@ impl DragHandleStyles {
     }
 }
 
+/// A vertical handle between two areas that is dragged to change their widths.
+///
+/// The arrow keys move it by 16 dp, and the home and end keys move it to the ends of its range.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let width = ui.remember(|| 280.0);
+/// Row::new().align(Cross::CENTER).show(ui, |ui| {
+///     ui.stack(Modifier::new().width(width.get()), |ui| ui.text("Inbox"));
+///     DragHandle::new("Width of the list", width, 200.0..=400.0)
+///         .on_change(move |new| width.set(new))
+///         .show(ui);
+///     ui.text("Message");
+/// });
+/// # }
+/// ```
 #[doc(alias = "VerticalDragHandle")]
 #[must_use = "call `show` to add the handle"]
 pub struct DragHandle {
@@ -68,6 +97,11 @@ pub struct DragHandle {
 }
 
 impl DragHandle {
+    /// Creates a handle with a name for screen readers, the current value and the range, both in
+    /// dp.
+    ///
+    /// The value grows from the start to the end of the line, so to the left in right-to-left
+    /// languages.
     pub fn new(
         label: impl Into<Rc<str>>,
         value: impl Into<Val<f32>>,
@@ -84,11 +118,15 @@ impl DragHandle {
         }
     }
 
+    /// Calls `f` with the new value, limited to the range, while the handle is moved.
+    ///
+    /// Without it the handle cannot be moved.
     pub fn on_change(mut self, f: impl Fn(f32) + 'static) -> Self {
         self.on_change = Some(Rc::new(f));
         self
     }
 
+    /// Sets the looks of the states. By default they follow from the theme.
     pub fn styles(mut self, styles: DragHandleStyles) -> Self {
         self.styles = Some(styles);
         self
@@ -96,6 +134,7 @@ impl DragHandle {
 
     setters!(modifier interaction);
 
+    /// Adds the handle to the interface.
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>) {
         ui.component(|ui| self.build(ui));

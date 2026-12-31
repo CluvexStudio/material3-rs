@@ -18,17 +18,25 @@ const ITEM_HEIGHT: f32 = 52.0;
 const DISABLED_OPACITY: f32 = 0.38;
 const PAGES: usize = 100_000;
 
+/// The colors of a [`ScrollField`] in its states.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ScrollFieldColors {
+    /// The color of the container.
     pub container: Color,
+    /// The color of the values around the selected one.
     pub content: Color,
+    /// The color of the selected value.
     pub selected_content: Color,
+    /// The color of the container if the wheel is disabled.
     pub disabled_container: Color,
+    /// The color of the values around the selected one if the wheel is disabled.
     pub disabled_content: Color,
+    /// The color of the selected value if the wheel is disabled.
     pub disabled_selected_content: Color,
 }
 
 impl ScrollFieldColors {
+    /// Returns the default colors in the color scheme `c`.
     pub fn new(c: &ColorScheme) -> Self {
         Self {
             container: c.surface_container_lowest,
@@ -43,6 +51,21 @@ impl ScrollFieldColors {
 
 type Words = Rc<dyn Fn(usize) -> String>;
 
+/// A wheel that is turned to choose one of several values, for example a minute.
+///
+/// The values are the numbers from 0 to `count - 1` and repeat without an end. The wheel is 100 dp
+/// wide and 120 dp high.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let minute = ui.remember(|| 30);
+/// ScrollField::new(60, minute).label("Minute").on_change(move |value| minute.set(value)).show(ui);
+/// # }
+/// ```
 #[must_use = "call `show` to add the wheel"]
 pub struct ScrollField {
     count: usize,
@@ -60,6 +83,9 @@ pub struct ScrollField {
 }
 
 impl ScrollField {
+    /// Creates a wheel with `count` values, of which the one at index `selected` is chosen.
+    ///
+    /// If `selected` is too large, the last value is chosen. Without values the wheel is empty.
     pub fn new(count: usize, selected: impl Into<Val<usize>>) -> Self {
         Self {
             count,
@@ -79,41 +105,49 @@ impl ScrollField {
 
     setters!(modifier label enabled);
 
+    /// Calls `f` with the index of the new value as soon as the wheel turns to it.
     pub fn on_change(mut self, f: impl Fn(usize) + 'static) -> Self {
         self.on_change = Some(Rc::new(f));
         self
     }
 
+    /// Sets the text of a value from its index. The default is the index with at least two digits.
     pub fn text(mut self, text: impl Fn(usize) -> String + 'static) -> Self {
         self.text = Some(Rc::new(text));
         self
     }
 
+    /// Sets what screen readers announce for a value, from its index. The default is the text.
     pub fn description(mut self, description: impl Fn(usize) -> String + 'static) -> Self {
         self.description = Some(Rc::new(description));
         self
     }
 
+    /// Sets the height of a value in dp. The default is 52 dp.
     pub fn item_height(mut self, height: f32) -> Self {
         self.item_height = height;
         self
     }
 
+    /// Sets how many values a fling turns the wheel by at most. The default is 1.
     pub fn max_fling(mut self, items: usize) -> Self {
         self.max_fling = items;
         self
     }
 
+    /// Sets the motion with which a value grows and shrinks. By default it follows from the theme.
     pub fn motion(mut self, motion: Motion) -> Self {
         self.motion = Some(motion);
         self
     }
 
+    /// Sets the colors. By default they follow from the theme.
     pub fn colors(mut self, colors: ScrollFieldColors) -> Self {
         self.colors = Some(colors);
         self
     }
 
+    /// Adds the wheel to the interface.
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>) {
         ui.component(|ui| ui.key(self.count, |ui| self.build(ui)));

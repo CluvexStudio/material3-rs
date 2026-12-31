@@ -31,10 +31,16 @@ const TEXT: u32 = 0;
 const ACTION: u32 = 1;
 const CLOSE: u32 = 2;
 
+/// The time that a [`Snackbar`] stays visible.
+///
+/// The time is longer if the system settings ask for more time to read or to react.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SnackbarDuration {
+    /// 4 seconds.
     Short,
+    /// 10 seconds.
     Long,
+    /// Until it is dismissed or its action is chosen.
     Indefinite,
 }
 
@@ -48,15 +54,21 @@ impl SnackbarDuration {
     }
 }
 
+/// The colors of a [`Snackbar`].
 #[derive(Clone, Debug, PartialEq)]
 pub struct SnackbarColors {
+    /// The color of the container.
     pub container: Val<Color>,
+    /// The color of the message.
     pub content: Val<Color>,
+    /// The color of the label of the action.
     pub action: Val<Color>,
+    /// The color of the close button.
     pub close_button: Val<Color>,
 }
 
 impl SnackbarColors {
+    /// Returns the default colors in the color scheme `colors`.
     pub fn new(colors: &ColorScheme) -> Self {
         Self {
             container: colors.get(snackbar::CONTAINER_COLOR).into(),
@@ -67,6 +79,26 @@ impl SnackbarColors {
     }
 }
 
+/// A short message at the bottom of the screen, with an optional action.
+///
+/// Usually it is handed to [`Snackbars::show`], which shows one message after the other. A text
+/// converts into a snackbar without an action.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let messages = ui.snackbars();
+/// Button::text("Delete")
+///     .on_click(move || {
+///         let undo = || println!("restored");
+///         messages.show(Snackbar::new("Message deleted").action("Undo", undo));
+///     })
+///     .show(ui);
+/// # }
+/// ```
 #[derive(Clone)]
 #[must_use = "call `show` to add the snackbar, or hand it to `Snackbars::show`"]
 pub struct Snackbar {
@@ -88,6 +120,7 @@ impl<T: Into<Rc<str>>> From<T> for Snackbar {
 }
 
 impl Snackbar {
+    /// Creates a snackbar with a message.
     pub fn new(message: impl Into<Text>) -> Self {
         Self {
             message: message.into(),
@@ -104,49 +137,68 @@ impl Snackbar {
 
     setters!(modifier);
 
+    /// Sets the label of a button and the function that it calls.
+    ///
+    /// In a snackbar from [`Snackbars::show`] the button also closes the snackbar.
     pub fn action(mut self, label: impl Into<Rc<str>>, f: impl Fn() + 'static) -> Self {
         self.action = Some((label.into(), Rc::new(f)));
         self
     }
 
+    /// Places the action below the message, for long labels.
     #[doc(alias = "actionOnNewLine")]
     pub fn action_below(mut self) -> Self {
         self.action_below = true;
         self
     }
 
+    /// Adds a button that closes the snackbar.
     #[doc(alias = "withDismissAction")]
     pub fn close_button(mut self) -> Self {
         self.close_button = true;
         self
     }
 
+    /// Calls `f` when the snackbar is closed with the close button.
+    ///
+    /// In a snackbar from [`Snackbars::show`], `f` also runs when the time is over or
+    /// [`Snackbars::dismiss`] closes it, but not when the action is chosen.
     pub fn on_dismiss(mut self, f: impl Fn() + 'static) -> Self {
         self.on_dismiss = Some(Rc::new(f));
         self
     }
 
+    /// Sets how long a snackbar from [`Snackbars::show`] stays visible.
+    ///
+    /// The default is [`SnackbarDuration::Indefinite`] with an action and
+    /// [`SnackbarDuration::Short`] without one.
     pub fn duration(mut self, duration: SnackbarDuration) -> Self {
         self.duration = Some(duration);
         self
     }
 
+    /// Sets the colors. By default they follow from the theme.
     pub fn colors(mut self, colors: SnackbarColors) -> Self {
         self.colors = Some(colors);
         self
     }
 
+    /// Sets the shape. By default it follows from the theme.
     pub fn shape(mut self, shape: impl Into<Val<Shape>>) -> Self {
         self.shape = Some(shape.into());
         self
     }
 
+    /// Adds the snackbar to the interface at this place, where it stays.
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>) {
         let message = self.message.clone();
         ui.component(|ui| self.build(ui, None, |ui| message.show(ui)));
     }
 
+    /// Adds the snackbar with your own content instead of the message.
+    ///
+    /// The message is then only the name for screen readers.
     #[track_caller]
     pub fn show_with(self, ui: &mut Ui<'_>, content: impl FnOnce(&mut Ui<'_>)) {
         let message = self.message.text.clone();
@@ -229,6 +281,22 @@ fn arrange(cx: &mut MeasureCx<'_>, c: Constraints, below: bool) -> Size {
     Size::new(width, if below { top + height + BELOW_ACTION } else { height })
 }
 
+/// A queue of snackbars, of which one is visible at a time.
+///
+/// Get it with [`UiSnackbars::snackbars`]. It can be copied into event handlers.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// Snackbars::around(ui, |ui| {
+///     let messages = ui.snackbars();
+///     Button::filled("Save").on_click(move || messages.show("Saved")).show(ui);
+/// });
+/// # }
+/// ```
 #[doc(alias = "SnackbarHostState")]
 #[derive(Clone, Copy, PartialEq)]
 pub struct Snackbars {
@@ -286,7 +354,12 @@ impl Queue {
     }
 }
 
+/// Access to the [`Snackbars`] of the interface.
 pub trait UiSnackbars {
+    /// Returns the snackbars of the surrounding [`Snackbars::around`] or
+    /// [`Scaffold`](crate::Scaffold).
+    ///
+    /// If there are none, it returns a new queue, whose messages appear at its [`Snackbars::host`].
     #[track_caller]
     fn snackbars(&mut self) -> Snackbars;
 }
@@ -302,6 +375,7 @@ impl UiSnackbars for Ui<'_> {
 }
 
 impl Snackbars {
+    /// Adds `content` with a place for snackbars at its bottom edge.
     #[track_caller]
     pub fn around(ui: &mut Ui<'_>, content: impl FnOnce(&mut Ui<'_>)) {
         ui.component(|ui| {
@@ -313,6 +387,7 @@ impl Snackbars {
         });
     }
 
+    /// Adds a snackbar to the end of the queue. It appears when the ones before it are closed.
     pub fn show(self, snackbar: impl Into<Snackbar>) {
         let (snackbar, place) = (snackbar.into(), self.place);
         self.queue.update(|queue| {
@@ -321,6 +396,7 @@ impl Snackbars {
         });
     }
 
+    /// Closes the visible snackbar. If there is none, nothing happens.
     pub fn dismiss(self) {
         self.dismiss_if(|_| true);
     }
@@ -350,6 +426,10 @@ impl Snackbars {
         Self { place: place.peek(), ..self }
     }
 
+    /// Adds the place where the snackbars appear.
+    ///
+    /// It is only needed for a layout of your own. [`Snackbars::around`] and
+    /// [`Scaffold`](crate::Scaffold) have such a place.
     #[doc(alias = "SnackbarHost")]
     #[track_caller]
     pub fn host(self, ui: &mut Ui<'_>) {

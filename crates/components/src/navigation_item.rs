@@ -46,20 +46,27 @@ const LABEL_BELOW: u32 = 1;
 const LABEL_BESIDE: u32 = 2;
 const BADGE: u32 = 3;
 
+/// The place of the icon of a [`NavigationItem`] in relation to its label.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 #[doc(alias = "NavigationItemIconPosition")]
 pub enum IconPosition {
+    /// Above the label.
     #[default]
     Top,
+    /// In front of the label.
     Start,
 }
 
+/// The items of a navigation bar or rail that show their label.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 #[doc(alias = "alwaysShowLabel")]
 pub enum NavigationLabels {
+    /// All items.
     #[default]
     Always,
+    /// Only the selected item.
     Selected,
+    /// No item. The labels are then only names for screen readers.
     Never,
 }
 
@@ -85,19 +92,29 @@ impl Default for Kind {
     }
 }
 
+/// The colors of a [`NavigationItem`] in its states.
 #[derive(Clone, Debug, PartialEq)]
 pub struct NavigationItemColors {
+    /// The color of the shape behind the selected item.
     pub indicator: Color,
+    /// The color of the icon if the item is selected.
     pub selected_icon: Color,
+    /// The color of the label if the item is selected and the label is below the indicator.
     pub selected_label: Color,
+    /// The color of the label if the item is selected and the label is on the indicator.
     pub selected_label_on_indicator: Color,
+    /// The color of the icon.
     pub icon: Color,
+    /// The color of the label.
     pub label: Color,
+    /// The color of the icon if the item is disabled.
     pub disabled_icon: Color,
+    /// The color of the label if the item is disabled.
     pub disabled_label: Color,
 }
 
 impl NavigationItemColors {
+    /// Returns the default colors in the color scheme `colors`.
     pub fn new(colors: &ColorScheme) -> Self {
         let icon = colors.get(bar::ITEM_INACTIVE_ICON_COLOR);
         let label = colors.get(bar::ITEM_INACTIVE_LABEL_TEXT_COLOR);
@@ -131,6 +148,34 @@ impl NavigationItemColors {
     }
 }
 
+/// A destination in a [`NavigationBar`](crate::NavigationBar), a
+/// [`NavigationRail`](crate::NavigationRail), a [`NavigationDrawer`](crate::NavigationDrawer), a
+/// [`FloatingNavigationBar`](crate::FloatingNavigationBar) or a
+/// [`NavigationSuite`](crate::NavigationSuite).
+///
+/// The item takes the form that suits its surroundings.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let page = ui.remember(|| 0);
+/// NavigationBar::new().show(ui, |ui| {
+///     NavigationItem::new(icons::HOME, "Home")
+///         .selected_icon(icons::HOME.filled())
+///         .selected(page.get() == 0)
+///         .on_click(move || page.set(0))
+///         .show(ui);
+///     NavigationItem::new(icons::PERSON, "Profile")
+///         .selected_icon(icons::PERSON.filled())
+///         .selected(page.get() == 1)
+///         .on_click(move || page.set(1))
+///         .show(ui);
+/// });
+/// # }
+/// ```
 #[doc(alias = "NavigationBarItem")]
 #[doc(alias = "ShortNavigationBarItem")]
 #[doc(alias = "NavigationRailItem")]
@@ -151,6 +196,7 @@ pub struct NavigationItem {
 }
 
 impl NavigationItem {
+    /// Creates an item with an icon and a label.
     pub fn new(icon: impl ToIcon, label: impl Into<Rc<str>>) -> Self {
         Self {
             icon: icon.to_icon(),
@@ -166,25 +212,30 @@ impl NavigationItem {
         }
     }
 
+    /// Creates an item with a label and without an icon.
     pub fn text(label: impl Into<Rc<str>>) -> Self {
         Self::new(None::<IconSource>, label)
     }
 
+    /// Sets whether the item is the current destination. The default is `false`.
     pub fn selected(mut self, selected: bool) -> Self {
         self.selected = selected;
         self
     }
 
+    /// Sets the icon of the selected item, usually the filled form of the icon.
     pub fn selected_icon(mut self, icon: impl ToIcon) -> Self {
         self.selected_icon = icon.to_icon();
         self
     }
 
+    /// Sets a badge on the icon, for example the number of new messages.
     pub fn badge(mut self, badge: impl Into<Badge>) -> Self {
         self.badge = Some(badge.into());
         self
     }
 
+    /// Sets the colors. By default they follow from the theme.
     pub fn colors(mut self, colors: NavigationItemColors) -> Self {
         self.colors = Some(colors);
         self
@@ -192,11 +243,13 @@ impl NavigationItem {
 
     setters!(modifier enabled interaction on_click);
 
+    /// Adds the item to the interface.
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>) {
         ui.component(|ui| self.build(ui, None));
     }
 
+    /// Adds the item with your own content instead of the icon.
     #[track_caller]
     pub fn show_with(self, ui: &mut Ui<'_>, icon: impl FnOnce(&mut Ui<'_>)) {
         ui.component(|ui| self.build(ui, Some(Box::new(icon))));

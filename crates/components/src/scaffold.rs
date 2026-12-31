@@ -11,12 +11,17 @@ use crate::snackbar::UiSnackbars;
 use crate::surface::Surface;
 use crate::theme::Material;
 
+/// The place of the floating action button in a [`Scaffold`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum FabPosition {
+    /// At the start, above the bottom bar.
     Start,
+    /// In the middle, above the bottom bar.
     Center,
+    /// At the end, above the bottom bar.
     #[default]
     End,
+    /// At the end, over the bottom bar.
     EndOverlay,
 }
 
@@ -108,6 +113,29 @@ impl NestedScroll for Bars {
     }
 }
 
+/// The frame of a screen, with places for bars, a floating action button and snackbars.
+///
+/// The content fills the whole scaffold, also behind the bars. Their space is part of
+/// [`Ui::safe_area`] in the content, unless [`Scaffold::padded`] is set. The bars can follow the
+/// scrolling of the content with a [`BarScroll`].
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// Scaffold::new()
+///     .top_bar(|ui| TopAppBar::small("Notes").show(ui))
+///     .fab(|ui| Fab::new(icons::ADD, "New note").show(ui))
+///     .show(ui, |ui| {
+///         let edges = ui.safe_area();
+///         LazyList::column(20).padding(edges).show(ui, |ui, i| {
+///             ListItem::new(format!("Note {}", i + 1)).show(ui);
+///         });
+///     });
+/// # }
+/// ```
 #[must_use = "call `show` to add the scaffold"]
 pub struct Scaffold<'a> {
     top_bar: Option<Slot<'a>>,
@@ -128,6 +156,7 @@ impl Default for Scaffold<'_> {
 }
 
 impl<'a> Scaffold<'a> {
+    /// Creates a scaffold without bars.
     pub fn new() -> Self {
         Self {
             top_bar: None,
@@ -144,32 +173,44 @@ impl<'a> Scaffold<'a> {
 
     setters!(modifier);
     slots! {
+        /// Sets the bar at the top, usually a [`TopAppBar`](crate::TopAppBar).
         top_bar
+        /// Sets the bar at the bottom, for example a [`NavigationBar`](crate::NavigationBar).
         bottom_bar
+        /// Sets the content in the place for snackbars.
+        ///
+        /// By default the scaffold shows the messages of [`Snackbars`](crate::Snackbars) there.
         snackbar
+        /// Sets the floating action button. It keeps 16 dp from the edges and the bottom bar.
         fab
     }
 
+    /// Sets the place of the floating action button. The default is [`FabPosition::End`].
     pub fn fab_position(mut self, position: FabPosition) -> Self {
         self.fab_position = position;
         self
     }
 
+    /// Places the content between the bars instead of behind them.
     pub fn padded(mut self) -> Self {
         self.padded = true;
         self
     }
 
+    /// Sets the color of the container. By default it is the background color of the theme.
     pub fn color(mut self, color: impl Into<Val<Color>>) -> Self {
         self.color = Some(color.into());
         self
     }
 
+    /// Sets the color of the text and the icons. By default it follows from the color of the
+    /// container.
     pub fn content_color(mut self, color: impl Into<Val<Color>>) -> Self {
         self.content_color = Some(color.into());
         self
     }
 
+    /// Adds the scaffold to the interface. `content` is the content of the screen.
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>, content: impl FnOnce(&mut Ui<'_>)) {
         ui.component(|ui| self.build(ui, content));

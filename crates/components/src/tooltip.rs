@@ -32,13 +32,20 @@ const TITLE: u32 = 0;
 const TEXT: u32 = 1;
 const ACTION: u32 = 2;
 
+/// The side of an element at which its [`Tooltip`] appears.
+///
+/// If there is not enough space, the tooltip appears at the opposite side.
 #[doc(alias = "TooltipAnchorPosition")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum TooltipPosition {
+    /// Above the element.
     #[default]
     Above,
+    /// Below the element.
     Below,
+    /// Before the element in the direction of reading.
     Start,
+    /// Behind the element in the direction of reading.
     End,
 }
 
@@ -81,6 +88,9 @@ thread_local! {
     static OPEN: Cell<Option<TooltipState>> = const { Cell::new(None) };
 }
 
+/// Whether a [`Tooltip`] is open, for opening and closing it from code.
+///
+/// Only one tooltip is open at a time.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TooltipState {
     cause: State<Option<Cause>>,
@@ -88,20 +98,25 @@ pub struct TooltipState {
 }
 
 impl TooltipState {
+    /// Creates the state of a closed tooltip and remembers it at this place in the interface.
     #[track_caller]
     pub fn new(ui: &mut Ui<'_>) -> Self {
         Self { cause: ui.remember(|| None), entered: ui.remember(|| false) }
     }
 
+    /// Opens the tooltip for 1.5 seconds, or until it is dismissed if it is
+    /// [`persistent`](Tooltip::persistent).
     pub fn show(self) {
         self.open(Cause::Program);
     }
 
+    /// Closes the tooltip.
     pub fn dismiss(self) {
         self.cause.set(None);
         self.entered.set(false);
     }
 
+    /// Returns whether the tooltip is open.
     pub fn is_open(self) -> bool {
         self.cause.get().is_some()
     }
@@ -120,14 +135,19 @@ impl TooltipState {
     }
 }
 
+/// The colors of a [`Tooltip`].
 #[derive(Clone, Debug, PartialEq)]
 pub struct TooltipColors {
+    /// The color of the container.
     pub container: Val<Color>,
+    /// The color of the text and the icons.
     pub content: Val<Color>,
+    /// The color of the title.
     pub title: Val<Color>,
 }
 
 impl TooltipColors {
+    /// Returns the default colors of tooltips with a short text.
     pub fn plain(colors: &ColorScheme) -> Self {
         let content = colors.get(plain_tooltip::SUPPORTING_TEXT_COLOR);
         Self {
@@ -137,6 +157,7 @@ impl TooltipColors {
         }
     }
 
+    /// Returns the default colors of tooltips with [`Tooltip::rich`].
     pub fn rich(colors: &ColorScheme) -> Self {
         Self {
             container: colors.get(rich_tooltip::CONTAINER_COLOR).into(),
@@ -146,6 +167,35 @@ impl TooltipColors {
     }
 }
 
+/// A short explanation of an element.
+///
+/// It appears while the mouse is over the element or the element has the keyboard focus, and after
+/// a long press.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// Tooltip::new("Add to favorites").show(ui, |ui| {
+///     IconButton::standard(icons::FAVORITE, "Favorite").show(ui);
+/// });
+/// # }
+/// ```
+///
+/// A longer explanation with an action:
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// Tooltip::rich("Pages are saved while you write.")
+///     .title("Automatic saving")
+///     .action("Learn more", || println!("open the help"))
+///     .show(ui, |ui| ui.icon(icons::CLOUD_DONE));
+/// # }
+/// ```
 #[doc(alias = "TooltipBox")]
 #[doc(alias = "PlainTooltip")]
 #[doc(alias = "RichTooltip")]
@@ -168,6 +218,7 @@ pub struct Tooltip {
 }
 
 impl Tooltip {
+    /// Creates a tooltip with a short text.
     pub fn new(text: impl Into<Rc<str>>) -> Self {
         Self {
             rich: false,
@@ -187,31 +238,41 @@ impl Tooltip {
         }
     }
 
+    /// Creates a tooltip with a longer text, which can have a title and an action.
     pub fn rich(text: impl Into<Rc<str>>) -> Self {
         Self { rich: true, max_width: RICH_MAX_WIDTH, ..Self::new(text) }
     }
 
     setters!(modifier);
 
+    /// Sets the title. It only appears in tooltips created with [`Tooltip::rich`].
     pub fn title(mut self, title: impl Into<Rc<str>>) -> Self {
         self.title = Some(title.into());
         self
     }
 
+    /// Adds a button with a label. A click on it closes the tooltip and calls `f`.
+    ///
+    /// It only appears in tooltips created with [`Tooltip::rich`], and makes them
+    /// [`persistent`](Self::persistent).
     pub fn action(self, label: impl Into<Rc<str>>, f: impl Fn() + 'static) -> Self {
         self.action_button(Button::text(label).on_click(f))
     }
 
+    /// Adds a button of your own. See [`action`](Self::action).
     pub fn action_button(mut self, button: Button) -> Self {
         self.action = Some(button);
         self.persistent()
     }
 
+    /// Shows your own content instead of the text. The text is then only the name for screen
+    /// readers.
     pub fn content(mut self, content: impl Fn(&mut Ui<'_>) + 'static) -> Self {
         self.content = Some(Rc::new(content));
         self
     }
 
+    /// Keeps the tooltip open until the user dismisses it, for example with a click outside.
     #[doc(alias = "isPersistent")]
     #[doc(alias = "hasAction")]
     pub fn persistent(mut self) -> Self {
@@ -219,46 +280,58 @@ impl Tooltip {
         self
     }
 
+    /// Sets the state, with which code can open and close the tooltip.
     pub fn state(mut self, state: TooltipState) -> Self {
         self.state = Some(state);
         self
     }
 
+    /// Opens the tooltip only through its [`state`](Self::state), not through the mouse, the focus
+    /// or a long press.
     #[doc(alias = "enableUserInput")]
     pub fn manual(mut self) -> Self {
         self.manual = true;
         self
     }
 
+    /// Sets the side at which the tooltip appears. The default is [`TooltipPosition::Above`].
     pub fn position(mut self, position: TooltipPosition) -> Self {
         self.position = position;
         self
     }
 
+    /// Adds an arrow that points to the element, 16 dp wide and 8 dp high.
     pub fn caret(self) -> Self {
         self.caret_size(CARET.width, CARET.height)
     }
 
+    /// Adds an arrow of the given size in dp that points to the element.
     pub fn caret_size(mut self, width: f32, height: f32) -> Self {
         self.caret = Some(Size::new(width, height));
         self
     }
 
+    /// Sets the largest width in dp. The default is 200, and 320 for tooltips with
+    /// [`Tooltip::rich`].
     pub fn max_width(mut self, width: f32) -> Self {
         self.max_width = width;
         self
     }
 
+    /// Sets the colors. By default they follow from the theme.
     pub fn colors(mut self, colors: TooltipColors) -> Self {
         self.colors = Some(colors);
         self
     }
 
+    /// Sets the corners. By default they follow from the theme.
     pub fn shape(mut self, corners: impl Into<Corners>) -> Self {
         self.shape = Some(corners.into());
         self
     }
 
+    /// Adds the element that `anchor` creates, with this tooltip, and returns the result of
+    /// `anchor`.
     #[track_caller]
     pub fn show<R>(self, ui: &mut Ui<'_>, anchor: impl FnOnce(&mut Ui<'_>) -> R) -> R {
         ui.component(|ui| {

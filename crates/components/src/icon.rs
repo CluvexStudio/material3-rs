@@ -57,11 +57,15 @@ fn path(icon: &IconData) -> Path {
     })
 }
 
+/// What an [`Icon`] shows.
 #[doc(alias = "Painter")]
 #[derive(Clone, Debug, PartialEq)]
 pub enum IconSource {
+    /// A vector icon, drawn in the color of the icon.
     Symbol(IconData),
+    /// An image of which only the opacity counts, drawn in the color of the icon.
     Mask(Image),
+    /// An image in its own colors. Of the color of the icon, only the opacity applies.
     Picture(Image),
 }
 
@@ -96,7 +100,12 @@ impl From<Image> for IconSource {
     }
 }
 
+/// Anything that can be an icon: an [`IconData`], an [`Image`], an [`IconSource`], or an [`Option`]
+/// of them.
+///
+/// An [`Image`] becomes an [`IconSource::Mask`].
 pub trait ToIcon {
+    /// Returns the icon, or `None` for no icon.
     fn to_icon(self) -> Option<IconSource>;
 }
 
@@ -124,6 +133,7 @@ impl<T: ToIcon> ToIcon for Option<T> {
     }
 }
 
+/// Draws an icon in the middle of the canvas, as large as fits.
 pub fn draw_icon(c: &mut Canvas<'_>, icon: impl ToIcon, color: Color) {
     if let Some(icon) = icon.to_icon() {
         icon.draw(c, color);
@@ -154,6 +164,21 @@ fn draw_image(c: &mut Canvas<'_>, image: &Image, alpha: f32, tint: Option<Color>
     c.fill_rect(target, &Brush::Image { image, source, target, alpha, tint });
 }
 
+/// An icon.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// Icon::new(icons::FAVORITE.filled())
+///     .size(32.0)
+///     .tint(ui.colors().primary)
+///     .label("Favorite")
+///     .show(ui);
+/// # }
+/// ```
 #[derive(Clone)]
 #[must_use = "call `show` to add the icon"]
 pub struct Icon {
@@ -167,6 +192,7 @@ pub struct Icon {
 }
 
 impl Icon {
+    /// Creates an icon. With `None`, nothing is added.
     pub fn new(icon: impl ToIcon) -> Self {
         Self {
             icon: icon.to_icon(),
@@ -179,36 +205,45 @@ impl Icon {
         }
     }
 
+    /// Adds a modifier, for example for the size or the position. Several calls add up.
     pub fn modifier(mut self, modifier: Modifier) -> Self {
         self.modifier = self.modifier.then(modifier);
         self
     }
 
+    /// Sets the width and height in dp. By default they follow from the surrounding component.
     pub fn size(mut self, size: f32) -> Self {
         self.size = Some(size);
         self
     }
 
+    /// Sets the color. By default it follows from the surrounding component.
     pub fn tint(mut self, tint: impl Into<Val<Color>>) -> Self {
         self.tint = Some(tint.into());
         self
     }
 
+    /// Sets how far the icon is filled, from 0.0 to 1.0. It only affects the symbols in
+    /// [`icons`](crate::icons).
     pub fn fill(mut self, fill: impl Into<Val<f32>>) -> Self {
         self.fill = Some(fill.into());
         self
     }
 
+    /// Sets the thickness of the lines, from 100.0 to 700.0. It only affects the symbols in
+    /// [`icons`](crate::icons).
     pub fn weight(mut self, weight: impl Into<Val<f32>>) -> Self {
         self.weight = Some(weight.into());
         self
     }
 
+    /// Sets the name that screen readers announce. Without it, they skip the icon.
     pub fn label(mut self, label: impl Into<Rc<str>>) -> Self {
         self.label = Some(label.into());
         self
     }
 
+    /// Adds the icon to the interface.
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>) {
         let Self { icon, mut modifier, size, tint, fill, weight, label } = self;

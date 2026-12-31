@@ -26,6 +26,22 @@ const ARROW_SIZE: f32 = 5.0;
 const ARROW_LAG: f32 = 0.018 * TAU;
 const WEAK: f32 = 0.3;
 
+/// A container that loads its content again when the user pulls it down.
+///
+/// The content has to scroll vertically.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let is_loading = ui.remember(|| false);
+/// PullToRefresh::new(is_loading.get()).on_refresh(move || is_loading.set(true)).show(ui, |ui| {
+///     LazyList::column(20).show(ui, |ui, i| ListItem::new(format!("Message {i}")).show(ui));
+/// });
+/// # }
+/// ```
 #[must_use = "call `show` to add the content"]
 #[doc(alias = "PullToRefreshBox")]
 pub struct PullToRefresh<'a> {
@@ -37,6 +53,7 @@ pub struct PullToRefresh<'a> {
 }
 
 impl<'a> PullToRefresh<'a> {
+    /// Creates the container. While `refreshing` is `true`, the indicator stays visible.
     pub fn new(refreshing: bool) -> Self {
         Self {
             on_refresh: None,
@@ -55,41 +72,57 @@ impl<'a> PullToRefresh<'a> {
 
     setters!(modifier);
 
+    /// Calls `f` when the content is pulled far enough and let go. It does not run while
+    /// refreshing.
+    ///
+    /// The application then sets `refreshing` until the new content is there.
     pub fn on_refresh(mut self, f: impl Fn() + 'static) -> Self {
         self.on_refresh = Some(Rc::new(f));
         self
     }
 
+    /// Sets whether the content can be pulled. The default is `true`.
     pub fn enabled(mut self, enabled: bool) -> Self {
         self.enabled = enabled;
         self
     }
 
+    /// Shows a [`LoadingIndicator`] with changing shapes instead of a circle.
     pub fn loading_indicator(mut self) -> Self {
         self.usual.morphing = true;
         self
     }
 
+    /// Sets the color of the indicator. By default it follows from the theme.
     pub fn color(mut self, color: impl Into<Val<Color>>) -> Self {
         self.usual.color = Some(color.into());
         self
     }
 
+    /// Sets the color of the container of the indicator. By default it follows from the theme.
     pub fn container_color(mut self, color: impl Into<Val<Color>>) -> Self {
         self.usual.container_color = Some(color.into());
         self
     }
 
+    /// Sets how far the indicator has to be pulled in dp. The default is 80 dp.
+    ///
+    /// The finger moves twice as far as the indicator.
     pub fn threshold(mut self, distance: f32) -> Self {
         self.usual.threshold = distance;
         self
     }
 
+    /// Sets your own indicator, which is placed over the content.
+    ///
+    /// It receives how far the content is pulled: 0.0 at rest, 1.0 at the threshold and at most
+    /// 2.0. While refreshing the value is 1.0.
     pub fn indicator(mut self, indicator: impl FnOnce(&mut Ui<'_>, Val<f32>) + 'a) -> Self {
         self.other = Some(Box::new(indicator));
         self
     }
 
+    /// Adds the container with its content to the interface.
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>, content: impl FnOnce(&mut Ui<'_>)) {
         ui.component(|ui| self.build(ui, content));

@@ -181,6 +181,9 @@ impl TrackLook {
     }
 }
 
+/// The track of a slider, which the function of [`Slider::track`](crate::Slider::track) draws.
+///
+/// Positions are distances from the start of the track in dp, in the direction of the slider.
 #[derive(Clone, Copy)]
 pub struct SliderTrack<'a> {
     pub(crate) look: &'a TrackLook,
@@ -191,18 +194,24 @@ pub struct SliderTrack<'a> {
 }
 
 impl SliderTrack<'_> {
+    /// Returns the length in dp.
     pub fn length(&self) -> f32 {
         self.rail.length
     }
 
+    /// Returns the thickness in dp.
     pub fn thickness(&self) -> f32 {
         self.rail.thickness
     }
 
+    /// Returns the positions between which the track is active, up to the middle of the thumb.
     pub fn active(&self) -> Range<f32> {
         self.active[0]..self.active[1]
     }
 
+    /// Returns the visible parts of the track, and whether each of them is active.
+    ///
+    /// They leave out the gaps around the thumbs. Empty parts are missing.
     #[doc(alias = "thumbTrackGapSize")]
     pub fn parts(&self) -> impl Iterator<Item = (Range<f32>, bool)> {
         let before = self.low.map(|[end, _]| (0.0..end, false));
@@ -212,6 +221,7 @@ impl SliderTrack<'_> {
         parts.filter(|(part, _)| part.end > part.start)
     }
 
+    /// Returns the positions of the ticks, including both ends. Without steps there are none.
     #[doc(alias = "tickFractions")]
     pub fn ticks(&self) -> impl DoubleEndedIterator<Item = f32> + ExactSizeIterator {
         let Rail { corner, length, .. } = self.rail;
@@ -221,18 +231,22 @@ impl SliderTrack<'_> {
         (0..count).map(tick)
     }
 
+    /// Returns the area on the canvas that a part of the track covers.
     pub fn rect(&self, part: Range<f32>) -> Rect {
         self.rail.part(self.rail.start + part.start, self.rail.start + part.end)
     }
 
+    /// Returns the color of the active or the inactive part.
     pub fn color(&self, active: bool) -> Color {
         self.look.paints.of(active)[0]
     }
 
+    /// Returns the color of ticks on the active or the inactive part.
     pub fn tick_color(&self, active: bool) -> Color {
         self.look.paints.of(active)[1]
     }
 
+    /// Draws the usual track, for example below something of your own.
     pub fn draw(&self, c: &mut Canvas<'_>) {
         let Self { low, high, .. } = *self;
         let Rail { corner: outside, length, .. } = self.rail;

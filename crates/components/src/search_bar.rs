@@ -50,15 +50,22 @@ const BACK_SCALE: f32 = 0.9;
 const BACK_MARGIN: f32 = 8.0;
 const BACK_MAX_Y: f32 = 24.0;
 
+/// The colors of a [`SearchBar`].
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SearchBarColors {
+    /// The color of the bar, and of the results if they are docked or divided from the bar by a
+    /// line.
     pub container: Color,
+    /// The color behind the bar and the results if they fill the window without a dividing line.
     pub background: Color,
+    /// The color of the line between the bar and the results. See [`SearchBar::divided`].
     pub divider: Color,
+    /// The colors of the text field.
     pub field: TextFieldColors,
 }
 
 impl SearchBarColors {
+    /// Returns the default colors in the color scheme `c`.
     pub fn new(c: &ColorScheme) -> Self {
         let field = TextFieldColors::filled(c);
         let with = |key, disabled: FieldColor| FieldColor {
@@ -84,6 +91,27 @@ impl SearchBarColors {
 
 type Part<'a> = Rc<dyn Fn(&mut Ui<'_>) + 'a>;
 
+/// A bar for a search text that opens a view with results.
+///
+/// The bar opens when it is clicked or the user types. In windows narrower than 600 dp or lower
+/// than 480 dp the results fill the window, in others they appear docked below the bar.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let (text, is_open) = (ui.text_state(""), ui.remember(|| false));
+/// SearchBar::new(text, is_open).placeholder("Search cities").show(ui, move |ui| {
+///     for city in ["Berlin", "Lisbon", "Oslo"] {
+///         if text.with(|text| city.contains(text)) {
+///             ui.key(city, |ui| ListItem::new(city).show(ui));
+///         }
+///     }
+/// });
+/// # }
+/// ```
 #[doc(alias = "ExpandedFullScreenSearchBar")]
 #[doc(alias = "ExpandedFullScreenContainedSearchBar")]
 #[doc(alias = "ExpandedDockedSearchBar")]
@@ -110,6 +138,10 @@ pub struct SearchBar<'a> {
 }
 
 impl<'a> SearchBar<'a> {
+    /// Creates a search bar with the state of its text and whether the results are open.
+    ///
+    /// The bar sets `open` itself. Set it to `false` to close the results, for example after a
+    /// choice.
     pub fn new(text: TextState, open: State<bool>) -> Self {
         Self {
             text,
@@ -133,72 +165,95 @@ impl<'a> SearchBar<'a> {
 
     setters!(modifier enabled);
 
+    /// Makes the results fill the window, whatever its size is.
     pub fn full_screen(mut self) -> Self {
         self.full_screen = Some(true);
         self
     }
 
+    /// Shows the results below the bar, whatever the size of the window is.
     #[doc(alias = "DockedSearchBar")]
     pub fn docked(mut self) -> Self {
         self.full_screen = Some(false);
         self
     }
 
+    /// Shows the bar and the results in one container with a line between them.
+    ///
+    /// By default they are separate containers.
     pub fn divided(mut self) -> Self {
         self.divided = true;
         self
     }
 
+    /// Sets the text that an empty bar shows. The default is the word for "Search" in the current
+    /// language.
     pub fn placeholder(mut self, placeholder: impl Into<Rc<str>>) -> Self {
         self.placeholder = Some(placeholder.into());
         self
     }
 
+    /// Sets the icon in front of the text. The default is a magnifying glass.
+    ///
+    /// While the results are open, a button to go back takes its place.
     pub fn leading_icon(mut self, icon: impl ToIcon) -> Self {
         self.leading_icon = icon.to_icon();
         self
     }
 
+    /// Sets the content in front of the text, also while the results are open.
+    ///
+    /// It takes precedence over [`leading_icon`](Self::leading_icon).
     pub fn leading(mut self, content: impl Fn(&mut Ui<'_>) + 'a) -> Self {
         self.leading = Some(Rc::new(content));
         self
     }
 
+    /// Sets the content behind the text.
     pub fn trailing(mut self, content: impl Fn(&mut Ui<'_>) + 'a) -> Self {
         self.trailing = Some(Rc::new(content));
         self
     }
 
+    /// Changes the text field, for options that the search bar does not have itself.
+    ///
+    /// `f` runs for the field of the bar and for the one above the results.
     pub fn field(mut self, f: impl Fn(TextField<'a>) -> TextField<'a> + 'a) -> Self {
         self.field = Some(Box::new(f));
         self
     }
 
+    /// Calls `f` with the text when the enter key is pressed.
     pub fn on_search(mut self, f: impl Fn(&str) + 'static) -> Self {
         self.on_search = Some(Rc::new(f));
         self
     }
 
+    /// Sets the height of the shadow in dp. The default is 0 dp.
     pub fn elevation(mut self, elevation: f32) -> Self {
         self.elevation = elevation;
         self
     }
 
+    /// Sets the shape of the bar. By default its ends are round.
     pub fn shape(mut self, shape: impl Into<Shape>) -> Self {
         self.shape = Some(shape.into());
         self
     }
 
+    /// Sets the shape of docked results. By default it follows from the theme.
     pub fn docked_shape(mut self, shape: impl Into<Shape>) -> Self {
         self.docked_shape = Some(shape.into());
         self
     }
 
+    /// Sets the colors. By default they follow from the theme.
     pub fn colors(mut self, colors: SearchBarColors) -> Self {
         self.colors = Some(colors);
         self
     }
 
+    /// Adds the search bar to the interface. `results` is the content of the view that it opens.
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>, results: impl FnOnce(&mut Ui<'_>) + 'a) {
         ui.component(|ui| self.build(ui, None, results));
@@ -624,16 +679,23 @@ impl Measure for Uncovered {
     }
 }
 
+/// The colors of an [`AppBarWithSearch`].
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct AppBarWithSearchColors {
+    /// The color of the container.
     pub container: Color,
+    /// The color of the container while content is behind it.
     pub scrolled_container: Color,
+    /// The color of the search bar while content is behind the app bar.
     pub scrolled_search_bar: Color,
+    /// The color of the navigation icon.
     pub navigation_icon: Color,
+    /// The color of the actions.
     pub actions: Color,
 }
 
 impl AppBarWithSearchColors {
+    /// Returns the default colors in the color scheme `c`.
     pub fn new(c: &ColorScheme) -> Self {
         Self {
             container: c.get(app_bar::CONTAINER_COLOR),
@@ -650,6 +712,21 @@ const BAR_PADDING: [f32; 2] = [8.0, 4.0];
 const ADAPTIVE_WIDTH: f32 = 312.0;
 const ADAPTIVE_PART: f32 = 0.5;
 
+/// A bar at the top of a screen with a [`SearchBar`] between a navigation icon and actions.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let (text, is_open) = (ui.text_state(""), ui.remember(|| false));
+/// AppBarWithSearch::new(SearchBar::new(text, is_open).placeholder("Search mail"))
+///     .navigation_icon(|ui| IconButton::standard(icons::MENU, "Menu").show(ui))
+///     .actions(|ui| IconButton::standard(icons::PERSON, "Account").show(ui))
+///     .show(ui, |ui| ui.text("No recent searches"));
+/// # }
+/// ```
 #[doc(alias = "TopSearchBar")]
 #[must_use = "call `show` to add the bar"]
 pub struct AppBarWithSearch<'a> {
@@ -666,6 +743,7 @@ pub struct AppBarWithSearch<'a> {
 }
 
 impl<'a> AppBarWithSearch<'a> {
+    /// Creates an app bar around `search`.
     pub fn new(search: SearchBar<'a>) -> Self {
         Self {
             search,
@@ -684,42 +762,56 @@ impl<'a> AppBarWithSearch<'a> {
     setters!(modifier);
 
     slots! {
+        /// Sets the content at the start of the bar, usually an [`IconButton`].
         navigation_icon
+        /// Sets the content at the end of the bar, usually several [`IconButton`]s.
         actions
     }
 
+    /// Sets the place of the search bar if there is more space than it needs. The default is
+    /// [`Cross::CENTER`].
     pub fn align(mut self, align: Cross) -> Self {
         self.align = align;
         self
     }
 
+    /// Makes the search bar half as wide as the free space, but at least 312 dp and at most `max`
+    /// dp.
     #[doc(alias = "SearchBarWidth")]
     pub fn adaptive_width(mut self, max: f32) -> Self {
         self.adaptive_width = Some(max);
         self
     }
 
+    /// Sets additional space around the content. By default there is none but the safe area.
     pub fn padding(mut self, padding: impl Into<Insets>) -> Self {
         self.padding = padding.into();
         self
     }
 
+    /// Sets the colors. By default they follow from the theme.
     pub fn colors(mut self, colors: AppBarWithSearchColors) -> Self {
         self.colors = Some(colors);
         self
     }
 
+    /// Sets how the bar reacts when the content of the [`Scaffold`](crate::Scaffold) scrolls.
     #[doc(alias = "SearchBarScrollBehavior")]
     pub fn scroll(mut self, scroll: BarScroll) -> Self {
         self.scroll = Some(scroll);
         self
     }
 
+    /// Sets whether content is behind the bar, which changes its colors.
+    ///
+    /// It takes precedence over what [`scroll`](Self::scroll) reports.
     pub fn scrolled(mut self, scrolled: impl Into<Val<bool>>) -> Self {
         self.scrolled = Some(scrolled.into());
         self
     }
 
+    /// Adds the bar to the interface. `results` is the content of the view that the search bar
+    /// opens.
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>, results: impl FnOnce(&mut Ui<'_>) + 'a) {
         ui.component(|ui| self.build(ui, results));

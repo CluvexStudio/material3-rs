@@ -17,17 +17,25 @@ use crate::surface::Surface;
 use crate::text::Text;
 use crate::theme::Material;
 
+/// The colors of a [`TopAppBar`].
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TopAppBarColors {
+    /// The color of the container.
     pub container: Color,
+    /// The color of the container while content is behind it or the bar is collapsed.
     pub scrolled_container: Color,
+    /// The color of the navigation icon.
     pub navigation_icon: Color,
+    /// The color of the title.
     pub title: Color,
+    /// The color of the subtitle.
     pub subtitle: Color,
+    /// The color of the actions.
     pub actions: Color,
 }
 
 impl TopAppBarColors {
+    /// Returns the default colors in the color scheme `c`.
     pub fn new(c: &ColorScheme) -> Self {
         Self {
             container: c.get(app_bar::CONTAINER_COLOR),
@@ -52,6 +60,36 @@ struct LowerRow {
     lines: usize,
 }
 
+/// A bar at the top of a screen with its title, a navigation icon and actions.
+///
+/// Usually it is the [`Scaffold::top_bar`](crate::Scaffold::top_bar) of a screen. The bar keeps
+/// clear of the safe area.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// TopAppBar::small("Inbox")
+///     .navigation_icon(|ui| IconButton::standard(icons::MENU, "Menu").show(ui))
+///     .actions(|ui| IconButton::standard(icons::SEARCH, "Search").show(ui))
+///     .show(ui);
+/// # }
+/// ```
+///
+/// A large bar that becomes small when the content scrolls:
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let scroll = BarScroll::exit_until_collapsed(ui);
+/// Scaffold::new()
+///     .top_bar(|ui| TopAppBar::large_flexible("Inbox").scroll(scroll).show(ui))
+///     .show(ui, |ui| ui.text("No messages"));
+/// # }
+/// ```
 #[doc(alias = "CenterAlignedTopAppBar")]
 #[doc(alias = "MediumTopAppBar")]
 #[doc(alias = "LargeTopAppBar")]
@@ -92,10 +130,12 @@ impl<'a> TopAppBar<'a> {
         }
     }
 
+    /// Creates a bar with one row, 64 dp high.
     pub fn small(title: impl Into<Rc<str>>) -> Self {
         Self::new(title, None)
     }
 
+    /// Creates a bar with a title of medium size in a second row, 112 dp high.
     pub fn medium(title: impl Into<Rc<str>>) -> Self {
         let lower = LowerRow {
             height: [app_bar_medium::CONTAINER_HEIGHT; 2],
@@ -106,6 +146,7 @@ impl<'a> TopAppBar<'a> {
         Self::new(title, Some(lower))
     }
 
+    /// Creates a bar with a large title in a second row, 152 dp high.
     pub fn large(title: impl Into<Rc<str>>) -> Self {
         let lower = LowerRow {
             height: [app_bar_large::CONTAINER_HEIGHT; 2],
@@ -116,6 +157,9 @@ impl<'a> TopAppBar<'a> {
         Self::new(title, Some(lower))
     }
 
+    /// Creates a bar like [`medium`](Self::medium) whose title can have several lines.
+    ///
+    /// The bar is 112 dp high, or 136 dp with a subtitle, and grows with the title.
     #[doc(alias = "MediumFlexibleTopAppBar")]
     pub fn medium_flexible(title: impl Into<Rc<str>>) -> Self {
         use app_bar_medium_flexible as t;
@@ -128,6 +172,9 @@ impl<'a> TopAppBar<'a> {
         Self::new(title, Some(lower))
     }
 
+    /// Creates a bar like [`large`](Self::large) whose title can have several lines.
+    ///
+    /// The bar is 120 dp high, or 152 dp with a subtitle, and grows with the title.
     #[doc(alias = "LargeFlexibleTopAppBar")]
     pub fn large_flexible(title: impl Into<Rc<str>>) -> Self {
         use app_bar_large_flexible as t;
@@ -142,57 +189,76 @@ impl<'a> TopAppBar<'a> {
 
     setters!(modifier);
     slots! {
+        /// Sets the content at the start of the bar, usually an [`IconButton`](crate::IconButton).
         navigation_icon
+        /// Sets the content at the end of the bar, usually several
+        /// [`IconButton`](crate::IconButton)s.
         actions
     }
 
+    /// Sets the text below the title.
     pub fn subtitle(mut self, subtitle: impl Into<Rc<str>>) -> Self {
         self.subtitle = Some(subtitle.into());
         self
     }
 
+    /// Centers the title and the subtitle.
     pub fn centered(mut self) -> Self {
         self.centered = true;
         self
     }
 
+    /// Sets the height of the whole bar in dp, without the safe area.
     #[doc(alias = "expandedHeight")]
     pub fn height(mut self, height: f32) -> Self {
         self.height = Some(height);
         self
     }
 
+    /// Sets the height of the first row of a bar with two rows in dp. The default is 64 dp.
     pub fn collapsed_height(mut self, height: f32) -> Self {
         self.collapsed_height = height;
         self
     }
 
+    /// Sets additional space around the content. By default there is none but the safe area.
     pub fn padding(mut self, padding: impl Into<Insets>) -> Self {
         self.padding = padding.into();
         self
     }
 
+    /// Sets the colors. By default they follow from the theme.
     pub fn colors(mut self, colors: TopAppBarColors) -> Self {
         self.colors = Some(colors);
         self
     }
 
+    /// Sets how the bar reacts when the content of the [`Scaffold`](crate::Scaffold) scrolls.
     #[doc(alias = "scrollBehavior")]
     pub fn scroll(mut self, scroll: BarScroll) -> Self {
         self.scroll = Some(scroll);
         self
     }
 
+    /// Sets whether content is behind the bar, which changes its color.
+    ///
+    /// It takes precedence over what [`scroll`](Self::scroll) reports. A bar with two rows that
+    /// collapses ignores it, since its color depends on how far it is collapsed.
     pub fn scrolled(mut self, scrolled: impl Into<Val<bool>>) -> Self {
         self.scrolled = Some(scrolled.into());
         self
     }
 
+    /// Adds the bar to the interface.
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>) {
         ui.component(|ui| self.build(ui, None));
     }
 
+    /// Adds the bar with your own content instead of the title.
+    ///
+    /// `title` receives `true` for the second row of the bar and `false` for the first. It runs for
+    /// both if the bar collapses. The text of the title is then only the name for screen readers.
     #[track_caller]
     pub fn show_with(self, ui: &mut Ui<'_>, title: impl Fn(&mut Ui<'_>, bool)) {
         ui.component(|ui| self.build(ui, Some(&title)));
@@ -395,6 +461,22 @@ impl Measure for BarRow {
     }
 }
 
+/// A bar at the bottom of a screen with actions and an optional floating action button.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// BottomAppBar::new()
+///     .fab(|ui| Fab::new(icons::ADD, "New note").show(ui))
+///     .show(ui, |ui| {
+///         IconButton::standard(icons::SEARCH, "Search").show(ui);
+///         IconButton::standard(icons::DELETE, "Delete").show(ui);
+///     });
+/// # }
+/// ```
 #[doc(alias = "FlexibleBottomAppBar")]
 #[doc(alias = "docked toolbar")]
 #[must_use = "call `show` to add the bar"]
@@ -418,6 +500,7 @@ impl Default for BottomAppBar<'_> {
 }
 
 impl<'a> BottomAppBar<'a> {
+    /// Creates a bar that is 80 dp high, with the actions at the start.
     pub fn new() -> Self {
         Self {
             height: bottom_app_bar::CONTAINER_HEIGHT,
@@ -431,6 +514,7 @@ impl<'a> BottomAppBar<'a> {
         }
     }
 
+    /// Creates a bar that is 64 dp high, with the actions spread over its width.
     pub fn flexible() -> Self {
         use docked_toolbar as t;
         Self {
@@ -441,45 +525,57 @@ impl<'a> BottomAppBar<'a> {
         }
     }
 
+    /// An arrangement for [`arrange`](Self::arrange) that centers the actions with fixed spaces
+    /// between them.
     #[doc(alias = "FlexibleFixedHorizontalArrangement")]
     pub const FIXED: Arrange = Arrange::Spaced(docked_toolbar::CONTAINER_MAX_SPACING, 0.0);
 
     setters!(modifier);
     slots! {
+        /// Sets the floating action button at the end of the bar.
         fab
     }
 
+    /// Sets the height in dp, without the safe area.
     pub fn height(mut self, height: f32) -> Self {
         self.height = height;
         self
     }
 
+    /// Sets how the actions share the width. The default is [`Arrange::START`], and
+    /// [`Arrange::SpaceBetween`] for [`flexible`](Self::flexible) bars.
     pub fn arrange(mut self, arrange: Arrange) -> Self {
         self.arrange = arrange;
         self
     }
 
+    /// Sets the space around the content.
     pub fn padding(mut self, padding: impl Into<Insets>) -> Self {
         self.padding = padding.into();
         self
     }
 
+    /// Sets the color of the container. By default it follows from the theme.
     pub fn color(mut self, color: impl Into<Val<Color>>) -> Self {
         self.color = Some(color.into());
         self
     }
 
+    /// Sets the color of the text and the icons. By default it follows from the color of the
+    /// container.
     pub fn content_color(mut self, color: impl Into<Val<Color>>) -> Self {
         self.content_color = Some(color.into());
         self
     }
 
+    /// Sets how the bar reacts when the content of the [`Scaffold`](crate::Scaffold) scrolls.
     #[doc(alias = "scrollBehavior")]
     pub fn scroll(mut self, scroll: BarScroll) -> Self {
         self.scroll = Some(scroll);
         self
     }
 
+    /// Adds the bar to the interface.
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>, actions: impl FnOnce(&mut Ui<'_>)) {
         ui.component(|ui| self.build(ui, actions));

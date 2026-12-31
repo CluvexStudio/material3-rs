@@ -8,6 +8,23 @@ use crate::theme::Material;
 
 const VERTICAL_SPACE: f32 = (t::HORIZONTAL_CONTAINER_HEIGHT - FLOATING_MIN_SIZE.height) / 2.0;
 
+/// A navigation bar with round ends that floats over the content.
+///
+/// It is as wide as its items.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let bottom = Modifier::new().align(Align::BOTTOM_CENTER).padding_all(16.0);
+/// FloatingNavigationBar::new().modifier(bottom).show(ui, |ui| {
+///     NavigationItem::new(icons::HOME, "Home").selected(true).show(ui);
+///     NavigationItem::new(icons::SEARCH, "Search").show(ui);
+/// });
+/// # }
+/// ```
 #[must_use = "call `show` to add the bar"]
 pub struct FloatingNavigationBar {
     icon_position: IconPosition,
@@ -25,6 +42,7 @@ impl Default for FloatingNavigationBar {
 }
 
 impl FloatingNavigationBar {
+    /// Creates a floating bar.
     pub fn new() -> Self {
         Self {
             icon_position: IconPosition::Top,
@@ -36,26 +54,34 @@ impl FloatingNavigationBar {
         }
     }
 
+    /// Sets the place of the icons. The default is [`IconPosition::Top`].
     pub fn icon_position(mut self, position: IconPosition) -> Self {
         self.icon_position = position;
         self
     }
 
+    /// Sets which items show their label. The default is [`NavigationLabels::Always`].
     pub fn labels(mut self, labels: NavigationLabels) -> Self {
         self.labels = labels;
         self
     }
 
+    /// Sets the color of the container. By default it follows from the theme.
     pub fn color(mut self, color: impl Into<Val<Color>>) -> Self {
         self.color = Some(color.into());
         self
     }
 
+    /// Sets the color of the text and the icons. By default it follows from the color of the
+    /// container.
+    ///
+    /// A [`NavigationItem`](crate::NavigationItem) has colors of its own.
     pub fn content_color(mut self, color: impl Into<Val<Color>>) -> Self {
         self.content_color = Some(color.into());
         self
     }
 
+    /// Sets the height of the shadow in dp. The default is 6 dp.
     pub fn elevation(mut self, elevation: impl Into<Val<f32>>) -> Self {
         self.elevation = elevation.into();
         self
@@ -63,6 +89,7 @@ impl FloatingNavigationBar {
 
     setters!(modifier);
 
+    /// Adds the bar to the interface. `items` adds every [`NavigationItem`](crate::NavigationItem).
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>, items: impl FnOnce(&mut Ui<'_>)) {
         ui.component(|ui| {

@@ -17,24 +17,41 @@ const CHECK: [Point; 3] = [Point::new(0.25, 0.5), Point::new(0.4, 0.65), Point::
 const LINE: [Point; 3] = [Point::new(0.25, 0.5), Point::new(0.5, 0.5), Point::new(0.75, 0.5)];
 const VANISH: Motion = Motion::tween(0.0, Easing::Linear).delayed(0.1);
 
+/// The colors of a [`Checkbox`] in its states.
+///
+/// The checked colors also apply to the mixed state.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CheckboxColors {
+    /// The color of the box if it is checked.
     pub checked_box: Color,
+    /// The color of the border if the box is checked.
     pub checked_border: Color,
+    /// The color of the mark if the box is checked.
     pub checked_mark: Color,
+    /// The color of the box if it is not checked.
     pub unchecked_box: Color,
+    /// The color of the border if the box is not checked.
     pub unchecked_border: Color,
+    /// The color to which the mark fades when the box is no longer checked.
     pub unchecked_mark: Color,
+    /// The color of the box if it is disabled and checked.
     pub disabled_checked_box: Color,
+    /// The color of the border if the box is disabled and checked.
     pub disabled_checked_border: Color,
+    /// The color of the box if it is disabled and not checked.
     pub disabled_unchecked_box: Color,
+    /// The color of the border if the box is disabled and not checked.
     pub disabled_unchecked_border: Color,
+    /// The color of the box if it is disabled and in the mixed state.
     pub disabled_mixed_box: Color,
+    /// The color of the border if the box is disabled and in the mixed state.
     pub disabled_mixed_border: Color,
+    /// The color of the mark if the box is disabled.
     pub disabled_mark: Color,
 }
 
 impl CheckboxColors {
+    /// Returns the default colors in the color scheme `c`.
     pub fn new(c: &ColorScheme) -> Self {
         let checked = c.get(t::SELECTED_CONTAINER_COLOR);
         let disabled = c
@@ -73,6 +90,24 @@ impl CheckboxColors {
     }
 }
 
+/// A box that can be checked, for choices that do not depend on each other.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let is_accepted = ui.remember(|| false);
+/// Row::new().align(Cross::CENTER).show(ui, |ui| {
+///     Checkbox::new(is_accepted.get())
+///         .label("Accept the terms")
+///         .on_change(move |on| is_accepted.set(on))
+///         .show(ui);
+///     ui.text("Accept the terms");
+/// });
+/// # }
+/// ```
 #[doc(alias = "TriStateCheckbox")]
 #[derive(Clone)]
 #[must_use = "call `show` to add the checkbox"]
@@ -89,6 +124,10 @@ pub struct Checkbox {
 }
 
 impl Checkbox {
+    /// Creates a checkbox. The state is a `bool` or a [`Toggle`].
+    ///
+    /// [`Toggle::Mixed`] shows a line, for a box that stands for several others of which only some
+    /// are checked. A click on it reports `true`.
     pub fn new(state: impl Into<Toggle>) -> Self {
         Self {
             state: state.into(),
@@ -105,21 +144,25 @@ impl Checkbox {
 
     setters!(modifier label enabled interaction on_change);
 
+    /// Sets the colors. By default they follow from the theme.
     pub fn colors(mut self, colors: CheckboxColors) -> Self {
         self.colors = Some(colors);
         self
     }
 
+    /// Sets the line with which the mark is drawn. By default it is 2 dp wide with square ends.
     pub fn mark_stroke(mut self, stroke: Stroke) -> Self {
         self.mark_stroke = Some(stroke);
         self
     }
 
+    /// Sets the width of the border in dp. The default is 2.
     pub fn border_width(mut self, width: f32) -> Self {
         self.border_width = Some(width);
         self
     }
 
+    /// Adds the checkbox to the interface.
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>) {
         ui.component(|ui| {

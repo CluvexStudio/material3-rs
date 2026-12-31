@@ -14,15 +14,25 @@ use crate::text_menu::text_menu;
 use crate::typography::Typography;
 use crate::window_class::WindowClass;
 
+/// The corner sizes of the theme, from slightly rounded to very round.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Shapes {
+    /// The corners of the smallest elements, such as text fields and menus. The default is 4 dp.
     pub extra_small: Corners,
+    /// The corners of small elements, such as chips. The default is 8 dp.
     pub small: Corners,
+    /// The corners of elements of medium size, such as cards. The default is 12 dp.
     pub medium: Corners,
+    /// The corners of large elements, such as floating action buttons. The default is 16 dp.
     pub large: Corners,
+    /// Corners that are slightly rounder than [`large`](Self::large). The default is 20 dp.
     pub large_increased: Corners,
+    /// The corners of very large elements, such as dialogs and sheets. The default is 28 dp.
     pub extra_large: Corners,
+    /// Corners that are slightly rounder than [`extra_large`](Self::extra_large). The default is 32
+    /// dp.
     pub extra_large_increased: Corners,
+    /// The largest corners that are not a full circle. The default is 48 dp.
     pub extra_extra_large: Corners,
 }
 
@@ -43,6 +53,10 @@ impl Default for Shapes {
 }
 
 impl Shapes {
+    /// Returns the corners for a shape token.
+    ///
+    /// Tokens for one side, such as `CornerLargeTop`, keep the corners of that side and make the
+    /// others square.
     pub fn get(&self, key: ShapeKey) -> Corners {
         let only = |corners: Corners, keep: [bool; 4]| Corners {
             dp: std::array::from_fn(|i| if keep[i] { corners.dp[i] } else { 0.0 }),
@@ -69,13 +83,23 @@ impl Shapes {
     }
 }
 
+/// The springs that animate the components.
+///
+/// Spatial springs move, resize and reshape elements and can overshoot. Effects springs change
+/// colors and opacity and never overshoot.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct MotionScheme {
+    /// The spring for movements of elements that cover a part of the screen.
     pub default_spatial: Motion,
+    /// The spring for movements of small elements, such as buttons and switches.
     pub fast_spatial: Motion,
+    /// The spring for movements of elements that fill the screen.
     pub slow_spatial: Motion,
+    /// The spring for colors and opacity of elements that cover a part of the screen.
     pub default_effects: Motion,
+    /// The spring for colors and opacity of small elements.
     pub fast_effects: Motion,
+    /// The spring for colors and opacity of elements that fill the screen.
     pub slow_effects: Motion,
 }
 
@@ -111,14 +135,18 @@ macro_rules! motion_scheme {
 }
 
 impl MotionScheme {
+    /// Returns the scheme for calm interfaces, with little overshoot.
     pub const fn standard() -> Self {
         motion_scheme!(standard_motion)
     }
 
+    /// Returns the scheme of Material 3 Expressive, with visible overshoot. [`Theme`] uses it by
+    /// default.
     pub const fn expressive() -> Self {
         motion_scheme!(expressive_motion)
     }
 
+    /// Returns the spring for a motion token.
     pub fn get(&self, key: MotionKey) -> Motion {
         match key {
             MotionKey::DefaultSpatial => self.default_spatial,
@@ -131,13 +159,36 @@ impl MotionScheme {
     }
 }
 
+/// The colors, text styles, shapes and motion of an interface.
+///
+/// Components read the theme from the [`Ui`] they are added to. Without a [`Theme::show`] around
+/// them, they use [`Theme::light`].
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let colors = ColorScheme::from_seed(Color::rgb(0x00897e), true);
+/// Theme::new(colors).show(ui, |ui| {
+///     Button::filled("Save").show(ui);
+/// });
+/// # }
+/// ```
 #[derive(Clone, Debug, PartialEq)]
 pub struct Theme {
+    /// The colors.
     pub colors: Rc<ColorScheme>,
+    /// The text styles.
     pub typography: Rc<Typography>,
+    /// The corner sizes.
     pub shapes: Rc<Shapes>,
+    /// The springs for animations.
     pub motion: MotionScheme,
+    /// How components show that they are hovered, focused, pressed or dragged.
     pub feedback: Feedback,
+    /// Whether components use the smaller sizes for a mouse.
     pub precise_pointer: bool,
 }
 
@@ -148,14 +199,17 @@ impl Default for Theme {
 }
 
 impl Theme {
+    /// Creates the light theme with the colors of [`ColorScheme::expressive_light`].
     pub fn light() -> Self {
         Self::new(ColorScheme::expressive_light())
     }
 
+    /// Creates the dark theme with the colors of [`ColorScheme::dark`].
     pub fn dark() -> Self {
         Self::new(ColorScheme::dark())
     }
 
+    /// Creates a theme with the given colors and the default text styles, shapes and motion.
     pub fn new(colors: ColorScheme) -> Self {
         Self {
             colors: Rc::new(colors),
@@ -167,42 +221,55 @@ impl Theme {
         }
     }
 
+    /// Sets the colors.
     pub fn colors(mut self, colors: ColorScheme) -> Self {
         self.colors = Rc::new(colors);
         self
     }
 
+    /// Sets the text styles.
     pub fn typography(mut self, typography: Typography) -> Self {
         self.typography = Rc::new(typography);
         self
     }
 
+    /// Sets the corner sizes.
     pub fn shapes(mut self, shapes: Shapes) -> Self {
         self.shapes = Rc::new(shapes);
         self
     }
 
+    /// Sets the springs for animations. The default is [`MotionScheme::expressive`].
     pub fn motion(mut self, motion: MotionScheme) -> Self {
         self.motion = motion;
         self
     }
 
+    /// Sets how components show that they are hovered, focused, pressed or dragged.
     pub fn feedback(mut self, feedback: Feedback) -> Self {
         self.feedback = feedback;
         self
     }
 
+    /// Shows the keyboard focus with a ring instead of a tint.
     pub fn focus_ring(mut self, ring: FocusRing) -> Self {
         self.feedback.ring = Some(ring);
         self
     }
 
+    /// Sets whether components use smaller sizes for a mouse. The default is `false`.
+    ///
+    /// It affects small buttons, menus, list items and dialogs.
     #[doc(alias = "isPrecisionPointerComponentSizingEnabled")]
     pub fn precise_pointer(mut self, precise_pointer: bool) -> Self {
         self.precise_pointer = precise_pointer;
         self
     }
 
+    /// Adds `content` with this theme, and returns its result.
+    ///
+    /// Text in it has the style [`body_large`](Typography::body_large) and the color
+    /// [`on_surface`](ColorScheme::on_surface) by default. The theme does not paint a background.
     #[track_caller]
     #[doc(alias = "MaterialTheme")]
     #[doc(alias = "MaterialExpressiveTheme")]
@@ -248,19 +315,28 @@ thread_local! {
     static DEFAULT: Rc<Theme> = Rc::new(Theme::default());
 }
 
+/// Access to the theme, the language and the surrounding text style from a [`Ui`].
 pub trait Material {
+    /// Returns the theme that applies here.
     fn theme(&self) -> Rc<Theme>;
 
+    /// Returns the colors of the theme.
     fn colors(&self) -> Rc<ColorScheme>;
 
+    /// Returns the text styles of the theme.
     fn typography(&self) -> Rc<Typography>;
 
+    /// Returns the default color for texts and icons at this place, for example inside a button.
     fn content_color(&self) -> Val<Color>;
 
+    /// Returns the default style for texts at this place.
     fn text_style(&self) -> TextStyle;
 
+    /// Returns the default size for icons at this place, in dp.
     fn icon_size(&self) -> f32;
 
+    /// Adds `content` with another default color and style for texts. The color also applies to
+    /// icons.
     #[track_caller]
     fn with_content<R>(
         &mut self,
@@ -269,6 +345,7 @@ pub trait Material {
         content: impl FnOnce(&mut Ui<'_>) -> R,
     ) -> R;
 
+    /// Adds `content` with another default color for texts and icons.
     #[track_caller]
     fn with_color<R>(
         &mut self,
@@ -276,12 +353,15 @@ pub trait Material {
         content: impl FnOnce(&mut Ui<'_>) -> R,
     ) -> R;
 
+    /// Adds `content` with another default style for texts.
     #[track_caller]
     #[doc(alias = "ProvideTextStyle")]
     fn with_style<R>(&mut self, style: TextStyle, content: impl FnOnce(&mut Ui<'_>) -> R) -> R;
 
+    /// Returns the language that applies here. The default is English.
     fn locale(&self) -> &'static Locale;
 
+    /// Adds `content` in another language, including its writing direction.
     #[track_caller]
     fn with_locale<R>(
         &mut self,
@@ -289,16 +369,21 @@ pub trait Material {
         content: impl FnOnce(&mut Ui<'_>) -> R,
     ) -> R;
 
+    /// Returns a built-in text of the components in the language that applies here.
     fn label(&self, label: Label) -> &'static str;
 
+    /// Returns the size class of the window. The surrounding component updates when it changes.
     #[doc(alias = "currentWindowAdaptiveInfo")]
     #[doc(alias = "calculateWindowSizeClass")]
     #[track_caller]
     fn window_class(&mut self) -> WindowClass;
 
+    /// Adds a text with the default style and color. [`Text`] offers more options.
     #[track_caller]
     fn text(&mut self, text: impl Into<Rc<str>>);
 
+    /// Adds an icon with the default size and color. `None` adds nothing. [`Icon`] offers more
+    /// options.
     #[track_caller]
     fn icon(&mut self, icon: impl ToIcon);
 }

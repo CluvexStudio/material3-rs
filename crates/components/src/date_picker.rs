@@ -36,30 +36,51 @@ const YEARS_ALPHA: f32 = 0.6;
 const DISABLED_OPACITY: f32 = 0.38;
 const PARALLAX: f32 = 48.0;
 
+/// The colors of a [`DatePicker`] and a [`DateRangePicker`](crate::DateRangePicker).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct DatePickerColors {
+    /// The color of the container.
     pub container: Color,
+    /// The color of the title.
     pub title: Color,
+    /// The color of the headline and of the button that switches the mode.
     pub headline: Color,
+    /// The color of the dividers.
     pub divider: Color,
+    /// The color of the month and the buttons above the calendar.
     pub navigation: Color,
+    /// The color of the letters of the weekdays.
     pub weekday: Color,
+    /// The color of the names of the months in a date range picker.
     pub subhead: Color,
+    /// The color of the years in the list of years.
     pub year: Color,
+    /// The color of the year that contains today.
     pub current_year: Color,
+    /// The color of the text of the selected year.
     pub selected_year: Color,
+    /// The color of the container of the selected year.
     pub selected_year_container: Color,
+    /// The color of the days.
     pub day: Color,
+    /// The color of the text of today.
     pub today: Color,
+    /// The color of the border around today and the current year.
     pub today_border: Color,
+    /// The color of the text of selected days.
     pub selected_day: Color,
+    /// The color of the container of selected days.
     pub selected_day_container: Color,
+    /// The color of the days between the start and the end of a range.
     pub day_in_range: Color,
+    /// The color behind the days of a range.
     pub day_in_range_container: Color,
+    /// The colors of the text fields in which dates are typed.
     pub text_field: TextFieldColors,
 }
 
 impl DatePickerColors {
+    /// Returns the default colors in the color scheme `colors`.
     pub fn new(colors: &ColorScheme) -> Self {
         let get = |key: ColorKey| colors.get(key);
         Self {
@@ -86,11 +107,14 @@ impl DatePickerColors {
     }
 }
 
+/// The way in which a date is chosen in a [`DatePicker`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 #[doc(alias = "DisplayMode")]
 pub enum DatePickerMode {
+    /// By a click on a day in a calendar.
     #[default]
     Calendar,
+    /// By typing the date into a text field.
     Input,
 }
 
@@ -226,7 +250,7 @@ impl Days {
         })
     }
 
-    fn neighbour(self, date: Date, step: i32) -> Option<Date> {
+    fn neighbor(self, date: Date, step: i32) -> Option<Date> {
         let days = (1..400).map(|n| date.plus_days(n * step));
         days.take_while(|day| self.span.contains(*day)).find(|day| self.is_selectable(*day))
     }
@@ -294,7 +318,7 @@ impl Month {
             let Some(focused) = (0..length).map(|day| first.plus_days(day)).find(is_focused) else {
                 return false;
             };
-            if let Some(next) = days.neighbour(focused, if is_rtl { -step } else { step }) {
+            if let Some(next) = days.neighbor(focused, if is_rtl { -step } else { step }) {
                 match cell(next) {
                     Some(cell) => cell.request_focus(),
                     None => {
@@ -646,66 +670,90 @@ pub(crate) fn switch(
 
 macro_rules! date_picker_setters {
     () => {
+        /// Adds a modifier, for example for the size or the position. Several calls add up.
         pub fn modifier(mut self, modifier: material3_ui::Modifier) -> Self {
             self.setup.modifier = self.setup.modifier.then(modifier);
             self
         }
 
+        /// Sets the calendar. By default it follows from the language, see
+        /// [`Calendar::of`](crate::Calendar::of).
         pub fn calendar(mut self, calendar: crate::calendar::Calendar) -> Self {
             self.setup.calendar = Some(calendar);
             self
         }
 
+        /// Sets the years that can be chosen, counted in the calendar of the picker.
+        ///
+        /// The default is 1900 to 2100 of the Gregorian calendar. The limits are -9999 and 9999.
         pub fn years(mut self, years: std::ops::RangeInclusive<i32>) -> Self {
             self.setup.years = Some(years);
             self
         }
 
+        /// Sets the day that is marked as today. By default no day is marked. See [`Date::today`].
         pub fn today(mut self, today: Date) -> Self {
             self.setup.today = Some(today);
             self
         }
 
+        /// Sets the month that is shown, as any day in it. The picker goes there whenever this
+        /// changes.
+        ///
+        /// By default the picker starts with the month of the chosen date, or else of today.
         pub fn month(mut self, month: Date) -> Self {
             self.setup.month = Some(month);
             self
         }
 
+        /// Calls `f` with the first day of the month when another month comes into view.
         pub fn on_month(mut self, f: impl Fn(Date) + 'static) -> Self {
             self.setup.on_month = Some(std::rc::Rc::new(f));
             self
         }
 
+        /// Sets which dates can be chosen. By default all can.
         pub fn selectable(mut self, selectable: impl Fn(Date) -> bool + 'static) -> Self {
             self.setup.selectable = Some(std::rc::Rc::new(selectable));
             self
         }
 
+        /// Sets the mode. The default is [`DatePickerMode::Calendar`].
+        ///
+        /// The user can change it unless [`switchable`](Self::switchable) is off.
         pub fn mode(mut self, mode: DatePickerMode) -> Self {
             self.setup.mode = Some(mode);
             self
         }
 
+        /// Sets whether there is a button that switches the mode. The default is `true`.
         pub fn switchable(mut self, switchable: bool) -> Self {
             self.setup.switchable = switchable;
             self
         }
 
+        /// Sets whether the text field takes the focus in [`DatePickerMode::Input`]. The default is
+        /// `true`.
         pub fn autofocus(mut self, autofocus: bool) -> Self {
             self.setup.autofocus = autofocus;
             self
         }
 
+        /// Sets the title above the headline. An empty text removes it.
+        ///
+        /// The default is a text such as "Select date" in the current language.
         pub fn title(mut self, title: impl Into<std::rc::Rc<str>>) -> Self {
             self.setup.title = Some(title.into());
             self
         }
 
+        /// Sets the headline. An empty text removes it. By default it shows the chosen date.
         pub fn headline(mut self, headline: impl Into<std::rc::Rc<str>>) -> Self {
             self.setup.headline = Some(headline.into());
             self
         }
 
+        /// Sets the colors. By default they follow from the theme.
         pub fn colors(mut self, colors: DatePickerColors) -> Self {
             self.setup.colors = Some(colors);
             self
@@ -714,6 +762,23 @@ macro_rules! date_picker_setters {
 }
 pub(crate) use date_picker_setters;
 
+/// A calendar in which a date is chosen, with a text field to type it instead.
+///
+/// To show it in a dialog, use [`DatePickerDialog`](crate::DatePickerDialog).
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let date = ui.remember(|| None);
+/// DatePicker::new(date.get())
+///     .today(Date::today(0.0))
+///     .on_change(move |new| date.set(new))
+///     .show(ui);
+/// # }
+/// ```
 #[derive(Clone)]
 #[must_use = "call `show` to add the picker"]
 pub struct DatePicker {
@@ -723,10 +788,15 @@ pub struct DatePicker {
 }
 
 impl DatePicker {
+    /// Creates a date picker with the chosen date, or `None` if there is none yet.
+    ///
+    /// A date outside of [`years`](Self::years) counts as `None`.
     pub fn new(date: Option<Date>) -> Self {
         Self { date, on_change: None, setup: Setup::new() }
     }
 
+    /// Calls `f` with the new date when it changes. While a typed date is incomplete or wrong, `f`
+    /// receives `None`.
     pub fn on_change(mut self, f: impl Fn(Option<Date>) + 'static) -> Self {
         self.on_change = Some(Rc::new(f));
         self
@@ -734,6 +804,7 @@ impl DatePicker {
 
     date_picker_setters!();
 
+    /// Adds the date picker to the interface.
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>) {
         ui.component(|ui| ui.scope(move |ui| self.build(ui)));

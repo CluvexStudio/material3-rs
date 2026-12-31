@@ -21,18 +21,40 @@ const HEADER_HEIGHT: f32 = token::RANGE_SELECTION_HEADER_CONTAINER_HEIGHT - 60.0
 const HEADLINE_SPACE: f32 = 4.0;
 const SUBHEAD_PADDING: Insets = Insets::new(24.0, 20.0, 0.0, 8.0);
 
+/// The first and the last day of a range of dates.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub struct DateRange {
+    /// The first day, or `None` if nothing is chosen.
     pub start: Option<Date>,
+    /// The last day, or `None` if it is not chosen yet.
     pub end: Option<Date>,
 }
 
 impl DateRange {
+    /// Creates a range from `start` to `end`, both included.
     pub const fn new(start: Date, end: Date) -> Self {
         Self { start: Some(start), end: Some(end) }
     }
 }
 
+/// A list of months in which the first and the last day of a range are chosen.
+///
+/// The list scrolls, so the picker needs a limited height. To show it in a dialog, use
+/// [`DatePickerDialog::range`](crate::DatePickerDialog::range).
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let stay = ui.remember(DateRange::default);
+/// DateRangePicker::new(stay.get())
+///     .on_change(move |range| stay.set(range))
+///     .modifier(Modifier::new().height(480.0))
+///     .show(ui);
+/// # }
+/// ```
 #[derive(Clone)]
 #[must_use = "call `show` to add the picker"]
 pub struct DateRangePicker {
@@ -42,10 +64,17 @@ pub struct DateRangePicker {
 }
 
 impl DateRangePicker {
+    /// Creates a picker with the chosen range.
+    ///
+    /// A range without a start, or with a start after its end, counts as empty.
     pub fn new(range: DateRange) -> Self {
         Self { range, on_change: None, setup: Setup::new() }
     }
 
+    /// Calls `f` with the new range when it changes.
+    ///
+    /// The first click sets the start and removes the end. The second one sets the end, unless it
+    /// is on an earlier day, which becomes the new start.
     pub fn on_change(mut self, f: impl Fn(DateRange) + 'static) -> Self {
         self.on_change = Some(Rc::new(f));
         self
@@ -53,6 +82,7 @@ impl DateRangePicker {
 
     date_picker_setters!();
 
+    /// Adds the date range picker to the interface.
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>) {
         ui.component(|ui| ui.scope(move |ui| self.build(ui)));

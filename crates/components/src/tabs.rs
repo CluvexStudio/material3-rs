@@ -32,16 +32,23 @@ const MIN_TAB_WIDTH: f32 = 90.0;
 const INDICATOR_HEIGHT: f32 = primary::ACTIVE_INDICATOR_HEIGHT;
 const MIN_INDICATOR_WIDTH: f32 = 24.0;
 
+/// The colors of [`Tabs`].
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TabsColors {
+    /// The color of the container.
     pub container: Color,
+    /// The color of the text and the icon of the selected tab.
     pub active: Color,
+    /// The color of the text and the icons of the other tabs.
     pub inactive: Color,
+    /// The color of the line below the selected tab.
     pub indicator: Color,
+    /// The color of the line below all tabs.
     pub divider: Color,
 }
 
 impl TabsColors {
+    /// Returns the colors of [`Tabs::primary`] in the color scheme `c`.
     pub fn primary(c: &ColorScheme) -> Self {
         let active = c.get(primary::ACTIVE_LABEL_TEXT_COLOR);
         Self {
@@ -53,6 +60,7 @@ impl TabsColors {
         }
     }
 
+    /// Returns the colors of [`Tabs::secondary`] in the color scheme `c`.
     pub fn secondary(c: &ColorScheme) -> Self {
         let active = c.get(secondary::ACTIVE_LABEL_TEXT_COLOR);
         Self {
@@ -66,6 +74,36 @@ impl TabsColors {
 
 type DrawIndicator = Rc<dyn Fn(&mut Canvas<'_>, Rect)>;
 
+/// A row of tabs that switch between related contents.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let chosen = ui.remember(|| 0);
+/// Tabs::primary(chosen.get()).on_change(move |index| chosen.set(index)).show(ui, |ui| {
+///     Tab::new("Photos").icon(icons::IMAGE).show(ui);
+///     Tab::new("Albums").icon(icons::FOLDER).show(ui);
+/// });
+/// # }
+/// ```
+///
+/// Tabs above pages that can be swiped:
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let pages = ui.lazy_state();
+/// Tabs::secondary(pages.page()).pager(pages).show(ui, |ui| {
+///     Tab::new("Overview").show(ui);
+///     Tab::new("Reviews").show(ui);
+/// });
+/// LazyList::row(2).state(pages).paged().show(ui, |ui, page| ui.text(format!("Page {page}")));
+/// # }
+/// ```
 #[doc(alias = "TabRow")]
 #[doc(alias = "PrimaryTabRow")]
 #[doc(alias = "SecondaryTabRow")]
@@ -104,62 +142,88 @@ impl Tabs {
         }
     }
 
+    /// Creates tabs for the main contents of a screen. `selected` is the index of the selected tab.
+    ///
+    /// The line below the selected tab is as wide as its content.
     pub fn primary(selected: usize) -> Self {
         Self::new(selected, true)
     }
 
+    /// Creates tabs for the parts of one content. `selected` is the index of the selected tab.
+    ///
+    /// The line below the selected tab is as wide as the tab.
     pub fn secondary(selected: usize) -> Self {
         Self::new(selected, false)
     }
 
     setters!(modifier);
 
+    /// Calls `f` with the index of a tab when it is clicked.
     pub fn on_change(mut self, f: impl Fn(usize) + 'static) -> Self {
         self.on_change = Some(Rc::new(f));
         self
     }
 
+    /// Gives the tabs the width of their content and lets the row scroll.
+    ///
+    /// By default all tabs share the width equally.
     pub fn scrollable(mut self) -> Self {
         self.scrollable = true;
         self
     }
 
+    /// Makes the row scroll with `state`, to read and change its position from outside.
     #[doc(alias = "scrollState")]
     pub fn scroll(mut self, state: ScrollState) -> Self {
         self.scroll = Some(state);
         self.scrollable()
     }
 
+    /// Sets the space before the first and after the last tab of a scrollable row in dp. The
+    /// default is 52 dp.
     pub fn edge_padding(mut self, padding: f32) -> Self {
         self.edge_padding = padding;
         self
     }
 
+    /// Sets the smallest width of a tab in a scrollable row in dp. The default is 90 dp.
     pub fn min_tab_width(mut self, width: f32) -> Self {
         self.min_tab_width = width;
         self
     }
 
+    /// Sets the position of the line, where 1.5 is in the middle between the tabs 1 and 2.
+    ///
+    /// By default the line moves to the selected tab with an animation.
     pub fn position(mut self, position: impl Into<Val<f32>>) -> Self {
         self.position = Some(position.into());
         self
     }
 
+    /// Connects the tabs with the pages of a [`LazyList`](material3_ui::LazyList).
+    ///
+    /// The line follows the pages, and a click on a tab scrolls to its page. This sets
+    /// [`position`](Self::position) and [`on_change`](Self::on_change).
     pub fn pager(self, pages: LazyState) -> Self {
         self.position(Val::new(move || pages.page_position()))
             .on_change(move |index| pages.animate_to(index))
     }
 
+    /// Sets the colors. By default they follow from the theme.
     pub fn colors(mut self, colors: TabsColors) -> Self {
         self.colors = Some(colors);
         self
     }
 
+    /// Draws your own indicator instead of the line.
+    ///
+    /// `draw` receives the area of the selected tab, which is as high as the row.
     pub fn indicator(mut self, draw: impl Fn(&mut Canvas<'_>, Rect) + 'static) -> Self {
         self.indicator = Some(Rc::new(draw));
         self
     }
 
+    /// Adds the tabs to the interface. `tabs` adds every [`Tab`].
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>, tabs: impl FnOnce(&mut Ui<'_>)) {
         ui.component(|ui| self.build(ui, tabs));
@@ -346,6 +410,20 @@ enum IconPlace {
     Alone,
 }
 
+/// A tab in [`Tabs`].
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// Tabs::primary(0).show(ui, |ui| {
+///     Tab::new("Chats").icon(icons::CHAT).badge("3").show(ui);
+///     Tab::new("Calls").icon(icons::CALL).show(ui);
+/// });
+/// # }
+/// ```
 #[doc(alias = "LeadingIconTab")]
 #[derive(Clone)]
 #[must_use = "call `show` to add the tab"]
@@ -359,6 +437,7 @@ pub struct Tab {
 }
 
 impl Tab {
+    /// Creates a tab with a label.
     pub fn new(label: impl Into<Rc<str>>) -> Self {
         Self {
             label: label.into(),
@@ -370,6 +449,7 @@ impl Tab {
         }
     }
 
+    /// Creates a tab with an icon. The label is only the name for screen readers.
     pub fn icon_only(icon: impl ToIcon, label: impl Into<Rc<str>>) -> Self {
         Self::new(label).with_icon(icon, IconPlace::Alone)
     }
@@ -381,19 +461,27 @@ impl Tab {
         self
     }
 
+    /// Sets the icon above the label.
     pub fn icon(self, icon: impl ToIcon) -> Self {
         self.with_icon(icon, IconPlace::Above)
     }
 
+    /// Sets the icon in front of the label. It replaces [`icon`](Self::icon).
     pub fn leading_icon(self, icon: impl ToIcon) -> Self {
         self.with_icon(icon, IconPlace::Beside)
     }
 
+    /// Sets a badge on the icon above the label, or on the label.
     pub fn badge(mut self, badge: impl Into<Badge>) -> Self {
         self.badge = Some(badge.into());
         self
     }
 
+    /// Adds the tab to the interface.
+    ///
+    /// # Panics
+    ///
+    /// Panics outside of the content of [`Tabs`].
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>) {
         ui.component(|ui| {
@@ -403,6 +491,13 @@ impl Tab {
         });
     }
 
+    /// Adds the tab with your own content instead of the icon and the label.
+    ///
+    /// The label is then only the name for screen readers.
+    ///
+    /// # Panics
+    ///
+    /// Panics outside of the content of [`Tabs`].
     #[track_caller]
     pub fn show_with(self, ui: &mut Ui<'_>, content: impl FnOnce(&mut Ui<'_>)) {
         ui.component(|ui| {

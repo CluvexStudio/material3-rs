@@ -15,10 +15,13 @@ use crate::overflow::overflow;
 use crate::setters::setters;
 use crate::theme::{Material, Theme};
 
+/// A button in a [`ButtonGroup`].
 #[derive(Clone)]
 #[allow(clippy::large_enum_variant)]
 pub enum GroupItem {
+    /// A button with a label.
     Button(Button),
+    /// A button with an icon.
     IconButton(IconButton),
 }
 
@@ -115,6 +118,27 @@ impl GroupItem {
     }
 }
 
+/// A row of buttons that belong together.
+///
+/// Buttons that do not fit into the row move to a menu at its end. A [`Modifier::weight`] on the
+/// buttons distributes the free space between them.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let period = ui.remember(|| 0);
+/// let names = ["Day", "Week", "Month"].into_iter().enumerate();
+/// ButtonGroup::connected()
+///     .items(names.map(|(i, name)| {
+///         Button::tonal(name).selected(period.get() == i).on_click(move || period.set(i))
+///     }))
+///     .label("Period")
+///     .show(ui);
+/// # }
+/// ```
 #[derive(Clone)]
 #[must_use = "call `show` to add the group"]
 pub struct ButtonGroup {
@@ -135,6 +159,7 @@ impl Default for ButtonGroup {
 }
 
 impl ButtonGroup {
+    /// Creates a group in which a pressed button grows and its neighbors make room.
     pub fn new() -> Self {
         Self {
             items: Vec::new(),
@@ -148,6 +173,9 @@ impl ButtonGroup {
         }
     }
 
+    /// Creates a group of buttons close to each other, of which only the outer corners are round.
+    ///
+    /// It suits choices, with [`Button::selected`] or [`Button::toggle`].
     pub fn connected() -> Self {
         Self {
             is_connected: true,
@@ -157,11 +185,13 @@ impl ButtonGroup {
         }
     }
 
+    /// Adds a button.
     pub fn item(mut self, button: impl Into<GroupItem>) -> Self {
         self.items.push(button.into());
         self
     }
 
+    /// Adds several buttons.
     pub fn items(mut self, buttons: impl IntoIterator<Item = impl Into<GroupItem>>) -> Self {
         self.items.extend(buttons.into_iter().map(Into::into));
         self
@@ -169,32 +199,43 @@ impl ButtonGroup {
 
     setters!(modifier label);
 
+    /// Sets how the buttons are distributed over the width.
     pub fn arrange(mut self, arrange: Arrange) -> Self {
         self.arrange = arrange;
         self
     }
 
+    /// Sets the space between the buttons in dp. The default is 12, and 2 in connected groups.
     pub fn spaced(self, gap: f32) -> Self {
         self.arrange(Arrange::spaced(gap))
     }
 
+    /// Sets the vertical alignment of buttons with different heights. The default is the top.
     pub fn align(mut self, align: Align) -> Self {
         self.align = align;
         self
     }
 
+    /// Sets how much a pressed button grows, as a part of its width.
+    ///
+    /// The default is 0.15, and 0.0 in connected groups. The neighbors shrink at most by their
+    /// padding.
     #[doc(alias = "expandedRatio")]
     pub fn growth(mut self, growth: f32) -> Self {
         self.growth = growth;
         self
     }
 
+    /// Sets the button that opens the menu with the buttons that do not fit.
+    ///
+    /// By default it has three dots and the style and size of the first button.
     #[doc(alias = "overflowIndicator")]
     pub fn more_button(mut self, button: IconButton) -> Self {
         self.more = Some(button);
         self
     }
 
+    /// Adds the group to the interface.
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>) {
         ui.component(|ui| self.build(ui));

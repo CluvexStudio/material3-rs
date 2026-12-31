@@ -16,32 +16,54 @@ use crate::surface::{Elevation, Surface};
 use crate::text::Text;
 use crate::theme::{Content, Material, Theme};
 
+/// The look of a [`Button`], which shows how important its action is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ButtonStyle {
+    /// A solid container in the primary color, for the most important action of a screen.
     Filled,
+    /// A container in a softer color, between [`Filled`](Self::Filled) and
+    /// [`Outlined`](Self::Outlined).
     Tonal,
+    /// A light container with a shadow, for buttons on a patterned background.
     Elevated,
+    /// A border without a container, for actions that are important but not the main one.
     Outlined,
+    /// Only the label, for the least important actions, such as those of a dialog.
     Text,
 }
 
+/// The size of a [`Button`]. It sets the height, the text style, the icon size and the padding.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
 pub enum ButtonSize {
+    /// 32 dp high.
     ExtraSmall,
+    /// 40 dp high.
     #[default]
     Small,
+    /// 56 dp high.
     Medium,
+    /// 96 dp high.
     Large,
+    /// 136 dp high.
     ExtraLarge,
 }
 
+/// The colors of a [`Button`] in its states.
+///
+/// The checked colors apply to buttons with [`Button::toggle`] or [`Button::selected`] that are on.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ButtonColors {
+    /// The color of the container.
     pub container: Val<Color>,
+    /// The color of the text and the icons.
     pub content: Val<Color>,
+    /// The color of the container if the button is disabled.
     pub disabled_container: Val<Color>,
+    /// The color of the text and the icons if the button is disabled.
     pub disabled_content: Val<Color>,
+    /// The color of the container if the button is on.
     pub checked_container: Val<Color>,
+    /// The color of the text and the icons if the button is on.
     pub checked_content: Val<Color>,
 }
 
@@ -55,14 +77,21 @@ impl ButtonColors {
     }
 }
 
+/// The shapes of a [`Button`] in its states. The button morphs from one to the other.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ButtonShapes {
+    /// The shape of a button that is neither pressed nor on.
     pub rest: Corners,
+    /// The shape while the button is pressed.
     pub pressed: Corners,
+    /// The shape of a button that is on.
     pub checked: Corners,
 }
 
 impl ButtonShapes {
+    /// Returns the shapes for the button at `index` in a group of `count` connected buttons.
+    ///
+    /// Only the outer corners of the group are round. A button that is on is round on all sides.
     pub fn connected(theme: &Theme, index: usize, count: usize) -> Self {
         let outer = theme.corners(connected::CONTAINER_SHAPE);
         let shape = |inner: f32| {
@@ -132,6 +161,7 @@ impl ButtonSize {
         }
     }
 
+    /// Returns the height in dp.
     pub fn height(self) -> f32 {
         self.metrics().height
     }
@@ -170,6 +200,9 @@ macro_rules! button_colors {
 }
 
 impl ButtonStyle {
+    /// Returns the colors of this style in the color scheme `c`.
+    ///
+    /// `toggle` selects the colors of buttons that can be switched on and off.
     pub fn colors(self, c: &ColorScheme, toggle: bool) -> ButtonColors {
         macro_rules! filled {
             ($t:ident, $disabled:expr) => {
@@ -248,6 +281,33 @@ impl ButtonStyle {
 
 pub(crate) type Toggling = (bool, Rc<dyn Fn(bool)>);
 
+/// A button with a label.
+///
+/// Choose the style by the weight of the action. [`Button::filled`] is the most noticeable one and
+/// [`Button::text`] the least.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// Button::filled("Save").icon(icons::SAVE).on_click(|| println!("saved")).show(ui);
+/// # }
+/// ```
+///
+/// A button that can be switched on and off:
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let is_muted = ui.remember(|| false);
+/// Button::tonal("Mute")
+///     .toggle(is_muted.get(), move |on| is_muted.set(on))
+///     .show(ui);
+/// # }
+/// ```
 #[derive(Clone)]
 #[must_use = "call `show` to add the button"]
 pub struct Button {
@@ -275,6 +335,7 @@ pub struct Button {
 }
 
 impl Button {
+    /// Creates a button with the given style and label.
     pub fn new(style: ButtonStyle, label: impl Into<Rc<str>>) -> Self {
         Self {
             label: label.into(),
@@ -301,25 +362,30 @@ impl Button {
         }
     }
 
+    /// Creates a button with a solid container. See [`ButtonStyle::Filled`].
     pub fn filled(label: impl Into<Rc<str>>) -> Self {
         Self::new(ButtonStyle::Filled, label)
     }
 
+    /// Creates a button with a container in a softer color. See [`ButtonStyle::Tonal`].
     #[doc(alias = "FilledTonalButton")]
     pub fn tonal(label: impl Into<Rc<str>>) -> Self {
         Self::new(ButtonStyle::Tonal, label)
     }
 
+    /// Creates a button with a shadow. See [`ButtonStyle::Elevated`].
     #[doc(alias = "ElevatedButton")]
     pub fn elevated(label: impl Into<Rc<str>>) -> Self {
         Self::new(ButtonStyle::Elevated, label)
     }
 
+    /// Creates a button with a border. See [`ButtonStyle::Outlined`].
     #[doc(alias = "OutlinedButton")]
     pub fn outlined(label: impl Into<Rc<str>>) -> Self {
         Self::new(ButtonStyle::Outlined, label)
     }
 
+    /// Creates a button without a container. See [`ButtonStyle::Text`].
     #[doc(alias = "TextButton")]
     pub fn text(label: impl Into<Rc<str>>) -> Self {
         Self::new(ButtonStyle::Text, label)
@@ -327,26 +393,34 @@ impl Button {
 
     setters!(modifier enabled interaction on_click on_long_click);
 
+    /// Sets the size. The default is [`ButtonSize::Small`].
     pub fn size(mut self, size: ButtonSize) -> Self {
         self.size = size;
         self
     }
 
+    /// Gives the container slightly rounded corners instead of round ends.
     pub fn square(mut self) -> Self {
         self.square = true;
         self
     }
 
+    /// Sets the icon in front of the label.
     pub fn icon(mut self, icon: impl ToIcon) -> Self {
         self.icon = icon.to_icon();
         self
     }
 
+    /// Sets the icon behind the label.
     pub fn trailing_icon(mut self, icon: impl ToIcon) -> Self {
         self.trailing_icon = icon.to_icon();
         self
     }
 
+    /// Makes the button switch between on and off.
+    ///
+    /// `checked` is the current state. `on_change` receives the new state when the button is
+    /// clicked, before the function of [`on_click`](Self::on_click) runs.
     #[doc(alias = "ToggleButton")]
     #[doc(alias = "ElevatedToggleButton")]
     #[doc(alias = "TonalToggleButton")]
@@ -357,31 +431,39 @@ impl Button {
         self
     }
 
+    /// Marks the button as one choice out of several, and says whether it is the selected one.
+    ///
+    /// Screen readers announce it like a radio button. [`toggle`](Self::toggle) takes precedence.
     pub fn selected(mut self, selected: bool) -> Self {
         self.selected = Some(selected);
         self
     }
 
+    /// Sets the colors. By default they follow from the theme and the style.
     pub fn colors(mut self, colors: ButtonColors) -> Self {
         self.colors = Some(colors);
         self
     }
 
+    /// Sets the shapes of the states. By default they follow from the theme and the size.
     pub fn shapes(mut self, shapes: ButtonShapes) -> Self {
         self.shapes = Some(shapes);
         self
     }
 
+    /// Sets one shape for all states. It takes precedence over [`shapes`](Self::shapes).
     pub fn shape(mut self, shape: impl Into<Shape>) -> Self {
         self.shape = Some(shape.into().into());
         self
     }
 
+    /// Sets the height of the shadow in dp, or an [`Elevation`] with a height for every state.
     pub fn elevation(mut self, elevation: impl Into<Elevation>) -> Self {
         self.elevation = Some(elevation.into());
         self
     }
 
+    /// Sets the space around the content. By default it follows from the size.
     pub fn padding(mut self, padding: impl Into<Insets>) -> Self {
         self.padding = Some(padding.into());
         self
@@ -391,6 +473,7 @@ impl Button {
         self.toggle.as_ref().map(|t| t.0).or(self.selected)
     }
 
+    /// Adds the button to the interface.
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>) {
         let (icon, trailing) = (self.icon.clone(), self.trailing_icon.clone());
@@ -408,6 +491,9 @@ impl Button {
         });
     }
 
+    /// Adds the button with your own content instead of the icons and the label.
+    ///
+    /// The label is then only the name for screen readers.
     #[track_caller]
     pub fn show_with(self, ui: &mut Ui<'_>, content: impl FnOnce(&mut Ui<'_>)) {
         let label = (!self.label.is_empty()).then(|| self.label.clone());

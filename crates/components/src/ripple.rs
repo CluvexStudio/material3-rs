@@ -10,15 +10,27 @@ const FADE_IN: f64 = 0.075;
 const SPREAD: f64 = 0.225;
 const FADE_OUT: f64 = 0.150;
 
+/// How components show that they are hovered, focused, pressed or dragged.
+///
+/// A component is covered with a tint, whose opacity depends on the state. Presses spread as a
+/// ripple.
 #[derive(Clone, Copy, Debug, PartialEq)]
 #[doc(alias = "RippleConfiguration")]
 #[doc(alias = "RippleThemeConfiguration")]
 pub struct Feedback {
+    /// The color of the tint. With `None`, it is the content color of the component.
     pub color: Option<Color>,
+    /// The opacity while the mouse is over the component, from 0.0 to 1.0. The default is 0.08.
     pub hovered: f32,
+    /// The opacity while the component has the keyboard focus, from 0.0 to 1.0. The default is 0.1.
+    ///
+    /// It has no effect together with a [`ring`](Self::ring).
     pub focused: f32,
+    /// The opacity of the ripple, from 0.0 to 1.0. The default is 0.1. With 0.0 there is no ripple.
     pub pressed: f32,
+    /// The opacity while the component is dragged, from 0.0 to 1.0. The default is 0.16.
     pub dragged: f32,
+    /// The ring around the component with the keyboard focus. With `None`, a tint shows the focus.
     pub ring: Option<FocusRing>,
 }
 
@@ -36,20 +48,28 @@ impl Default for Feedback {
 }
 
 impl Feedback {
+    /// No feedback at all.
     pub const NONE: Self =
         Self { color: None, hovered: 0.0, focused: 0.0, pressed: 0.0, dragged: 0.0, ring: None };
 }
 
+/// The ring around the component with the keyboard focus, made of two lines.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct FocusRing {
+    /// The outer line. By default it is 2 dp wide and has the secondary color.
     pub outer: RingLine,
+    /// The inner line. By default it is 3 dp wide and contrasts with the outer one.
     pub inner: RingLine,
 }
 
+/// A line of a [`FocusRing`].
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct RingLine {
+    /// The distance from the edge of the component to the line, in dp.
     pub inset: f32,
+    /// The width in dp.
     pub width: f32,
+    /// The color. With `None`, it follows from the theme.
     pub color: Option<Color>,
 }
 
@@ -62,9 +82,29 @@ impl Default for FocusRing {
     }
 }
 
+/// Methods that add the feedback of the theme to a [`Modifier`], for components of your own.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let interaction = ui.interaction();
+/// let modifier = Modifier::new()
+///     .clip(Shape::PILL)
+///     .click(Click::new(interaction, || println!("clicked")))
+///     .ripple(ui, interaction, ui.content_color());
+/// ui.stack(modifier, |ui| ui.text("Click"));
+/// # }
+/// ```
 pub trait Ripple {
+    /// Shows the states of `interaction` inside the bounds of the element.
     fn ripple(self, ui: &Ui<'_>, interaction: Interaction, color: impl Into<Val<Color>>) -> Self;
 
+    /// Shows the states of `interaction` as a circle, which can be larger than the element.
+    ///
+    /// `radius` is in dp. With `None`, the circle encloses the element.
     fn ripple_circle(
         self,
         ui: &Ui<'_>,
@@ -73,6 +113,8 @@ pub trait Ripple {
         radius: Option<f32>,
     ) -> Self;
 
+    /// Draws the focus ring of the theme, if it has one, while `interaction` has the keyboard
+    /// focus.
     fn focus_ring(
         self,
         ui: &mut Ui<'_>,

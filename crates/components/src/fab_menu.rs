@@ -18,13 +18,20 @@ use crate::tooltip::{Tooltip, TooltipPosition};
 const BUTTON: u32 = 0;
 const ITEMS: u32 = 1;
 
+/// The colors of a [`FabMenu`].
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct FabMenuColors {
+    /// The color of the button while the menu is closed.
     pub button: Color,
+    /// The color of the icon in the button while the menu is closed.
     pub icon: Color,
+    /// The color of the button while the menu is open.
     pub close_button: Color,
+    /// The color of the icon in the button while the menu is open.
     pub close_icon: Color,
+    /// The color of the container of the items.
     pub item: Color,
+    /// The color of the text and the icons of the items.
     pub item_content: Color,
 }
 
@@ -33,19 +40,40 @@ impl FabMenuColors {
         Self { button, icon, close_button, close_icon, item: button, item_content: icon }
     }
 
+    /// Returns colors based on the primary color. They are the default.
     pub fn primary(c: &ColorScheme) -> Self {
         Self::new(c.primary_container, c.on_primary_container, c.primary, c.on_primary)
     }
 
+    /// Returns colors based on the secondary color.
     pub fn secondary(c: &ColorScheme) -> Self {
         Self::new(c.secondary_container, c.on_secondary_container, c.secondary, c.on_secondary)
     }
 
+    /// Returns colors based on the tertiary color.
     pub fn tertiary(c: &ColorScheme) -> Self {
         Self::new(c.tertiary_container, c.on_tertiary_container, c.tertiary, c.on_tertiary)
     }
 }
 
+/// A floating action button that opens a menu with related actions above it.
+///
+/// While the menu is open, the button turns into a close button.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let is_open = ui.remember(|| false);
+/// FabMenu::new(is_open.get(), icons::ADD, "New")
+///     .item(icons::DESCRIPTION, "Document", || println!("new document"))
+///     .item(icons::MAIL, "Message", || println!("new message"))
+///     .on_change(move |open| is_open.set(open))
+///     .show(ui);
+/// # }
+/// ```
 #[doc(alias = "FloatingActionButtonMenu")]
 #[doc(alias = "ToggleFloatingActionButton")]
 #[derive(Clone)]
@@ -72,6 +100,9 @@ struct Item {
 }
 
 impl FabMenu {
+    /// Creates a menu that is open or closed, with the icon and the name of its button.
+    ///
+    /// The name appears in a tooltip and is what screen readers announce.
     pub fn new(open: bool, icon: impl ToIcon, label: impl Into<Rc<str>>) -> Self {
         Self {
             open,
@@ -90,11 +121,15 @@ impl FabMenu {
 
     setters!(modifier interaction);
 
+    /// Calls `f` with `true` when the menu should open and with `false` when it should close.
+    ///
+    /// It should close after a click on the button or an item, and when the user goes back.
     pub fn on_change(mut self, f: impl Fn(bool) + 'static) -> Self {
         self.on_change = Some(Rc::new(f));
         self
     }
 
+    /// Adds an item. `on_click` runs after the menu has been asked to close.
     #[doc(alias = "FloatingActionButtonMenuItem")]
     pub fn item(
         mut self,
@@ -107,26 +142,35 @@ impl FabMenu {
         self
     }
 
+    /// Sets the size of the button. [`FabSize::Small`] has the same effect as [`FabSize::Regular`],
+    /// the default.
     pub fn size(mut self, size: FabSize) -> Self {
         self.size = if size == FabSize::Small { FabSize::Regular } else { size };
         self
     }
 
+    /// Shows or hides the button with an animation. The button of an open menu is always visible.
     pub fn visible(mut self, visible: bool) -> Self {
         self.visible = visible;
         self
     }
 
+    /// Sets the point from which the button grows when it appears. The default is
+    /// [`Align::BOTTOM_END`].
+    ///
+    /// Its horizontal part also sets the side at which the items are aligned.
     pub fn origin(mut self, origin: Align) -> Self {
         self.origin = origin;
         self
     }
 
+    /// Sets the colors. The default is [`FabMenuColors::primary`].
     pub fn colors(mut self, colors: FabMenuColors) -> Self {
         self.colors = Some(colors);
         self
     }
 
+    /// Adds the button and its menu to the interface.
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>) {
         ui.scope(move |ui| self.build(ui));

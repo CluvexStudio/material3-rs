@@ -13,6 +13,17 @@ const TEXT_PADDING: f32 = 4.0;
 const DOT_OVERLAP: [f32; 2] = [6.0, 6.0];
 const TEXT_OVERLAP: [f32; 2] = [12.0, 14.0];
 
+/// A small mark on an icon, for something new or a number.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// Badge::new("7").label("7 new messages").show_on(ui, |ui| ui.icon(icons::MAIL));
+/// # }
+/// ```
 #[derive(Clone)]
 #[must_use = "call `show` to add the badge"]
 pub struct Badge {
@@ -24,6 +35,7 @@ pub struct Badge {
 }
 
 impl Badge {
+    /// Creates a dot without a text, 6 dp wide and high.
     pub fn dot() -> Self {
         Self {
             text: None,
@@ -34,20 +46,25 @@ impl Badge {
         }
     }
 
+    /// Creates a badge with a short text, 16 dp high.
     pub fn new(text: impl Into<Rc<str>>) -> Self {
         Self { text: Some(text.into()), ..Self::dot() }
     }
 
+    /// Sets the name that screen readers announce.
     pub fn label(mut self, label: impl Into<Rc<str>>) -> Self {
         self.label = Some(label.into());
         self
     }
 
+    /// Sets the color of the container. The default is
+    /// [`ColorScheme::error`](crate::ColorScheme::error).
     pub fn color(mut self, color: Color) -> Self {
         self.color = Some(color);
         self
     }
 
+    /// Sets the color of the text. By default it matches the color of the container.
     pub fn content_color(mut self, color: Color) -> Self {
         self.content_color = Some(color);
         self
@@ -63,6 +80,7 @@ impl Badge {
         self.label.clone().or_else(|| self.text.clone())
     }
 
+    /// Adds the badge alone to the interface.
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>) {
         ui.component(|ui| {
@@ -91,6 +109,7 @@ impl Badge {
         });
     }
 
+    /// Adds the element that `icon` creates, with the badge at its top end corner.
     #[doc(alias = "BadgedBox")]
     #[track_caller]
     pub fn show_on(self, ui: &mut Ui<'_>, icon: impl FnOnce(&mut Ui<'_>)) {

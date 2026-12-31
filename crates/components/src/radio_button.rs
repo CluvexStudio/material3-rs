@@ -15,15 +15,21 @@ const PADDING: f32 = 2.0;
 const DOT_SIZE: f32 = 12.0;
 const STROKE_WIDTH: f32 = 2.0;
 
+/// The colors of a [`RadioButton`] in its states.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct RadioButtonColors {
+    /// The color of a selected button.
     pub selected: Color,
+    /// The color of a button that is not selected.
     pub unselected: Color,
+    /// The color of a selected button that is disabled.
     pub disabled_selected: Color,
+    /// The color of a disabled button that is not selected.
     pub disabled_unselected: Color,
 }
 
 impl RadioButtonColors {
+    /// Returns the default colors in the color scheme `c`.
     pub fn new(c: &ColorScheme) -> Self {
         Self {
             selected: c.get(t::SELECTED_ICON_COLOR),
@@ -38,6 +44,26 @@ impl RadioButtonColors {
     }
 }
 
+/// A button for one of several options, of which exactly one is selected.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let size = ui.remember(|| 1);
+/// for (i, name) in ["Small", "Medium", "Large"].into_iter().enumerate() {
+///     ui.key(i, |ui| {
+///         Row::new().align(Cross::CENTER).show(ui, |ui| {
+///             let button = RadioButton::new(size.get() == i).label(name);
+///             button.on_click(move || size.set(i)).show(ui);
+///             ui.text(name);
+///         });
+///     });
+/// }
+/// # }
+/// ```
 #[derive(Clone)]
 #[must_use = "call `show` to add the radio button"]
 pub struct RadioButton {
@@ -51,6 +77,7 @@ pub struct RadioButton {
 }
 
 impl RadioButton {
+    /// Creates a radio button that is selected or not.
     pub fn new(selected: bool) -> Self {
         Self {
             selected,
@@ -65,11 +92,13 @@ impl RadioButton {
 
     setters!(modifier label enabled interaction on_click);
 
+    /// Sets the colors. By default they follow from the theme.
     pub fn colors(mut self, colors: RadioButtonColors) -> Self {
         self.colors = Some(colors);
         self
     }
 
+    /// Adds the radio button to the interface.
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>) {
         ui.component(|ui| {

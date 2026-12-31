@@ -6,9 +6,12 @@ use crate::panes::{Float, HingePolicy, Pane, PaneLayout, PaneValue, Values};
 pub(crate) const SPRING: Motion = Motion::spring(0.8, 380.0);
 pub(crate) const LATE_SPRING: Motion = SPRING.delayed(0.041);
 
+/// A width or a height of a pane. A number converts into [`Extent::Dp`].
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub enum Extent {
+    /// A length in dp.
     Dp(f32),
+    /// A part of the whole scaffold, from 0.0 to 1.0.
     Fraction(f32),
 }
 
@@ -312,7 +315,7 @@ impl Change<'_> {
         if side == Side::Start {
             order.reverse();
         }
-        let mut neighbour: Option<Rect> = None;
+        let mut neighbor: Option<Rect> = None;
         for other in order {
             let Some(rect) = rects[other as usize] else { continue };
             match (self.steps[other as usize], enters) {
@@ -320,14 +323,14 @@ impl Change<'_> {
                     if s == side =>
                 {
                     let x = match side {
-                        Side::Start => -neighbour.map_or(rect.x1, |next| next.x0),
-                        Side::End => self.size.width - neighbour.map_or(rect.x0, |next| next.x1),
+                        Side::Start => -neighbor.map_or(rect.x1, |next| next.x0),
+                        Side::End => self.size.width - neighbor.map_or(rect.x0, |next| next.x1),
                     };
                     return Point::new(x, 0.0);
                 }
                 (Step::Stay, _)
                 | (Step::Enter(_) | Step::EnterLate(_), true)
-                | (Step::Exit(_), false) => neighbour = Some(rect),
+                | (Step::Exit(_), false) => neighbor = Some(rect),
                 _ => {}
             }
         }

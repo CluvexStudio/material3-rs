@@ -77,61 +77,84 @@ impl Default for Wave {
 
 macro_rules! look {
     () => {
+        /// Adds a modifier, for example for the size or the position. Several calls add up.
         pub fn modifier(mut self, modifier: Modifier) -> Self {
             self.look.modifier = self.look.modifier.then(modifier);
             self
         }
 
+        /// Sets the name that screen readers announce.
         pub fn label(mut self, label: impl Into<Rc<str>>) -> Self {
             self.look.label = Some(label.into());
             self
         }
 
+        /// Sets the color of the indicator. By default it follows from the theme.
         pub fn color(mut self, color: impl Into<Val<Color>>) -> Self {
             self.look.color = Some(color.into());
             self
         }
 
+        /// Sets the color of the track. By default it follows from the theme.
         pub fn track_color(mut self, color: impl Into<Val<Color>>) -> Self {
             self.look.track_color = Some(color.into());
             self
         }
 
+        /// Sets the line of the indicator and of the track. By default it is 4 dp wide with round
+        /// ends.
         pub fn stroke(mut self, stroke: Stroke) -> Self {
             (self.look.stroke, self.look.track_stroke) = (stroke, stroke);
             self
         }
 
+        /// Sets the line of the track only. Call it after [`stroke`](Self::stroke), which sets
+        /// both.
         pub fn track_stroke(mut self, stroke: Stroke) -> Self {
             self.look.track_stroke = stroke;
             self
         }
 
+        /// Sets the space between the indicator and the track in dp. The default is 4.
         pub fn gap(mut self, gap: f32) -> Self {
             self.look.gap = gap;
             self
         }
 
+        /// Draws the indicator as a moving wave.
         pub fn wavy(mut self) -> Self {
             self.look.wave.get_or_insert_default();
             self
         }
 
+        /// Sets the height of the wave depending on the progress, and turns on
+        /// [`wavy`](Self::wavy).
+        ///
+        /// It returns a value from 0.0 for a straight line to 1.0 for the full height. The progress
+        /// is NaN while it is unknown. By default the wave is flat up to 0.1 and from 0.95.
         pub fn amplitude(mut self, amplitude: impl Fn(f32) -> f32 + 'static) -> Self {
             self.look.wave.get_or_insert_default().amplitude = Rc::new(amplitude);
             self
         }
 
+        /// Sets the length of a wave in dp, and turns on [`wavy`](Self::wavy).
+        ///
+        /// The default is 40 for lines with a known progress, 20 for other lines and 15 for
+        /// circles.
         pub fn wavelength(mut self, wavelength: f32) -> Self {
             self.look.wave.get_or_insert_default().length = Some(wavelength);
             self
         }
 
+        /// Sets the speed of the wave in dp per second, and turns on [`wavy`](Self::wavy).
+        ///
+        /// By default it moves by its own length every second.
         pub fn wave_speed(mut self, speed: f32) -> Self {
             self.look.wave.get_or_insert_default().speed = Some(speed);
             self
         }
 
+        /// Adds the indicator to the interface.
         #[track_caller]
         pub fn show(self, ui: &mut Ui<'_>) {
             ui.component(|ui| self.build(ui));
@@ -139,6 +162,24 @@ macro_rules! look {
     };
 }
 
+/// A line that shows the progress of a process.
+///
+/// It is 240 dp wide by default.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let downloaded = ui.remember(|| 0.4);
+/// let progress = ui.animate(downloaded.get(), LinearProgress::MOTION);
+/// LinearProgress::new(progress)
+///     .label("Download")
+///     .modifier(Modifier::new().fill_width())
+///     .show(ui);
+/// # }
+/// ```
 #[derive(Clone)]
 #[must_use = "call `show` to add the indicator"]
 #[doc(alias = "LinearProgressIndicator", alias = "LinearWavyProgressIndicator")]
@@ -147,18 +188,24 @@ pub struct LinearProgress {
 }
 
 impl LinearProgress {
+    /// A slow spring that suits animations of the progress.
     pub const MOTION: Motion = Motion::spring(1.0, 50.0);
 
+    /// Creates an indicator for a progress from 0.0 to 1.0. Other values are clamped, and NaN means
+    /// unknown.
     pub fn new(progress: impl Into<Val<f32>>) -> Self {
         Self { look: Look::new(progress.into()) }
     }
 
+    /// Creates an indicator for a process whose progress is unknown.
     pub fn indeterminate() -> Self {
         Self::new(f32::NAN)
     }
 
     look!();
 
+    /// Sets the size of the dot at the end of the track in dp. The default is 4. With 0 there is no
+    /// dot.
     pub fn stop_size(mut self, size: f32) -> Self {
         self.look.stop_size = size;
         self
@@ -173,6 +220,20 @@ impl LinearProgress {
     }
 }
 
+/// A circle that shows the progress of a process.
+///
+/// Its diameter is 40 dp by default, and 48 dp with a wave.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// CircularProgress::indeterminate().label("Loading").show(ui);
+/// CircularProgress::new(0.75).wavy().label("Upload").show(ui);
+/// # }
+/// ```
 #[derive(Clone)]
 #[must_use = "call `show` to add the indicator"]
 #[doc(alias = "CircularProgressIndicator", alias = "CircularWavyProgressIndicator")]
@@ -181,12 +242,16 @@ pub struct CircularProgress {
 }
 
 impl CircularProgress {
+    /// A slow spring that suits animations of the progress.
     pub const MOTION: Motion = LinearProgress::MOTION;
 
+    /// Creates an indicator for a progress from 0.0 to 1.0. Other values are clamped, and NaN means
+    /// unknown.
     pub fn new(progress: impl Into<Val<f32>>) -> Self {
         Self { look: Look::new(progress.into()) }
     }
 
+    /// Creates an indicator for a process whose progress is unknown.
     pub fn indeterminate() -> Self {
         Self::new(f32::NAN)
     }

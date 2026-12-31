@@ -24,20 +24,33 @@ const ACTION: u32 = 1;
 const MESSAGES: u32 = 2;
 const CONTENT: u32 = 3;
 
+/// The form in which a [`NavigationSuite`] shows its items.
 #[doc(alias = "NavigationSuiteType")]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum NavigationKind {
+    /// A [`NavigationBar`] with the icons above the labels.
     Bar,
+    /// A [`NavigationBar`] with the icons in front of the labels.
     WideBar,
+    /// A collapsed [`NavigationRail`].
     Rail,
+    /// An expanded [`NavigationRail`].
     ExpandedRail,
+    /// A [`NavigationBar`] with [`NavigationBar::tall`].
     TallBar,
+    /// A [`NavigationRail`] with [`NavigationRail::narrow`].
     NarrowRail,
+    /// A permanent [`NavigationDrawer`].
     Drawer,
+    /// No navigation.
     None,
 }
 
 impl NavigationKind {
+    /// Returns the form that suits a window.
+    ///
+    /// It is a bar in compact width, a wide bar in compact height or on a half folded device that
+    /// stands on a table, and a rail in all other windows.
     #[doc(alias = "navigationSuiteType")]
     pub fn of(window: WindowClass) -> Self {
         match window {
@@ -48,11 +61,34 @@ impl NavigationKind {
         }
     }
 
+    /// Returns whether the navigation is at the bottom of the window.
     pub fn is_bar(self) -> bool {
         matches!(self, Self::Bar | Self::WideBar | Self::TallBar)
     }
 }
 
+/// A frame for the whole application whose navigation adapts to the size of the window.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let page = ui.remember(|| "Home");
+/// NavigationSuite::new(|ui| {
+///     for (icon, name) in [(icons::HOME, "Home"), (icons::SEARCH, "Search")] {
+///         ui.key(name, |ui| {
+///             NavigationItem::new(icon, name)
+///                 .selected(page.get() == name)
+///                 .on_click(move || page.set(name))
+///                 .show(ui);
+///         });
+///     }
+/// })
+/// .show(ui, |ui| ui.text(page.get()));
+/// # }
+/// ```
 #[doc(alias = "NavigationSuiteScaffold")]
 #[must_use = "call `show` to add the navigation"]
 pub struct NavigationSuite<'a> {
@@ -71,6 +107,7 @@ pub struct NavigationSuite<'a> {
 }
 
 impl<'a> NavigationSuite<'a> {
+    /// Creates the frame. `items` adds every [`NavigationItem`](crate::NavigationItem).
     pub fn new(items: impl FnOnce(&mut Ui<'_>) + 'a) -> Self {
         Self {
             items: Box::new(items),
@@ -88,12 +125,14 @@ impl<'a> NavigationSuite<'a> {
         }
     }
 
+    /// Sets the form of the navigation. By default [`NavigationKind::of`] chooses it.
     #[doc(alias = "layoutType")]
     pub fn kind(mut self, kind: NavigationKind) -> Self {
         self.kind = Some(kind);
         self
     }
 
+    /// Sets whether the navigation is visible. It slides in and out. The default is `true`.
     #[doc(alias = "NavigationSuiteScaffoldState")]
     pub fn visible(mut self, visible: bool) -> Self {
         self.visible = visible;
@@ -101,39 +140,52 @@ impl<'a> NavigationSuite<'a> {
     }
 
     slots! {
+        /// Sets the main action, usually a [`Fab`](crate::Fab).
+        ///
+        /// It floats above a bar and is above the items of a rail or a drawer.
         action
     }
 
+    /// Sets the place of the action above a bar. The default is [`FabPosition::End`].
     pub fn action_position(mut self, position: FabPosition) -> Self {
         self.action_position = position;
         self
     }
 
+    /// Sets the vertical place of the items in a rail or a drawer. The default is
+    /// [`Arrange::START`].
     pub fn arrange(mut self, arrange: Arrange) -> Self {
         self.arrange = arrange;
         self
     }
 
+    /// Sets which items show their label. The default is [`NavigationLabels::Always`].
     pub fn labels(mut self, labels: NavigationLabels) -> Self {
         self.labels = labels;
         self
     }
 
+    /// Sets the color of the container of the navigation. By default it follows from the theme.
     pub fn navigation_color(mut self, color: impl Into<Val<Color>>) -> Self {
         self.navigation_color = Some(color.into());
         self
     }
 
+    /// Sets the color of the text and the icons of the navigation. By default it follows from the
+    /// color of its container.
     pub fn navigation_content_color(mut self, color: impl Into<Val<Color>>) -> Self {
         self.navigation_content_color = Some(color.into());
         self
     }
 
+    /// Sets the color behind the content. By default it is the background color of the theme.
     pub fn color(mut self, color: impl Into<Val<Color>>) -> Self {
         self.color = Some(color.into());
         self
     }
 
+    /// Sets the color of the text and the icons of the content. By default it follows from the
+    /// color behind the content.
     pub fn content_color(mut self, color: impl Into<Val<Color>>) -> Self {
         self.content_color = Some(color.into());
         self
@@ -141,6 +193,7 @@ impl<'a> NavigationSuite<'a> {
 
     setters!(modifier);
 
+    /// Adds the frame to the interface. `content` is the content beside or above the navigation.
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>, content: impl FnOnce(&mut Ui<'_>)) {
         ui.component(|ui| self.build(ui, content));

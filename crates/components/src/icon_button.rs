@@ -18,19 +18,29 @@ use crate::surface::Surface;
 use crate::theme::{Content, Material};
 use crate::tooltip::Tooltip;
 
+/// The look of an [`IconButton`], which shows how important its action is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum IconButtonStyle {
+    /// Only the icon, without a container.
     Standard,
+    /// A solid container in the primary color, for the most important action.
     Filled,
+    /// A container in a softer color, between [`Filled`](Self::Filled) and
+    /// [`Outlined`](Self::Outlined).
     Tonal,
+    /// A border without a container.
     Outlined,
 }
 
+/// The width of an [`IconButton`] in relation to its height.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum IconButtonWidth {
+    /// Narrower than high.
     Narrow,
+    /// As wide as high.
     #[default]
     Uniform,
+    /// Wider than high.
     Wide,
 }
 
@@ -76,6 +86,10 @@ fn metrics(size: ButtonSize) -> Metrics {
 }
 
 impl IconButtonStyle {
+    /// Returns the colors of this style in the color scheme `c`.
+    ///
+    /// `content` is the color of the icon if the style has no container. `toggle` selects the
+    /// colors of buttons that can be switched on and off.
     pub fn colors(self, c: &ColorScheme, content: Val<Color>, toggle: bool) -> ButtonColors {
         macro_rules! filled {
             ($t:ident) => {{
@@ -124,6 +138,22 @@ impl IconButtonStyle {
     }
 }
 
+/// A button with an icon instead of a label.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let is_favorite = ui.remember(|| false);
+/// IconButton::standard(icons::FAVORITE, "Favorite")
+///     .checked_icon(icons::FAVORITE.filled())
+///     .toggle(is_favorite.get(), move |on| is_favorite.set(on))
+///     .tooltip()
+///     .show(ui);
+/// # }
+/// ```
 #[derive(Clone)]
 #[must_use = "call `show` to add the button"]
 pub struct IconButton {
@@ -149,6 +179,7 @@ pub struct IconButton {
 }
 
 impl IconButton {
+    /// Creates a button with the given style and icon. Screen readers announce `label`.
     pub fn new(style: IconButtonStyle, icon: impl ToIcon, label: impl Into<Rc<str>>) -> Self {
         Self {
             icon: icon.to_icon(),
@@ -173,20 +204,24 @@ impl IconButton {
         }
     }
 
+    /// Creates a button without a container. See [`IconButtonStyle::Standard`].
     pub fn standard(icon: impl ToIcon, label: impl Into<Rc<str>>) -> Self {
         Self::new(IconButtonStyle::Standard, icon, label)
     }
 
+    /// Creates a button with a solid container. See [`IconButtonStyle::Filled`].
     #[doc(alias = "FilledIconButton")]
     pub fn filled(icon: impl ToIcon, label: impl Into<Rc<str>>) -> Self {
         Self::new(IconButtonStyle::Filled, icon, label)
     }
 
+    /// Creates a button with a container in a softer color. See [`IconButtonStyle::Tonal`].
     #[doc(alias = "FilledTonalIconButton")]
     pub fn tonal(icon: impl ToIcon, label: impl Into<Rc<str>>) -> Self {
         Self::new(IconButtonStyle::Tonal, icon, label)
     }
 
+    /// Creates a button with a border. See [`IconButtonStyle::Outlined`].
     #[doc(alias = "OutlinedIconButton")]
     pub fn outlined(icon: impl ToIcon, label: impl Into<Rc<str>>) -> Self {
         Self::new(IconButtonStyle::Outlined, icon, label)
@@ -194,21 +229,28 @@ impl IconButton {
 
     setters!(modifier enabled interaction on_click on_long_click);
 
+    /// Sets the size. The default is [`ButtonSize::Small`].
     pub fn size(mut self, size: ButtonSize) -> Self {
         self.size = size;
         self
     }
 
+    /// Sets the width in relation to the height. The default is [`IconButtonWidth::Uniform`].
     pub fn width(mut self, width: IconButtonWidth) -> Self {
         self.width = width;
         self
     }
 
+    /// Gives the container slightly rounded corners instead of round ends.
     pub fn square(mut self) -> Self {
         self.square = true;
         self
     }
 
+    /// Makes the button switch between on and off.
+    ///
+    /// `checked` is the current state. `on_change` receives the new state when the button is
+    /// clicked, before the function of [`on_click`](Self::on_click) runs.
     #[doc(alias = "IconToggleButton")]
     #[doc(alias = "FilledIconToggleButton")]
     #[doc(alias = "FilledTonalIconToggleButton")]
@@ -218,31 +260,39 @@ impl IconButton {
         self
     }
 
+    /// Marks the button as one choice out of several, and says whether it is the selected one.
+    ///
+    /// Screen readers announce it like a radio button. [`toggle`](Self::toggle) takes precedence.
     pub fn selected(mut self, selected: bool) -> Self {
         self.selected = Some(selected);
         self
     }
 
+    /// Sets the icon that a button shows while it is on. By default the icon stays the same.
     pub fn checked_icon(mut self, icon: impl ToIcon) -> Self {
         self.checked_icon = icon.to_icon();
         self
     }
 
+    /// Sets the colors. By default they follow from the theme and the style.
     pub fn colors(mut self, colors: ButtonColors) -> Self {
         self.colors = Some(colors);
         self
     }
 
+    /// Sets the shapes of the states. By default they follow from the theme and the size.
     pub fn shapes(mut self, shapes: ButtonShapes) -> Self {
         self.shapes = Some(shapes);
         self
     }
 
+    /// Sets one shape for all states. It takes precedence over [`shapes`](Self::shapes).
     pub fn shape(mut self, shape: impl Into<Shape>) -> Self {
         self.shape = Some(shape.into());
         self
     }
 
+    /// Shows the label in a [`Tooltip`], for example while the mouse is over the button.
     pub fn tooltip(mut self) -> Self {
         self.has_tooltip = true;
         self
@@ -256,6 +306,7 @@ impl IconButton {
         self.toggle.as_ref().map(|t| t.0).or(self.selected)
     }
 
+    /// Adds the button to the interface.
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>) {
         let checked = self.checked_icon.clone().filter(|_| self.is_on() == Some(true));
@@ -263,6 +314,7 @@ impl IconButton {
         self.show_with(ui, |ui| ui.icon(icon));
     }
 
+    /// Adds the button with your own content instead of the icon.
     #[track_caller]
     pub fn show_with(self, ui: &mut Ui<'_>, content: impl FnOnce(&mut Ui<'_>)) {
         if self.has_tooltip {

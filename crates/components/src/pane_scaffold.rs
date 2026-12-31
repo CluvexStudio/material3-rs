@@ -30,6 +30,33 @@ const DURATION: f64 = 0.46;
 const PREVIEW: [f32; 3] = [0.1, 0.15, 0.2];
 const PREVIEW_EASING: Easing = Easing::Cubic([0.1, 0.1, 0.0, 1.0]);
 
+/// A layout with up to three panes, which shows as many beside each other as the window has space
+/// for.
+///
+/// [`Panes`](crate::Panes) decides how the panes adapt, and a [`PaneNavigator`] which of them are
+/// visible. The back gesture goes back in its history.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let panes = Panes::list_detail().navigator(ui);
+/// PaneScaffold::new(panes)
+///     .list(|ui| {
+///         for name in ["Lake", "Forest", "Desert"] {
+///             ui.key(name, |ui| {
+///                 ListItem::new(name).on_click(move || panes.go_to(Pane::DETAIL, name)).show(ui);
+///             });
+///         }
+///     })
+///     .detail(|ui| ui.text(panes.content(Pane::DETAIL).unwrap_or("Choose a place")))
+///     .width(Pane::LIST, 320.0)
+///     .resizable()
+///     .show(ui);
+/// # }
+/// ```
 #[doc(alias = "ListDetailPaneScaffold")]
 #[doc(alias = "NavigableListDetailPaneScaffold")]
 #[doc(alias = "SupportingPaneScaffold")]
@@ -62,6 +89,7 @@ struct FloatingLook {
 }
 
 impl<'a> PaneScaffold<'a> {
+    /// Creates a scaffold whose visible panes follow from `panes`.
     pub fn new<K: Clone + PartialEq + 'static>(panes: PaneNavigator<K>) -> Self {
         Self {
             route: Rc::new(panes),
@@ -73,53 +101,74 @@ impl<'a> PaneScaffold<'a> {
         }
     }
 
+    /// Sets the content of a pane. A pane without content takes no space.
     pub fn pane(mut self, pane: Pane, content: impl FnOnce(&mut Ui<'_>) + 'a) -> Self {
         self.parts[pane as usize].content = Some(Box::new(content));
         self
     }
 
+    /// Sets the content of [`Pane::LIST`].
     pub fn list(self, content: impl FnOnce(&mut Ui<'_>) + 'a) -> Self {
         self.pane(Pane::LIST, content)
     }
 
+    /// Sets the content of [`Pane::DETAIL`].
     pub fn detail(self, content: impl FnOnce(&mut Ui<'_>) + 'a) -> Self {
         self.pane(Pane::DETAIL, content)
     }
 
+    /// Sets the content of [`Pane::EXTRA`].
     pub fn extra(self, content: impl FnOnce(&mut Ui<'_>) + 'a) -> Self {
         self.pane(Pane::EXTRA, content)
     }
 
+    /// Sets the content of [`Pane::MAIN`].
     pub fn main(self, content: impl FnOnce(&mut Ui<'_>) + 'a) -> Self {
         self.pane(Pane::MAIN, content)
     }
 
+    /// Sets the content of [`Pane::SUPPORTING`].
     pub fn supporting(self, content: impl FnOnce(&mut Ui<'_>) + 'a) -> Self {
         self.pane(Pane::SUPPORTING, content)
     }
 
+    /// Sets the width of a pane. The default is [`PaneLayout::pane_width`].
+    ///
+    /// Of the panes beside each other, the most important one takes the remaining width. If there
+    /// is too little space, all become narrower in the same proportion.
     #[doc(alias = "preferredWidth")]
     pub fn width(mut self, pane: Pane, width: impl Into<Extent>) -> Self {
         self.parts[pane as usize].width = Some(width.into());
         self
     }
 
+    /// Sets the height of a pane that floats or is below another one. The default is
+    /// [`PaneLayout::pane_height`].
+    ///
+    /// Below another pane it is at most half of the height of the scaffold.
     #[doc(alias = "preferredHeight")]
     pub fn height(mut self, pane: Pane, height: impl Into<Extent>) -> Self {
         self.parts[pane as usize].height = Some(height.into());
         self
     }
 
+    /// Sets the shape of a pane while it floats. By default its free corners are round.
     pub fn shape(mut self, pane: Pane, shape: impl Into<Shape>) -> Self {
         self.parts[pane as usize].look.shape = Some(shape.into());
         self
     }
 
+    /// Sets the color of the container of a pane while it floats. By default it follows from the
+    /// theme.
     pub fn color(mut self, pane: Pane, color: impl Into<Val<Color>>) -> Self {
         self.parts[pane as usize].look.color = Some(color.into());
         self
     }
 
+    /// Adds a handle to a pane while it floats at an edge, to change its size.
+    ///
+    /// `limits` are the smallest and the largest size in dp, for example `200.0..=600.0`. A side
+    /// without a limit goes as far as the space allows.
     #[doc(alias = "dragToResizeHandle")]
     #[doc(alias = "rememberDragToResizeState")]
     pub fn resizable_pane(mut self, pane: Pane, limits: impl RangeBounds<f32>) -> Self {
@@ -127,22 +176,28 @@ impl<'a> PaneScaffold<'a> {
         self
     }
 
+    /// Adds a handle between two panes beside each other, to move the border freely.
     #[doc(alias = "paneExpansionDragHandle")]
     pub fn resizable(self) -> Self {
         self.resizable_to([])
     }
 
+    /// Adds a handle between two panes beside each other that moves the border to one of `places`.
+    ///
+    /// Without places the border moves freely.
     pub fn resizable_to(mut self, places: impl IntoIterator<Item = SplitAt>) -> Self {
         self.stops = Some(places.into_iter().collect());
         self
     }
 
+    /// Sets the state of the borders, to read and change their places from outside.
     #[doc(alias = "paneExpansionState")]
     pub fn split(mut self, split: PaneSplit) -> Self {
         self.split = Some(split);
         self
     }
 
+    /// Sets the looks of the handles. By default they follow from the theme.
     pub fn handle_styles(mut self, styles: DragHandleStyles) -> Self {
         self.handle = Some(styles);
         self
@@ -150,6 +205,7 @@ impl<'a> PaneScaffold<'a> {
 
     setters!(modifier);
 
+    /// Adds the panes to the interface.
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>) {
         ui.component(|ui| self.build(ui));

@@ -58,6 +58,7 @@ const BETWEEN_RINGS: f32 = 74.0 / DIAL;
 const HANDLE: f32 = token::CLOCK_DIAL_SELECTOR_HANDLE_CONTAINER_SIZE;
 const CELL: f32 = 48.0;
 
+/// A time of day in hours and minutes. As text it looks like `18:05`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub struct Time {
     hour: u32,
@@ -65,19 +66,27 @@ pub struct Time {
 }
 
 impl Time {
+    /// Creates a time from the hour, 0 to 23, and the minute, 0 to 59.
+    ///
+    /// # Panics
+    ///
+    /// Panics if there is no such time.
     pub const fn new(hour: u32, minute: u32) -> Self {
         assert!(hour < HOURS && minute < MINUTES, "there is no such time");
         Self { hour, minute }
     }
 
+    /// Returns the hour, from 0 to 23.
     pub const fn hour(self) -> u32 {
         self.hour
     }
 
+    /// Returns the minute, from 0 to 59.
     pub const fn minute(self) -> u32 {
         self.minute
     }
 
+    /// Returns the current time in a time zone that is `utc_offset` hours ahead of UTC.
     pub fn now(utc_offset: f32) -> Self {
         let now = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0.0, |t| t.as_secs_f64());
         let minutes = (now / 60.0 + f64::from(utc_offset) * f64::from(MINUTES)).floor() as i64;
@@ -85,6 +94,7 @@ impl Time {
         Self::new(minutes / MINUTES, minutes % MINUTES)
     }
 
+    /// Returns whether the time is noon or later.
     pub const fn is_pm(self) -> bool {
         self.hour >= NOON
     }
@@ -100,24 +110,39 @@ impl fmt::Display for Time {
     }
 }
 
+/// The colors of a [`TimePicker`].
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TimePickerColors {
+    /// The color of the clock face.
     pub dial: Color,
+    /// The color of the numbers on the clock face.
     pub dial_content: Color,
+    /// The color of the number under the end of the hand.
     pub selected_dial_content: Color,
+    /// The color of the hand of the clock.
     pub hand: Color,
+    /// The color of the container of the hour or the minute that is not being set.
     pub time_container: Color,
+    /// The color of the hour or the minute that is not being set.
     pub time_content: Color,
+    /// The color of the container of the hour or the minute that is being set.
     pub selected_time_container: Color,
+    /// The color of the hour or the minute that is being set.
     pub selected_time_content: Color,
+    /// The color of the border around the hour or the minute that is being set, if it has a border.
     pub selected_time_border: Color,
+    /// The color of the container of the unselected button of AM and PM.
     pub period_container: Color,
+    /// The color of the text of the unselected button of AM and PM.
     pub period_content: Color,
+    /// The color of the container of the selected button of AM and PM.
     pub selected_period_container: Color,
+    /// The color of the text of the selected button of AM and PM.
     pub selected_period_content: Color,
 }
 
 impl TimePickerColors {
+    /// Returns the default colors in the color scheme `colors`.
     pub fn new(colors: &ColorScheme) -> Self {
         let get = |key: ColorKey| colors.get(key);
         Self {
@@ -137,6 +162,7 @@ impl TimePickerColors {
         }
     }
 
+    /// Returns the colors for [`TimePicker::expressive`] in the color scheme `colors`.
     pub fn expressive(colors: &ColorScheme) -> Self {
         Self {
             dial: colors.surface_container_lowest,
@@ -150,13 +176,17 @@ impl TimePickerColors {
     }
 }
 
+/// The way in which a time is chosen in a [`TimePicker`].
 #[doc(alias = "TimePickerDisplayMode")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub enum TimePickerMode {
+    /// By turning the hand of a clock.
     #[default]
     Clock,
+    /// By typing the numbers into text fields.
     #[doc(alias = "TimeInput")]
     Input,
+    /// By turning wheels with numbers.
     #[doc(alias = "TimeScroll")]
     Scroll,
 }
@@ -688,6 +718,20 @@ impl Numbers {
     }
 }
 
+/// A clock, text fields or wheels to choose a time of day.
+///
+/// To show it in a dialog, use [`TimePickerDialog`](crate::TimePickerDialog).
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let time = ui.remember(|| Time::new(10, 30));
+/// TimePicker::new(time).on_change(move |new| time.set(new)).show(ui);
+/// # }
+/// ```
 #[derive(Clone)]
 #[must_use = "call `show` to add the picker"]
 pub struct TimePicker {
@@ -704,6 +748,7 @@ pub struct TimePicker {
 }
 
 impl TimePicker {
+    /// Creates a time picker with the chosen time.
     pub fn new(time: impl Into<Val<Time>>) -> Self {
         Self {
             time: time.into(),
@@ -719,11 +764,14 @@ impl TimePicker {
         }
     }
 
+    /// Calls `f` with the new time when it changes.
     pub fn on_change(mut self, f: impl Fn(Time) + 'static) -> Self {
         self.on_change = Some(Rc::new(f));
         self
     }
 
+    /// Calls `f` with `false` when a typed number becomes invalid, and with `true` when all are
+    /// valid again.
     #[doc(alias = "isInputValid")]
     pub fn on_validity(mut self, f: impl Fn(bool) + 'static) -> Self {
         self.on_validity = Some(Rc::new(f));
@@ -732,40 +780,55 @@ impl TimePicker {
 
     setters!(modifier);
 
+    /// Sets the mode. The default is [`TimePickerMode::Clock`].
+    ///
+    /// [`TimePickerMode::Scroll`] also turns on [`expressive`](Self::expressive).
     pub fn mode(mut self, mode: TimePickerMode) -> Self {
         self.mode = mode;
         self.expressive |= mode == TimePickerMode::Scroll;
         self
     }
 
+    /// Sets whether the hours go from 0 to 23 instead of having AM and PM. By default it follows
+    /// from the language.
     pub fn hour_24(mut self, hour_24: bool) -> Self {
         self.hour_24 = Some(hour_24);
         self
     }
 
+    /// Sets whether the clock is beside the time instead of below it.
+    ///
+    /// By default it is beside the time if the window is wider than high. The other modes ignore
+    /// this.
     #[doc(alias = "TimePickerLayoutType")]
     pub fn horizontal(mut self, horizontal: bool) -> Self {
         self.horizontal = Some(horizontal);
         self
     }
 
+    /// Uses the sizes, shapes and colors of Material 3 Expressive.
     #[doc(alias = "vibrantColors")]
     pub fn expressive(mut self) -> Self {
         self.expressive = true;
         self
     }
 
+    /// Shows larger wheels with a button beside them that switches to typing and back.
+    ///
+    /// There is no clock in this form. It also turns on [`expressive`](Self::expressive).
     pub fn uncontained(mut self) -> Self {
         self.expressive = true;
         self.uncontained = true;
         self
     }
 
+    /// Sets the colors. By default they follow from the theme.
     pub fn colors(mut self, colors: TimePickerColors) -> Self {
         self.colors = Some(colors);
         self
     }
 
+    /// Adds the time picker to the interface.
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>) {
         ui.component(|ui| ui.scope(move |ui| self.build(ui)));

@@ -37,6 +37,26 @@ enum Behavior {
     Permanent,
 }
 
+/// A sheet with destinations that comes from the start of the window.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let is_open = ui.remember(|| false);
+/// NavigationDrawer::modal(is_open.get())
+///     .on_change(move |open| is_open.set(open))
+///     .sheet(|ui| {
+///         NavigationItem::new(icons::INBOX, "Inbox").selected(true).show(ui);
+///         NavigationItem::new(icons::SEND, "Sent").show(ui);
+///     })
+///     .show(ui, |ui| {
+///         IconButton::standard(icons::MENU, "Menu").on_click(move || is_open.set(true)).show(ui);
+///     });
+/// # }
+/// ```
 #[doc(alias = "ModalNavigationDrawer")]
 #[doc(alias = "DismissibleNavigationDrawer")]
 #[doc(alias = "PermanentNavigationDrawer")]
@@ -75,53 +95,70 @@ impl<'a> NavigationDrawer<'a> {
         }
     }
 
+    /// Creates a drawer in front of the content, with a scrim behind it.
     pub fn modal(open: bool) -> Self {
         Self::new(Behavior::Modal, open)
     }
 
+    /// Creates a drawer that pushes the content aside while it is open.
     pub fn dismissible(open: bool) -> Self {
         Self::new(Behavior::Dismissible, open)
     }
 
+    /// Creates a drawer that is always visible beside the content.
     pub fn permanent() -> Self {
         Self::new(Behavior::Permanent, true)
     }
 
+    /// Calls `f` with `true` or `false` when the user opens or closes the drawer.
+    ///
+    /// The user can drag it, click on the scrim or use the back gesture.
     pub fn on_change(mut self, f: impl Fn(bool) + 'static) -> Self {
         self.on_change = Some(Rc::new(f));
         self
     }
 
     slots! {
+        /// Sets the content of the drawer, usually several [`NavigationItem`]s.
         sheet
     }
 
+    /// Sets the width of the drawer in dp. By default it follows from the content, up to 360 dp.
     pub fn width(mut self, width: f32) -> Self {
         self.width = Some(width);
         self
     }
 
+    /// Sets whether the drawer can be dragged and closed with a click on the scrim. The default is
+    /// `true`.
     #[doc(alias = "gesturesEnabled")]
     pub fn gestures(mut self, enabled: bool) -> Self {
         self.gestures = enabled;
         self
     }
 
+    /// Sets the color of the container. By default it follows from the theme.
     pub fn color(mut self, color: impl Into<Val<Color>>) -> Self {
         self.color = Some(color.into());
         self
     }
 
+    /// Sets the color of the text and the icons. By default it follows from the color of the
+    /// container.
+    ///
+    /// A [`NavigationItem`] has colors of its own.
     pub fn content_color(mut self, color: impl Into<Val<Color>>) -> Self {
         self.content_color = Some(color.into());
         self
     }
 
+    /// Sets the shape. By default it follows from the theme.
     pub fn shape(mut self, shape: impl Into<Val<Shape>>) -> Self {
         self.shape = Some(shape.into());
         self
     }
 
+    /// Sets the color of the scrim behind a modal drawer. By default it follows from the theme.
     pub fn scrim_color(mut self, color: Color) -> Self {
         self.scrim_color = Some(color);
         self
@@ -129,6 +166,8 @@ impl<'a> NavigationDrawer<'a> {
 
     setters!(modifier);
 
+    /// Adds the drawer to the interface, together with the content of the screen beside or behind
+    /// it.
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>, content: impl FnOnce(&mut Ui<'_>)) {
         ui.component(|ui| self.build(ui, content));
@@ -387,6 +426,20 @@ pub(crate) fn preview_back(back: BackGesture, size: Size, grow: f32, rtl: bool) 
     [layer(x, y, Point::new(start, 0.5)), layer(y / x.max(0.01), 1.0, Point::new(end, 0.0))]
 }
 
+/// A destination in a sheet of your own that looks like the one of a [`NavigationDrawer`].
+///
+/// In a [`NavigationDrawer`], a [`NavigationItem`] looks the same and has the usual margin.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// NavigationDrawerItem::new("Inbox").icon(icons::INBOX).badge("24").selected(true).show(ui);
+/// NavigationDrawerItem::new("Sent").icon(icons::SEND).show(ui);
+/// # }
+/// ```
 #[must_use = "call `show` to add the item"]
 pub struct NavigationDrawerItem {
     icon: Option<IconSource>,
@@ -401,25 +454,30 @@ pub struct NavigationDrawerItem {
 }
 
 impl NavigationDrawerItem {
+    /// Creates an item with a label.
     pub fn new(label: impl Into<Rc<str>>) -> Self {
         Self::from(NavigationItem::text(label))
     }
 
+    /// Sets the icon in front of the label.
     pub fn icon(mut self, icon: impl ToIcon) -> Self {
         self.icon = icon.to_icon();
         self
     }
 
+    /// Sets the text at the end of the item, for example the number of new messages.
     pub fn badge(mut self, badge: impl Into<Badge>) -> Self {
         self.badge = Some(badge.into());
         self
     }
 
+    /// Sets whether the item is the current destination. The default is `false`.
     pub fn selected(mut self, selected: bool) -> Self {
         self.selected = selected;
         self
     }
 
+    /// Sets the colors. By default they follow from the theme.
     pub fn colors(mut self, colors: NavigationItemColors) -> Self {
         self.colors = Some(colors);
         self
@@ -427,11 +485,13 @@ impl NavigationDrawerItem {
 
     setters!(modifier enabled interaction on_click);
 
+    /// Adds the item to the interface.
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>) {
         ui.component(|ui| self.build(ui, None));
     }
 
+    /// Adds the item with your own content instead of the icon.
     #[track_caller]
     pub fn show_with(self, ui: &mut Ui<'_>, icon: impl FnOnce(&mut Ui<'_>)) {
         ui.component(|ui| self.build(ui, Some(Box::new(icon))));

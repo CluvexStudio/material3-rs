@@ -44,19 +44,31 @@ const SUFFIX: u32 = 6;
 const TRAILING: u32 = 7;
 const SUPPORTING: u32 = 8;
 
+/// The place of the label of a [`TextField`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[doc(alias = "TextFieldLabelPosition")]
 pub enum LabelPosition {
+    /// Inside the container. The label moves to the top edge while the field has focus or text.
     Inside,
+    /// In a gap of the outline. The label rests in the middle until the field has focus or text.
     Cutout,
+    /// Always above the container.
     Above,
 }
 
+/// A color of a [`TextField`] with one value for every state.
+///
+/// A single [`Color`] converts into a `FieldColor` that is the same in all states. If several
+/// states apply, `disabled` comes first, then `error`, then `focused`.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct FieldColor {
+    /// The color without focus.
     pub rest: Color,
+    /// The color while the field has focus.
     pub focused: Color,
+    /// The color of a field with [`TextField::error`].
     pub error: Color,
+    /// The color if the field is disabled.
     pub disabled: Color,
 }
 
@@ -86,21 +98,36 @@ impl FieldColor {
     }
 }
 
+/// The colors of a [`TextField`] in its states.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct TextFieldColors {
+    /// The color of the container.
     pub container: FieldColor,
+    /// The color of the line at the bottom of a filled field or of the outline of an outlined one.
     pub line: FieldColor,
+    /// The color of the entered text.
     pub text: FieldColor,
+    /// The color of the label.
     pub label: FieldColor,
+    /// The color of the placeholder.
     pub placeholder: FieldColor,
+    /// The color of the content in front of the text.
     pub leading: FieldColor,
+    /// The color of the content behind the text.
     pub trailing: FieldColor,
+    /// The color of the prefix.
     pub prefix: FieldColor,
+    /// The color of the suffix.
     pub suffix: FieldColor,
+    /// The color of the supporting text.
     pub supporting: FieldColor,
+    /// The color of the caret.
     pub caret: Color,
+    /// The color of the caret of a field with [`TextField::error`].
     pub error_caret: Color,
+    /// The color behind selected text.
     pub selection: Color,
+    /// The color of the handles at the ends of the selection on touch screens.
     pub handle: Color,
 }
 
@@ -159,6 +186,7 @@ macro_rules! field_colors {
 }
 
 impl TextFieldColors {
+    /// Returns the colors of [`TextField::filled`] in the color scheme `c`.
     pub fn filled(c: &ColorScheme) -> Self {
         use filled_text_field as t;
         let line = FieldColor {
@@ -172,6 +200,7 @@ impl TextFieldColors {
         field_colors!(c, t, c.get(t::CONTAINER_COLOR).into(), line)
     }
 
+    /// Returns the colors of [`TextField::outlined`] in the color scheme `c`.
     pub fn outlined(c: &ColorScheme) -> Self {
         use outlined_text_field as t;
         let line = FieldColor {
@@ -183,6 +212,7 @@ impl TextFieldColors {
         field_colors!(c, t, Color::TRANSPARENT.into(), line)
     }
 
+    /// Returns the colors of a filled field with [`TextField::tonal`] in the color scheme `c`.
     pub fn filled_tonal(c: &ColorScheme) -> Self {
         let container = FieldColor {
             error: c.error_container,
@@ -192,6 +222,7 @@ impl TextFieldColors {
         Self::tonal(c, container, Color::TRANSPARENT.into())
     }
 
+    /// Returns the colors of an outlined field with [`TextField::tonal`] in the color scheme `c`.
     pub fn outlined_tonal(c: &ColorScheme) -> Self {
         let line = FieldColor { error: c.error, ..c.outline_variant.into() };
         Self::tonal(c, Color::TRANSPARENT.into(), line)
@@ -252,6 +283,40 @@ pub(crate) struct Opener<'a> {
     pub menu: Box<dyn FnOnce(&mut Ui<'_>, f32) + 'a>,
 }
 
+/// A field in which text can be entered and edited.
+///
+/// The text is in a [`TextState`], which the application reads and changes. The field is at least
+/// 280 dp wide and 56 dp high.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let mail = ui.text_state("");
+/// let is_wrong = mail.with(|text| !text.is_empty() && !text.contains('@'));
+/// TextField::filled(mail)
+///     .label("Email")
+///     .leading_icon(icons::MAIL)
+///     .keyboard(Keyboard::Email)
+///     .error(is_wrong)
+///     .supporting(if is_wrong { "The address has no @" } else { "" })
+///     .single_line()
+///     .show(ui);
+/// # }
+/// ```
+///
+/// A field for a password:
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let password = ui.text_state("");
+/// TextField::outlined(password).label("Password").secure().show(ui);
+/// # }
+/// ```
 #[doc(alias = "OutlinedTextField")]
 #[doc(alias = "SecureTextField")]
 #[must_use = "call `show` to add the text field"]
@@ -341,10 +406,12 @@ impl<'a> TextField<'a> {
         }
     }
 
+    /// Creates a text field with a filled container and a line at the bottom.
     pub fn filled(state: TextState) -> Self {
         Self::new(Content::Input(state), false)
     }
 
+    /// Creates a text field with an outline.
     pub fn outlined(state: TextState) -> Self {
         Self::new(Content::Input(state), true)
     }
@@ -360,117 +427,174 @@ impl<'a> TextField<'a> {
     setters!(modifier enabled interaction);
 
     slots! {
+        /// Sets the content in front of the text.
         leading
+        /// Sets the content behind the text.
         trailing
     }
 
+    /// Sets the label, which is also the name for screen readers.
     pub fn label(mut self, label: impl Into<Rc<str>>) -> Self {
         self.label = Some(label.into());
         self
     }
 
+    /// Sets the place of the label.
+    ///
+    /// The default is [`LabelPosition::Inside`] for filled and [`LabelPosition::Cutout`] for
+    /// outlined fields.
     pub fn label_position(mut self, position: LabelPosition) -> Self {
         self.label_position = Some(position);
         self
     }
 
+    /// Keeps the label small at the top edge, also if the field is empty and has no focus.
     pub fn minimized_label(mut self) -> Self {
         self.minimized_label = true;
         self
     }
 
+    /// Sets the horizontal place of the small label. The default is [`Cross::START`].
     #[doc(alias = "minimizedAlignment")]
     pub fn label_align(mut self, align: Cross) -> Self {
         self.label_align[0] = align;
         self
     }
 
+    /// Sets the horizontal place of the label in an empty field without focus. The default is
+    /// [`Cross::START`].
     pub fn expanded_label_align(mut self, align: Cross) -> Self {
         self.label_align[1] = align;
         self
     }
 
+    /// Sets the text that an empty field shows.
+    ///
+    /// If there is a label inside the field or in its outline, the placeholder appears only with
+    /// focus.
     pub fn placeholder(mut self, placeholder: impl Into<Rc<str>>) -> Self {
         self.placeholder = Some(placeholder.into());
         self
     }
 
+    /// Sets the icon in front of the text. It replaces [`leading`](Self::leading).
     pub fn leading_icon(self, icon: impl ToIcon) -> Self {
         let icon = icon.to_icon();
         self.leading(move |ui| ui.icon(icon))
     }
 
+    /// Sets the icon behind the text. It replaces [`trailing`](Self::trailing).
     pub fn trailing_icon(self, icon: impl ToIcon) -> Self {
         let icon = icon.to_icon();
         self.trailing(move |ui| ui.icon(icon))
     }
 
+    /// Sets a fixed text in front of the entered text, for example a currency.
+    ///
+    /// It is hidden while the label rests in the place of the text.
     pub fn prefix(mut self, prefix: impl Into<Rc<str>>) -> Self {
         self.prefix = Some(prefix.into());
         self
     }
 
+    /// Sets a fixed text behind the entered text, for example a unit.
+    ///
+    /// It is hidden while the label rests in the place of the text.
     pub fn suffix(mut self, suffix: impl Into<Rc<str>>) -> Self {
         self.suffix = Some(suffix.into());
         self
     }
 
+    /// Sets the text below the container, for example a hint or an error message.
     pub fn supporting(self, text: impl Into<Rc<str>>) -> Self {
         let text = text.into();
         self.supporting_with(move |ui| ui.text(text))
     }
 
+    /// Sets your own content below the container. It replaces [`supporting`](Self::supporting).
     pub fn supporting_with(mut self, content: impl FnOnce(&mut Ui<'_>) + 'a) -> Self {
         self.supporting = Some(Box::new(content));
         self
     }
 
+    /// Marks the content as wrong, with the error colors and for screen readers. The default is
+    /// `false`.
     pub fn error(mut self, error: bool) -> Self {
         self.error = error;
         self
     }
 
+    /// Limits the field to one line.
+    ///
+    /// Line breaks in pasted text become spaces, and the enter key calls the function of
+    /// [`on_submit`](Self::on_submit).
     pub fn single_line(mut self) -> Self {
         self.single_line = true;
         self
     }
 
+    /// Sets the smallest and the largest height in lines. Longer text scrolls.
+    ///
+    /// By default the field starts with one line and grows without a limit. This undoes
+    /// [`single_line`](Self::single_line). If `max` is smaller than `min`, `min` counts for both.
     pub fn lines(mut self, min: usize, max: usize) -> Self {
         (self.single_line, self.min_lines, self.max_lines) = (false, min, max.max(min));
         self
     }
 
+    /// Makes the field a password field: one line, with hidden characters and a button that shows
+    /// them.
+    ///
+    /// The button takes the place of the trailing content. If [`trailing`](Self::trailing) or
+    /// [`trailing_icon`](Self::trailing_icon) is set, there is no button.
     pub fn secure(mut self) -> Self {
         (self.single_line, self.secure) = (true, true);
         self
     }
 
+    /// Shows `mask` instead of every character. With [`secure`](Self::secure) the default is `•`.
     pub fn mask(mut self, mask: char) -> Self {
         self.mask = Some(mask);
         self
     }
 
+    /// Sets the name of the button that shows the password. The default is `"Show password"`.
     pub fn reveal_label(mut self, label: impl Into<Rc<str>>) -> Self {
         self.reveal_label = label.into();
         self
     }
 
+    /// Sets the kind of the on-screen keyboard. The default is [`Keyboard::Text`].
     pub fn keyboard(mut self, keyboard: Keyboard) -> Self {
         self.keyboard = keyboard;
         self
     }
 
+    /// Sets the action that the enter key of the on-screen keyboard shows. The default is
+    /// [`EnterKey::Done`].
+    ///
+    /// With [`EnterKey::Next`], a field with [`single_line`](Self::single_line) and without
+    /// [`on_submit`](Self::on_submit) moves the focus to the next field.
     #[doc(alias = "imeAction")]
     pub fn enter_key(mut self, enter_key: EnterKey) -> Self {
         self.enter_key = enter_key;
         self
     }
 
+    /// Shows the text in a pattern, in which every `#` stands for one entered character.
+    ///
+    /// The other characters of the pattern are only shown and are not part of the text. With
+    /// `"#### ####"`, the text `12345678` looks like `1234 5678`.
+    ///
+    /// A masked field ignores the pattern.
     pub fn pattern(mut self, pattern: impl Into<Rc<str>>) -> Self {
         self.pattern = Some(pattern.into());
         self
     }
 
+    /// Changes how the text is shown, for example to group digits. The text itself stays as it is.
+    ///
+    /// `f` runs after [`pattern`](Self::pattern). A masked field does not call it.
     #[doc(alias = "OutputTransformation")]
     #[doc(alias = "VisualTransformation")]
     pub fn display(mut self, f: impl Fn(&mut ShownText) + 'static) -> Self {
@@ -478,43 +602,54 @@ impl<'a> TextField<'a> {
         self
     }
 
+    /// Calls `f` with every edit by the user before it applies, so that `f` can change it.
     #[doc(alias = "InputTransformation")]
     pub fn revise(mut self, f: impl Fn(&mut Edit) + 'static) -> Self {
         self.revise = Some(Rc::new(f));
         self
     }
 
+    /// Calls `f` with the text that an edit would lead to. If `f` returns `false`, the edit is
+    /// dropped.
+    ///
+    /// It runs after [`revise`](Self::revise).
     pub fn accept(mut self, f: impl Fn(&str) -> bool + 'static) -> Self {
         self.accept = Some(Rc::new(f));
         self
     }
 
+    /// Calls `f` when the enter key is pressed in a field with [`single_line`](Self::single_line).
     pub fn on_submit(mut self, f: impl Fn() + 'static) -> Self {
         self.on_submit = Some(Rc::new(f));
         self
     }
 
+    /// Calls `f` with the layout of the text when it changes.
     #[doc(alias = "onTextLayout")]
     pub fn on_layout(mut self, f: impl Fn(&TextLayout) + 'static) -> Self {
         self.on_layout = Some(Rc::new(f));
         self
     }
 
+    /// Keeps the text from being edited. It can still be selected and copied.
     pub fn read_only(mut self) -> Self {
         self.read_only = true;
         self
     }
 
+    /// Sets the text style of the entered text. By default it is the current text style.
     pub fn style(mut self, style: impl Into<Style>) -> Self {
         self.style = Some(style.into());
         self
     }
 
+    /// Sets the alignment of the entered text. The default is [`TextAlign::Start`].
     pub fn align(mut self, align: TextAlign) -> Self {
         self.align = align;
         self
     }
 
+    /// Gives the field quieter colors and rounded corners on all sides.
     #[doc(alias = "tonalColors")]
     #[doc(alias = "roundedShape")]
     pub fn tonal(mut self) -> Self {
@@ -522,22 +657,28 @@ impl<'a> TextField<'a> {
         self
     }
 
+    /// Sets the colors. By default they follow from the theme.
     pub fn colors(mut self, colors: TextFieldColors) -> Self {
         self.colors = Some(colors);
         self
     }
 
+    /// Sets the shape. By default it follows from the theme.
     pub fn shape(mut self, shape: impl Into<Shape>) -> Self {
         self.shape = Some(shape.into());
         self
     }
 
+    /// Sets the space around the content.
+    ///
+    /// The default is 16 dp, and 8 dp above and below if the label is inside the container.
     #[doc(alias = "contentPadding")]
     pub fn padding(mut self, padding: impl Into<Insets>) -> Self {
         self.padding = Some(padding.into());
         self
     }
 
+    /// Adds the text field to the interface.
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>) {
         ui.component(|ui| self.build(ui));

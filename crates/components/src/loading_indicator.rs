@@ -29,6 +29,19 @@ static LOADING: LazyLock<Sequence> = LazyLock::new(|| {
     Sequence::new(&[circle, MaterialShape::SoftBurst.into()])
 });
 
+/// A shape that keeps changing, for waits of a few seconds.
+///
+/// It is 48 dp wide and high by default.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// LoadingIndicator::new().contained().label("Loading messages").show(ui);
+/// # }
+/// ```
 #[must_use = "call `show` to add the indicator"]
 #[doc(alias = "ContainedLoadingIndicator")]
 pub struct LoadingIndicator {
@@ -49,10 +62,13 @@ impl Default for LoadingIndicator {
 }
 
 impl LoadingIndicator {
+    /// Creates an indicator for a process whose progress is unknown.
     pub fn new() -> Self {
         Self::default()
     }
 
+    /// Creates an indicator for a progress from 0.0 to 1.0. Other values are clamped, and NaN means
+    /// unknown.
     pub fn determinate(progress: impl Into<Val<f32>>) -> Self {
         Self {
             progress: progress.into(),
@@ -68,31 +84,41 @@ impl LoadingIndicator {
 
     setters!(modifier label);
 
+    /// Places the indicator on a round container.
     pub fn contained(mut self) -> Self {
         self.contained = true;
         self
     }
 
+    /// Sets the color of the indicator. By default it follows from the theme.
     pub fn color(mut self, color: impl Into<Val<Color>>) -> Self {
         self.color = Some(color.into());
         self
     }
 
+    /// Sets the color of the container, and turns on [`contained`](Self::contained).
     pub fn container_color(mut self, color: impl Into<Val<Color>>) -> Self {
         self.container_color = Some(color.into());
         self.contained()
     }
 
+    /// Sets the shape of the container, and turns on [`contained`](Self::contained).
     pub fn container_shape(mut self, shape: impl Into<Shape>) -> Self {
         self.container_shape = Some(shape.into());
         self.contained()
     }
 
+    /// Sets the shapes through which the indicator changes.
+    ///
+    /// # Panics
+    ///
+    /// [`show`](Self::show) panics if there are fewer than two shapes.
     pub fn shapes(mut self, shapes: impl IntoIterator<Item = impl Into<RoundedPolygon>>) -> Self {
         self.shapes = Some(shapes.into_iter().map(Into::into).collect());
         self
     }
 
+    /// Adds the indicator to the interface.
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>) {
         ui.component(|ui| self.build(ui));

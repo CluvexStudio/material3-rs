@@ -16,27 +16,45 @@ use crate::theme::{Content, Material};
 
 const TRAVEL: f32 = t::TRACK_WIDTH - t::TRACK_HEIGHT;
 
+/// The colors of a [`Switch`] in its states.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SwitchColors {
+    /// The color of the thumb if the switch is on.
     pub checked_thumb: Color,
+    /// The color of the track if the switch is on.
     pub checked_track: Color,
+    /// The color of the border of the track if the switch is on.
     pub checked_border: Color,
+    /// The color of the icon in the thumb if the switch is on.
     pub checked_icon: Color,
+    /// The color of the thumb if the switch is off.
     pub unchecked_thumb: Color,
+    /// The color of the track if the switch is off.
     pub unchecked_track: Color,
+    /// The color of the border of the track if the switch is off.
     pub unchecked_border: Color,
+    /// The color of the icon in the thumb if the switch is off.
     pub unchecked_icon: Color,
+    /// The color of the thumb if the switch is disabled and on.
     pub disabled_checked_thumb: Color,
+    /// The color of the track if the switch is disabled and on.
     pub disabled_checked_track: Color,
+    /// The color of the border of the track if the switch is disabled and on.
     pub disabled_checked_border: Color,
+    /// The color of the icon in the thumb if the switch is disabled and on.
     pub disabled_checked_icon: Color,
+    /// The color of the thumb if the switch is disabled and off.
     pub disabled_unchecked_thumb: Color,
+    /// The color of the track if the switch is disabled and off.
     pub disabled_unchecked_track: Color,
+    /// The color of the border of the track if the switch is disabled and off.
     pub disabled_unchecked_border: Color,
+    /// The color of the icon in the thumb if the switch is disabled and off.
     pub disabled_unchecked_icon: Color,
 }
 
 impl SwitchColors {
+    /// Returns the default colors in the color scheme `c`.
     pub fn new(c: &ColorScheme) -> Self {
         let faded = |key, opacity| c.get(key).with_alpha(opacity).over(c.surface);
         Self {
@@ -107,6 +125,23 @@ impl SwitchColors {
     }
 }
 
+/// A switch for a setting that takes effect at once.
+///
+/// It can be clicked and dragged.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let is_on = ui.remember(|| true);
+/// Switch::new(is_on.get())
+///     .label("Wi-Fi")
+///     .on_change(move |on| is_on.set(on))
+///     .show(ui);
+/// # }
+/// ```
 #[derive(Clone)]
 #[must_use = "call `show` to add the switch"]
 pub struct Switch {
@@ -121,6 +156,7 @@ pub struct Switch {
 }
 
 impl Switch {
+    /// Creates a switch that is on or off.
     pub fn new(on: bool) -> Self {
         Self {
             on,
@@ -136,16 +172,19 @@ impl Switch {
 
     setters!(modifier label enabled interaction on_change);
 
+    /// Sets the icon in the thumb.
     pub fn icon(mut self, icon: impl ToIcon) -> Self {
         self.icon = icon.to_icon();
         self
     }
 
+    /// Sets the colors. By default they follow from the theme.
     pub fn colors(mut self, colors: SwitchColors) -> Self {
         self.colors = Some(colors);
         self
     }
 
+    /// Adds the switch to the interface.
     #[track_caller]
     pub fn show(mut self, ui: &mut Ui<'_>) {
         let icon = self.icon.take();
@@ -154,6 +193,7 @@ impl Switch {
         });
     }
 
+    /// Adds the switch with your own content in the thumb.
     #[track_caller]
     pub fn show_with(self, ui: &mut Ui<'_>, thumb: impl FnOnce(&mut Ui<'_>)) {
         ui.component(|ui| self.build(ui, true, thumb));

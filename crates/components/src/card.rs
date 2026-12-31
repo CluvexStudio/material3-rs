@@ -31,15 +31,21 @@ const OUTLINED: Elevation = Elevation {
     ..Elevation::flat(outlined_card::CONTAINER_ELEVATION)
 };
 
+/// The colors of a [`Card`] in its states.
 #[derive(Clone, Debug, PartialEq)]
 pub struct CardColors {
+    /// The color of the container.
     pub container: Val<Color>,
+    /// The color of the text and the icons.
     pub content: Val<Color>,
+    /// The color of the container if the card is disabled.
     pub disabled_container: Val<Color>,
+    /// The color of the text and the icons if the card is disabled.
     pub disabled_content: Val<Color>,
 }
 
 impl CardColors {
+    /// Returns the colors of filled cards.
     pub fn filled(colors: &ColorScheme) -> Self {
         let container = colors.get(filled_card::CONTAINER_COLOR);
         let disabled = colors
@@ -48,11 +54,13 @@ impl CardColors {
         Self::new(colors, container, disabled.over(container))
     }
 
+    /// Returns the colors of elevated cards.
     pub fn elevated(colors: &ColorScheme) -> Self {
         let container = colors.get(elevated_card::CONTAINER_COLOR);
         Self::new(colors, container, colors.get(elevated_card::DISABLED_CONTAINER_COLOR))
     }
 
+    /// Returns the colors of outlined cards.
     pub fn outlined(colors: &ColorScheme) -> Self {
         let container = colors.get(outlined_card::CONTAINER_COLOR);
         Self::new(colors, container, container)
@@ -76,6 +84,24 @@ enum Style {
     Outlined,
 }
 
+/// A container for content and actions about one subject.
+///
+/// The content is placed from top to bottom, without padding.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// Card::outlined().on_click(|| println!("open the trip")).show(ui, |ui| {
+///     Column::new().padding(16.0).spaced(4.0).show(ui, |ui| {
+///         Text::new("Trip to Lisbon").style(TypeKey::TitleLarge).show(ui);
+///         ui.text("12 to 18 May");
+///     });
+/// });
+/// # }
+/// ```
 #[doc(alias = "ElevatedCard")]
 #[doc(alias = "OutlinedCard")]
 #[derive(Clone)]
@@ -95,14 +121,17 @@ pub struct Card {
 }
 
 impl Card {
+    /// Creates a card with a container in a slightly different color than the background.
     pub fn filled() -> Self {
         Self::new(Style::Filled)
     }
 
+    /// Creates a card with a shadow.
     pub fn elevated() -> Self {
         Self::new(Style::Elevated)
     }
 
+    /// Creates a card with a border.
     pub fn outlined() -> Self {
         Self::new(Style::Outlined)
     }
@@ -125,26 +154,31 @@ impl Card {
 
     setters!(modifier on_click on_long_click enabled interaction);
 
+    /// Sets the colors. By default they follow from the theme.
     pub fn colors(mut self, colors: CardColors) -> Self {
         self.colors = Some(colors);
         self
     }
 
+    /// Sets the shape. By default it follows from the theme.
     pub fn shape(mut self, shape: impl Into<Val<Shape>>) -> Self {
         self.shape = Some(shape.into());
         self
     }
 
+    /// Sets the height of the shadow in dp, or an [`Elevation`] with a height for every state.
     pub fn elevation(mut self, elevation: impl Into<Elevation>) -> Self {
         self.elevation = Some(elevation.into());
         self
     }
 
+    /// Sets the width of the border in dp and its color. Only outlined cards have one by default.
     pub fn border(mut self, width: f32, color: impl Into<Val<Color>>) -> Self {
         self.border = Some((width, color.into()));
         self
     }
 
+    /// Adds the card with `content` to the interface, and returns the result of `content`.
     #[track_caller]
     pub fn show<R>(self, ui: &mut Ui<'_>, content: impl FnOnce(&mut Ui<'_>) -> R) -> R {
         ui.component(|ui| {

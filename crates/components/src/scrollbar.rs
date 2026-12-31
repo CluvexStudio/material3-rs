@@ -23,13 +23,20 @@ const OPACITY: f32 = 0.7;
 const HOVERED_OPACITY: f32 = 0.8;
 const PRESSED_OPACITY: f32 = 0.95;
 
+/// The state of scrollable content that a [`Scrollbar`] shows and changes.
+///
+/// [`ScrollState`] and [`LazyState`] implement it.
 pub trait ScrollPosition {
+    /// Returns how far the content is scrolled, in dp.
     fn position(&self) -> f32;
 
+    /// Returns the length of the whole content in dp.
     fn length(&self) -> f32;
 
+    /// Returns the length of the visible part in dp.
     fn viewport(&self) -> f32;
 
+    /// Scrolls the content to a position in dp.
     fn scroll_to(&self, position: f32);
 }
 
@@ -69,16 +76,23 @@ impl ScrollPosition for LazyState {
     }
 }
 
+/// The colors of a [`Scrollbar`] in its states.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ScrollbarColors {
+    /// The color of the thumb.
     pub thumb: Color,
+    /// The color of the thumb while the mouse is over it.
     pub hovered_thumb: Color,
+    /// The color of the thumb while it is pressed.
     pub pressed_thumb: Color,
+    /// The color of the thumb while it is dragged.
     pub dragged_thumb: Color,
+    /// The color of the track behind the thumb.
     pub track: Color,
 }
 
 impl ScrollbarColors {
+    /// Returns the default colors in the color scheme `c`.
     pub fn new(c: &ColorScheme) -> Self {
         Self {
             thumb: c.outline.with_alpha(OPACITY),
@@ -90,6 +104,27 @@ impl ScrollbarColors {
     }
 }
 
+/// A bar on top of scrollable content that shows which part is visible.
+///
+/// It appears during scrolling and fades out afterwards.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let scroll = ui.scroll_state();
+/// Scrollbar::vertical(scroll).interactive().show(ui, |ui| {
+///     let page = Column::new().modifier(Modifier::new().fill().vertical_scroll(scroll));
+///     page.show(ui, |ui| {
+///         for line in 1..=100 {
+///             ui.key(line, |ui| ui.text(format!("Line {line}")));
+///         }
+///     });
+/// });
+/// # }
+/// ```
 #[must_use = "call `show` to add the content"]
 #[doc(alias = "nonInteractiveScrollbar", alias = "interactiveScrollbar")]
 pub struct Scrollbar {
@@ -105,10 +140,16 @@ pub struct Scrollbar {
 }
 
 impl Scrollbar {
+    /// Creates a bar at the end side of content that scrolls vertically.
+    ///
+    /// `content` is the state of the content.
     pub fn vertical(content: impl ScrollPosition + 'static) -> Self {
         Self::new(Axis::Vertical, content)
     }
 
+    /// Creates a bar at the bottom of content that scrolls horizontally.
+    ///
+    /// `content` is the state of the content.
     pub fn horizontal(content: impl ScrollPosition + 'static) -> Self {
         Self::new(Axis::Horizontal, content)
     }
@@ -129,36 +170,46 @@ impl Scrollbar {
 
     setters!(modifier);
 
+    /// Lets users drag the thumb and click on the track. The bar is then thicker.
     pub fn interactive(mut self) -> Self {
         self.interactive = true;
         self
     }
 
+    /// Turns the direction around, for content that starts at the other end.
     pub fn reversed(mut self) -> Self {
         self.reversed = true;
         self
     }
 
+    /// Keeps the bar visible as long as there is something to scroll.
     pub fn always_visible(mut self) -> Self {
         self.fading = false;
         self
     }
 
+    /// Sets the thickness in dp. The default is 4, and 8 for interactive bars.
     pub fn thickness(mut self, thickness: f32) -> Self {
         self.thickness = Some(thickness);
         self
     }
 
+    /// Sets the space at the two ends of the bar and the space to the edge of the content, in dp.
+    ///
+    /// The default is 2 and 0, and 2 and 2 for interactive bars. The safe area of the window is
+    /// added.
     pub fn inset(mut self, ends: f32, edge: f32) -> Self {
         self.inset = Some([ends, edge]);
         self
     }
 
+    /// Sets the colors. By default they follow from the theme.
     pub fn colors(mut self, colors: ScrollbarColors) -> Self {
         self.colors = Some(colors);
         self
     }
 
+    /// Adds `content` with the bar on top. `content` has to do the scrolling itself.
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>, content: impl FnOnce(&mut Ui<'_>)) {
         ui.component(|ui| self.build(ui, content));

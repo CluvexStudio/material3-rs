@@ -27,21 +27,33 @@ const LABEL_CLOSED_SCALE: f32 = 0.8;
 const CLOSE: f32 = 8.0;
 const CLEAR: f32 = 3.0;
 
+/// The colors of a [`Slider`] or a [`RangeSlider`] in its states.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct SliderColors {
+    /// The color of the thumb.
     pub thumb: Color,
+    /// The color of the active part of the track, and of the dot at the end of the track.
     pub active_track: Color,
+    /// The color of the ticks and the icons on the active part of the track.
     pub active_tick: Color,
+    /// The color of the inactive part of the track.
     pub inactive_track: Color,
+    /// The color of the ticks and the icons on the inactive part of the track.
     pub inactive_tick: Color,
+    /// The color of the thumb if the slider is disabled.
     pub disabled_thumb: Color,
+    /// The color of the active part of the track if the slider is disabled.
     pub disabled_active_track: Color,
+    /// The color of the ticks and the icons on the active part if the slider is disabled.
     pub disabled_active_tick: Color,
+    /// The color of the inactive part of the track if the slider is disabled.
     pub disabled_inactive_track: Color,
+    /// The color of the ticks and the icons on the inactive part if the slider is disabled.
     pub disabled_inactive_tick: Color,
 }
 
 impl SliderColors {
+    /// Returns the default colors in the color scheme `c`.
     pub fn new(c: &ColorScheme) -> Self {
         let faded = |key, opacity| c.get(key).with_alpha(opacity);
         let disabled_active =
@@ -117,21 +129,25 @@ impl Look {
 
 macro_rules! look {
     () => {
+        /// Adds a modifier, for example for the size or the position. Several calls add up.
         pub fn modifier(mut self, modifier: Modifier) -> Self {
             self.look.modifier = self.look.modifier.then(modifier);
             self
         }
 
+        /// Sets the name that screen readers announce.
         pub fn label(mut self, label: impl Into<Rc<str>>) -> Self {
             self.look.label = Some(label.into());
             self
         }
 
+        /// Sets whether the component reacts to input. The default is `true`.
         pub fn enabled(mut self, enabled: bool) -> Self {
             self.look.enabled = enabled;
             self
         }
 
+        /// Sets the smallest and the largest value. The default is `0.0..=1.0`.
         #[doc(alias = "valueRange")]
         #[doc(alias = "trackRange")]
         pub fn range(mut self, range: RangeInclusive<f32>) -> Self {
@@ -139,85 +155,106 @@ macro_rules! look {
             self
         }
 
+        /// Sets the number of values between the smallest and the largest one that can be chosen.
+        ///
+        /// They are evenly spaced and marked with ticks. The default is 0, which allows every
+        /// value.
         pub fn steps(mut self, steps: usize) -> Self {
             self.look.track.scale.steps = steps;
             self
         }
 
+        /// Calls `f` when a change is complete, for example when the thumb is released.
         #[doc(alias = "onValueChangeFinished")]
         pub fn on_change_end(mut self, f: impl Fn() + 'static) -> Self {
             self.look.on_change_end = Some(Rc::new(f));
             self
         }
 
+        /// Shows the value in a bubble next to the thumb while it is hovered, focused or dragged.
+        ///
+        /// `text` turns the value into the text, which screen readers also announce.
         pub fn value_label(mut self, text: impl Fn(f32) -> String + 'static) -> Self {
             self.look.value_label = Some(Rc::new(text));
             self
         }
 
+        /// Keeps the bubble of [`value_label`](Self::value_label) visible at all times.
         #[doc(alias = "isPersistent")]
         pub fn persistent_label(mut self) -> Self {
             self.look.persistent_label = true;
             self
         }
 
+        /// Makes the slider vertical, with the smallest value at the bottom.
         #[doc(alias = "VerticalSlider")]
         pub fn vertical(mut self) -> Self {
             self.look.direction = Some(Direction::Up);
             self
         }
 
+        /// Makes the slider vertical, with the smallest value at the top.
         #[doc(alias = "topToBottom")]
         pub fn vertical_down(mut self) -> Self {
             self.look.direction = Some(Direction::Down);
             self
         }
 
+        /// Sets the colors. By default they follow from the theme.
         pub fn colors(mut self, colors: SliderColors) -> Self {
             self.look.colors = Some(colors);
             self
         }
 
+        /// Sets the thickness of the track in dp. The default is 16.
         pub fn track_size(mut self, size: f32) -> Self {
             self.look.track_size = size;
             self
         }
 
+        /// Sets the radius of the corners at the ends of the track in dp. By default the ends are
+        /// round.
         #[doc(alias = "trackCornerSize")]
         pub fn track_corner(mut self, radius: f32) -> Self {
             self.look.track_corner = Some(radius);
             self
         }
 
+        /// Sets the radius of the corners next to the thumb in dp. The default is 2.
         #[doc(alias = "trackInsideCornerSize")]
         pub fn inside_corner(mut self, radius: f32) -> Self {
             self.look.track.inside_corner = radius;
             self
         }
 
+        /// Sets the space between the thumb and the track in dp. The default is 6.
         #[doc(alias = "thumbTrackGapSize")]
         pub fn gap(mut self, gap: f32) -> Self {
             self.look.track.gap = gap;
             self
         }
 
+        /// Sets the size of the thumb along the track and across it, in dp. The default is 4 by 44.
         pub fn thumb_size(mut self, along: f32, across: f32) -> Self {
             self.look.thumb_size = [along, across];
             self
         }
 
+        /// Sets the diameter of the ticks in dp. The default is 4. With 0 there are no ticks.
         #[doc(alias = "drawTick")]
         pub fn tick_size(mut self, size: f32) -> Self {
             self.look.track.tick_size = size;
             self
         }
 
+        /// Sets whether a dot marks the end of the inactive track. The default is `true`.
         #[doc(alias = "drawStopIndicator")]
         pub fn stop_indicator(mut self, visible: bool) -> Self {
             self.look.track.stop_indicator = visible;
             self
         }
 
+        /// Draws the track with `draw` instead of the usual one. See [`SliderTrack`].
         #[doc(alias = "SliderState")]
         #[doc(alias = "RangeSliderState")]
         pub fn track(mut self, draw: impl Fn(&mut Canvas<'_>, SliderTrack<'_>) + 'static) -> Self {
@@ -227,6 +264,25 @@ macro_rules! look {
     };
 }
 
+/// A slider for choosing a value from a range.
+///
+/// The arrow keys move the value by one step, or by a hundredth of the range if there are no steps.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let volume = ui.remember(|| 30.0);
+/// Slider::new(volume)
+///     .label("Volume")
+///     .range(0.0..=100.0)
+///     .value_label(|volume| format!("{volume:.0} %"))
+///     .on_change(move |value| volume.set(value))
+///     .show(ui);
+/// # }
+/// ```
 #[derive(Clone)]
 #[must_use = "call `show` to add the slider"]
 pub struct Slider {
@@ -237,48 +293,63 @@ pub struct Slider {
 }
 
 impl Slider {
+    /// Creates a slider with the current value. A value outside the range is shown at its nearest
+    /// end.
     pub fn new(value: impl Into<Val<f32>>) -> Self {
         Self { value: value.into(), on_change: None, interaction: None, look: Look::new() }
     }
 
     look!();
 
+    /// Calls `f` with the new value when the user changes it.
     pub fn on_change(mut self, f: impl Fn(f32) + 'static) -> Self {
         self.on_change = Some(Rc::new(f));
         self
     }
 
+    /// Reports presses, hovering, dragging and focus to `interaction`, so that others can follow
+    /// them.
     pub fn interaction(mut self, interaction: Interaction) -> Self {
         self.interaction = Some(interaction);
         self
     }
 
+    /// Starts the active part of the track in the middle instead of at the smallest value.
     #[doc(alias = "CenteredTrack")]
     pub fn centered(mut self) -> Self {
         self.look.centered = true;
         self
     }
 
+    /// Sets the icons at the start and the end of the active part of the track.
+    ///
+    /// They are hidden while the part is too short for them.
     pub fn active_icons(mut self, start: impl ToIcon, end: impl ToIcon) -> Self {
         self.look.track.icons[1] = [start.to_icon(), end.to_icon()];
         self
     }
 
+    /// Sets the icons at the start and the end of the inactive part of the track.
+    ///
+    /// They are hidden while the part is too short for them.
     pub fn inactive_icons(mut self, start: impl ToIcon, end: impl ToIcon) -> Self {
         self.look.track.icons[0] = [start.to_icon(), end.to_icon()];
         self
     }
 
+    /// Sets the size of the icons on the track in dp. The default is 20.
     pub fn icon_size(mut self, size: f32) -> Self {
         self.look.track.icon_size = size;
         self
     }
 
+    /// Adds the slider to the interface.
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>) {
         ui.component(|ui| self.build(ui, None));
     }
 
+    /// Adds the slider with your own content instead of the thumb.
     #[track_caller]
     pub fn show_with(self, ui: &mut Ui<'_>, thumb: impl FnOnce(&mut Ui<'_>)) {
         ui.component(|ui| self.build(ui, Some(Box::new(thumb))));
@@ -347,6 +418,25 @@ impl Slider {
     }
 }
 
+/// A slider with two thumbs for choosing the start and the end of a range.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let (low, high) = (ui.remember(|| 20.0), ui.remember(|| 65.0));
+/// RangeSlider::new(low, high)
+///     .label("Price")
+///     .range(0.0..=100.0)
+///     .on_change(move |start, end| {
+///         low.set(start);
+///         high.set(end);
+///     })
+///     .show(ui);
+/// # }
+/// ```
 #[derive(Clone)]
 #[must_use = "call `show` to add the slider"]
 pub struct RangeSlider {
@@ -357,6 +447,7 @@ pub struct RangeSlider {
 }
 
 impl RangeSlider {
+    /// Creates a slider with the current values. They are swapped if `start` is larger than `end`.
     pub fn new(start: impl Into<Val<f32>>, end: impl Into<Val<f32>>) -> Self {
         let values = [start.into(), end.into()];
         Self { values, on_change: None, interactions: None, look: Look::new() }
@@ -364,11 +455,14 @@ impl RangeSlider {
 
     look!();
 
+    /// Calls `f` with the new start and end when the user changes one of them.
     pub fn on_change(mut self, f: impl Fn(f32, f32) + 'static) -> Self {
         self.on_change = Some(Rc::new(f));
         self
     }
 
+    /// Reports presses, hovering, dragging and focus of the two thumbs, so that others can follow
+    /// them.
     #[doc(alias = "startThumbInteractionSource")]
     #[doc(alias = "endThumbInteractionSource")]
     pub fn interactions(mut self, start: Interaction, end: Interaction) -> Self {
@@ -376,11 +470,13 @@ impl RangeSlider {
         self
     }
 
+    /// Adds the slider to the interface.
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>) {
         ui.component(|ui| self.build(ui, [None, None]));
     }
 
+    /// Adds the slider with your own content instead of the two thumbs.
     #[track_caller]
     pub fn show_with(
         self,

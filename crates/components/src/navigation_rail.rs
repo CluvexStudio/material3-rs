@@ -22,6 +22,28 @@ const NARROW_HEADER_SPACE: f32 = 8.0 + 2.0 * NARROW_SPACE;
 
 const HEADER: u32 = 0;
 
+/// A column at the start of a window that switches between destinations.
+///
+/// It can expand to show the labels beside the icons. It suits windows from 600 dp on.
+///
+/// # Examples
+///
+/// ```
+/// # use material3_components::*;
+/// # use material3_ui::*;
+/// # fn example(ui: &mut Ui<'_>) {
+/// let is_wide = ui.remember(|| false);
+/// NavigationRail::new()
+///     .expanded(is_wide.get())
+///     .header(|ui| {
+///         IconButton::standard(icons::MENU, "Expand").on_click(move || is_wide.toggle()).show(ui);
+///     })
+///     .show(ui, |ui| {
+///         NavigationItem::new(icons::HOME, "Home").selected(true).show(ui);
+///         NavigationItem::new(icons::PERSON, "Profile").show(ui);
+///     });
+/// # }
+/// ```
 #[doc(alias = "WideNavigationRail")]
 #[doc(alias = "ModalWideNavigationRail")]
 #[must_use = "call `show` to add the rail"]
@@ -47,6 +69,7 @@ impl Default for NavigationRail<'_> {
 }
 
 impl<'a> NavigationRail<'a> {
+    /// Creates a collapsed rail that is 96 dp wide.
     pub fn new() -> Self {
         Self {
             narrow: false,
@@ -64,21 +87,32 @@ impl<'a> NavigationRail<'a> {
         }
     }
 
+    /// Makes the rail 80 dp wide, as in earlier versions of Material 3.
+    ///
+    /// A narrow rail cannot expand and ignores [`modal`](Self::modal).
     pub fn narrow(mut self) -> Self {
         self.narrow = true;
         self
     }
 
+    /// Sets whether the rail is expanded, with the labels beside the icons. The default is `false`.
     pub fn expanded(mut self, expanded: bool) -> Self {
         self.expanded = expanded;
         self
     }
 
+    /// Makes the expanded rail appear in front of the screen, with a scrim behind it.
+    ///
+    /// `on_dismiss` runs when the user closes it with a click on the scrim or the back gesture.
     pub fn modal(mut self, on_dismiss: impl Fn() + 'static) -> Self {
         self.on_dismiss = Some(Rc::new(on_dismiss));
         self
     }
 
+    /// Hides a [`modal`](Self::modal) rail completely while it is collapsed. Other rails ignore
+    /// this.
+    ///
+    /// The user can then also close the rail by dragging it.
     #[doc(alias = "hideOnCollapse")]
     pub fn hide_when_collapsed(mut self) -> Self {
         self.hides = true;
@@ -86,34 +120,47 @@ impl<'a> NavigationRail<'a> {
     }
 
     slots! {
+        /// Sets the content above the items, for example a button for a menu or a
+        /// [`Fab`](crate::Fab).
         header
     }
 
+    /// Sets the vertical place of the items. The default is [`Arrange::START`].
     pub fn arrange(mut self, arrange: Arrange) -> Self {
         self.arrange = arrange;
         self
     }
 
+    /// Sets which items show their label. The default is [`NavigationLabels::Always`].
+    ///
+    /// With [`NavigationLabels::Selected`], an expanded rail still shows all labels.
     pub fn labels(mut self, labels: NavigationLabels) -> Self {
         self.labels = labels;
         self
     }
 
+    /// Sets the color of the container. By default it follows from the theme.
     pub fn color(mut self, color: impl Into<Val<Color>>) -> Self {
         self.color = Some(color.into());
         self
     }
 
+    /// Sets the color of the text and the icons. By default it follows from the color of the
+    /// container.
+    ///
+    /// A [`NavigationItem`](crate::NavigationItem) has colors of its own.
     pub fn content_color(mut self, color: impl Into<Val<Color>>) -> Self {
         self.content_color = Some(color.into());
         self
     }
 
+    /// Sets the shape. By default it follows from the theme.
     pub fn shape(mut self, shape: impl Into<Val<Shape>>) -> Self {
         self.shape = Some(shape.into());
         self
     }
 
+    /// Sets the color of the scrim behind a modal rail. By default it follows from the theme.
     pub fn scrim_color(mut self, color: Color) -> Self {
         self.scrim_color = Some(color);
         self
@@ -121,6 +168,8 @@ impl<'a> NavigationRail<'a> {
 
     setters!(modifier);
 
+    /// Adds the rail to the interface. `items` adds every
+    /// [`NavigationItem`](crate::NavigationItem).
     #[track_caller]
     pub fn show(self, ui: &mut Ui<'_>, items: impl FnOnce(&mut Ui<'_>)) {
         let items: Slot<'_> = Box::new(items);
