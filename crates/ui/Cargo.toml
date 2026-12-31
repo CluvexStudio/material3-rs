@@ -24,5 +24,8 @@ parley_data.workspace = true
 [target.'cfg(not(target_os = "android"))'.dependencies]
 parley_engine = { workspace = true, features = ["complex-scripts"], optional = true }
 
+[target.'cfg(all(unix, not(target_vendor = "apple"), not(target_os = "android")))'.dependencies]
+fontique = { workspace = true, features = ["fontconfig-dlopen"] }
+
 [lints]
 workspace = true

@@ -1519,6 +1519,7 @@ name = "material3-ui"
 version = "0.1.0"
 dependencies = [
  "bytemuck",
+ "fontique",
  "material3-render",
  "parley",
  "parley_data",
