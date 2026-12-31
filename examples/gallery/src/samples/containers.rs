@@ -194,8 +194,8 @@ pub fn menu_groups(ui: &mut Ui<'_>) {
 }
 
 pub fn tooltip(ui: &mut Ui<'_>) {
-    Tooltip::new("Add to favourites").show(ui, |ui| {
-        IconButton::tonal(icons::FAVORITE, "Favourite").show(ui);
+    Tooltip::new("Add to favorites").show(ui, |ui| {
+        IconButton::tonal(icons::FAVORITE, "Favorite").show(ui);
     });
     Tooltip::rich("Pages are saved as you write.")
         .title("Nothing to do")

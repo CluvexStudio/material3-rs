@@ -91,7 +91,7 @@ pub static GROUPS: [Group; 7] = [
             "Three widths" icon_button_widths,
         }
         "Button groups" VIEW_WEEK "Buttons that react to each other" {
-            "Neighbours make room" group_standard,
+            "Neighbors make room" group_standard,
             "Choose one" group_connected,
             "Choose several" group_several,
         }
@@ -196,7 +196,7 @@ pub static GROUPS: [Group; 7] = [
         "Navigation" navigation
         "App bars" TOOLBAR "What the screen is about" {
             "Large and flexible" app_bar_large 380.0,
-            "Small and centred" app_bar_small 320.0,
+            "Small and centered" app_bar_small 320.0,
             "At the bottom" app_bar_bottom 320.0,
         }
         "Toolbars" HANDYMAN "Tools that float above the content" {
@@ -242,7 +242,7 @@ pub static GROUPS: [Group; 7] = [
     },
     group! {
         "Foundations" foundations
-        "Colour" PALETTE "A whole scheme from a single colour" {
+        "Color" PALETTE "A whole scheme from a single color" {
             "Roles" color_roles,
             "Seeds" color_seed,
         }

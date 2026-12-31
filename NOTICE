@@ -66,7 +66,7 @@ Apache License 2.0
 
     crates/tokens                                made of androidx.compose.material3.tokens
     crates/locale                                labels of androidx.compose.material3
-    crates/ui, crates/components                 look and behaviour of androidx.compose and
+    crates/ui, crates/components                 look and behavior of androidx.compose and
                                                  androidx.compose.material3
 
 Material Symbols (crates/icons)

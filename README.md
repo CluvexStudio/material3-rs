@@ -51,7 +51,7 @@ cargo run --release -p gallery
 
 ## License
 
-Material 3 Expressive is Google's design. The components, colours, shapes and icons are ported from Google's code:
+Material 3 Expressive is Google's design. The components, colors, shapes and icons are ported from Google's code:
 Compose Material 3, Material Color Utilities and Material Symbols. All of it is under the Apache License 2.0, and so
 is this project. [NOTICE](https://github.com/CluvexStudio/material3-rs/blob/main/NOTICE) says what comes from where, also for the fonts and the language data.
 

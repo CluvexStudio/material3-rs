@@ -158,7 +158,7 @@ impl App {
         let icon_background = string(&settings["icon-background"]);
         if let Some(color) = icon_background.as_ref().filter(|color| !is_color(color)) {
             return Err(format!(
-                "`icon-background` is {color:?} instead of a colour like \"#4a5c92\""
+                "`icon-background` is {color:?} instead of a color like \"#4a5c92\""
             ));
         }
         Ok(Self {

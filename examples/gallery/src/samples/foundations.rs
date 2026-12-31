@@ -190,7 +190,7 @@ pub fn icon_fill(ui: &mut Ui<'_>) {
 
 pub fn icon_pictures(ui: &mut Ui<'_>) {
     let photo = crate::art::landscape(2);
-    Button::tonal("In its own colours")
+    Button::tonal("In its own colors")
         .icon(IconSource::Picture(photo.clone()))
         .show(ui);
     Chip::input("Holidays", true)
