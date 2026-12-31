@@ -1,6 +1,7 @@
+* text=auto eol=lf
+*.dex binary
 crates/*/src/generated.rs linguist-generated
 crates/icons/src/outlined.rs linguist-generated
 crates/icons/src/rounded.rs linguist-generated
 crates/icons/src/sharp.rs linguist-generated
 crates/locale/languages/* linguist-generated
-*.dex binary
